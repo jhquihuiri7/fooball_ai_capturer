@@ -36,12 +36,14 @@ promovido, en nativo) y guardar el term en disco. Un 4409 tampoco para el public
 promociones solo puede venir de una mala configuración, y cortaría una emisión sana.
 
 **Comprobación automática:** `.github/workflows/comprobar.yml` compila la app sin firmar y corre las
-pruebas de Dart y de ZeroKit en cada subida a `migracion/**`, `feat/**` y `fix/**`.
+pruebas de Dart y de ZeroKit en cada subida a `migracion/**`, `feat/**` y `fix/**`. Fuera quedan, para
+el Mac: las 8 imágenes de referencia, el banco de modelos y dos pruebas de `ProgramVideoPlayer`.
+Lo anotado como «sin compilar» desde octubre también compila; falta verlo en los iPhone.
 
-## 2026-12-21 · Alta acercando los dos iPhone, como los AirPods · 🚧 escrito sin compilar ni probar; falta el Mac y los dos iPhone
+## 2026-12-21 · Alta acercando los dos iPhone, como los AirPods · 🚧 compila y pasan sus tests en GitHub; falta con los dos iPhone
 
 La pidió Jhonatan. No tiene tarjeta en el plan: falta ponerle número y su enmienda en el ADR 0023.
-**No se ha compilado ni ha corrido ningún test.** Los `.g` de Pigeon, otra vez a mano: regenerarlos.
+Escrito en Linux; el 2026-12-22 compiló y pasó los tests en GitHub (los `.g` de Pigeon, al día).
 
 - `ProximityPairing` (Runner): se buscan por Multipeer con un servicio propio (`zero-alta`), miden la
   distancia por UWB y, juntos, vibran y enseñan el mismo código de 6 cifras. Un toque en cada uno.
@@ -53,7 +55,7 @@ La pidió Jhonatan. No tiene tarjeta en el plan: falta ponerle número y su enmi
 - `tools/barrer_secretos.py`: busca secretos en lo sacado de los móviles (la parte de IOS-97 que se
   hace fuera del iPhone). Este sí está ejecutado, con sus pruebas.
 
-**Repaso del 2026-12-22**, leyendo el código (tampoco compilado): el primero que los mide juntos avisa
+**Repaso del 2026-12-22**, leyendo el código: el primero que los mide juntos avisa
 al otro (si se separaban al vibrar uno, el otro no llegaba a enseñar el código); se espera medio
 segundo antes de desconectar, o el «cancelado» no llegaba; sin permiso de red local se dice, en vez de
 buscar para siempre; y los avisos de Multipeer van como `nonisolated`, que llegan por colas suyas.
@@ -64,7 +66,7 @@ secretos distintos y el enlace lo dice; se repite el alta. El emparejado de Wi-F
 
 **Siguiente paso:** lo mismo que IOS-97 y, con los dos iPhone, afinar los 15 cm y ver si salta NameDrop.
 
-## 2026-12-21 · EMITIR mientras el esclavo mide la fase · 🚧 escrito sin ejecutar los tests; falta el Mac
+## 2026-12-21 · EMITIR mientras el esclavo mide la fase · 🚧 pasan los tests (2026-12-22); falta con los dos iPhone
 
 Encontrado leyendo el código, sin reproducir en los iPhone: si el maestro pulsaba EMITIR con el esclavo
 en AJUSTANDO FASE, al acabar de medir volvía a LISTA estando al aire. Desde ahí ignoraba el PARAR, y
@@ -73,7 +75,7 @@ que llega con el arranque a medias, que se perdía. Esa emisión sale con la fas
 
 **Siguiente paso:** `flutter test test/capture_session_test.dart` y repetirlo con los dos iPhone.
 
-## 2026-12-21 · IOS-97 — el alta de los dos iPhone por QR, sin el Mac · 🚧 escrito sin compilar ni probar; falta el Mac y los dos iPhone
+## 2026-12-21 · IOS-97 — el alta de los dos iPhone por QR, sin el Mac · 🚧 compila y pasan los tests (2026-12-22); falta con los dos iPhone
 
 Hecho en un Linux sin Xcode, Swift ni Flutter: **no se ha compilado nada ni ha corrido ningún test**.
 
