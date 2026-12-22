@@ -8,6 +8,7 @@
 //   A → B  open     pkA, nA           (B comprueba el commit)
 //   ambos  K = HKDF(X25519, salt = SHA256(pkA ‖ nA ‖ pkB ‖ nB)); código = 6 cifras del mismo
 //   ambos  token    el de Nearby Interaction, sellado con K: la distancia es la del par de K
+//   ambos  near     sellado, el primero que los mide juntos: así enseñan el código a la vez
 //   ambos  ok       sellado, cuando su operador toca «Emparejar»
 //   A → B  secret   S nuevo, sellado, solo con los dos ok
 //   B → A  saved    B ya lo guardó; entonces lo guarda A
@@ -58,6 +59,8 @@ public final class ProximityEnrollment {
     public private(set) var peerName = ""
     /// El token de Nearby Interaction del otro, recién llegado.
     public var onPeerToken: ((Data) -> Void)?
+    /// El otro ya nos mide juntos.
+    public var onPeerNear: (() -> Void)?
     /// Guarda S en base64. Si lanza, el alta falla en los dos.
     public var save: ((String) throws -> Void)?
     public private(set) var done = false
@@ -95,6 +98,10 @@ public final class ProximityEnrollment {
 
     /// El token propio, cuando ya hay clave.
     public func send(token: Data) throws -> [Data] { [try sealed("token", token)] }
+
+    /// Este iPhone mide que están juntos. Solo adelanta la pantalla del otro: lo que da
+    /// confianza es que el operador compare los códigos.
+    public func sendNear() throws -> [Data] { [try sealed("near")] }
 
     /// El operador tocó «Emparejar». Repetirlo no hace nada.
     public func confirm() throws -> [Data] {
@@ -140,6 +147,10 @@ public final class ProximityEnrollment {
             return []
         case "token":
             onPeerToken?(try open(m))
+            return []
+        case "near":
+            _ = try open(m)
+            onPeerNear?()
             return []
         case "ok":
             _ = try open(m)

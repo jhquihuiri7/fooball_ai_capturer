@@ -83,6 +83,19 @@ final class ProximityEnrollmentTests: XCTestCase {
         XCTAssertTrue(b.failed)
     }
 
+    func testElPrimeroQueLosMideJuntosAvisaAlOtro() throws {
+        let (a, b, ca, cb) = pareja()
+        try cruza(a.start(), a: b, de: a)
+        var avisos = 0
+        b.onPeerNear = { avisos += 1 }
+        try cruza(a.sendNear(), a: b, de: a)
+        XCTAssertEqual(avisos, 1)
+        // Estar juntos no da de alta a nadie: siguen faltando los dos toques.
+        XCTAssertFalse(a.done || b.done)
+        XCTAssertNil(ca.guardado)
+        XCTAssertNil(cb.guardado)
+    }
+
     func testUnMensajeRepetidoODevueltoNoVale() throws {
         let (a, b, _, _) = pareja()
         try cruza(a.start(), a: b, de: a)

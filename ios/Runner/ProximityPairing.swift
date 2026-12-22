@@ -26,6 +26,9 @@ final class ProximityPairingController: UIViewController {
     private static let retryS: TimeInterval = 5
     /// Lo que se enseña el «Listo» antes de cerrar, en s.
     private static let doneS: TimeInterval = 1.4
+    /// Lo que se espera a que salga el último mensaje antes de desconectar, en s: `disconnect`
+    /// tira lo que esté en la cola, y el otro diría «se perdió» en vez de «se canceló».
+    private static let flushS: TimeInterval = 0.5
     private static let ringSide: CGFloat = 220
     private static let ringWidth: CGFloat = 10
     /// El teal de Zero, el acento de la app.
@@ -48,6 +51,8 @@ final class ProximityPairingController: UIViewController {
     private var nearby: NISession?
     private var peerToken: NIDiscoveryToken?
     private var gate = ProximityGate()
+    /// Ya se enseña el código, lo midiera este o el otro.
+    private var isTogether = false
 
     private let status = UILabel()
     private let detail = UILabel()
@@ -118,7 +123,8 @@ final class ProximityPairingController: UIViewController {
         nearby?.delegate = nil
         nearby?.invalidate()
         session.delegate = nil
-        session.disconnect()
+        let s = session
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.flushS) { s.disconnect() }
         dismiss(animated: true) { self.onResult(resultado) }
     }
 
@@ -144,6 +150,7 @@ final class ProximityPairingController: UIViewController {
         let e = ProximityEnrollment(initiator: iniciador, name: peerID.displayName)
         e.save = { try KeychainText.linkSecret.write($0) }
         e.onPeerToken = { [weak self] in self?.range(with: $0) }
+        e.onPeerNear = { [weak self] in self?.together() }
         enrollment = e
         attempt { try e.start() }
     }
@@ -220,14 +227,17 @@ final class ProximityPairingController: UIViewController {
     }
 
     private func measured(_ metros: Double?) {
-        guard !gate.isNear else { return }
+        guard !isTogether else { return }
         gate.add(distanceM: metros)
         ring.strokeEnd = metros.map { ProximityGate.progress(distanceM: $0) } ?? 0
-        if gate.isNear { together() }
+        guard gate.isNear, let e = enrollment else { return }
+        together()
+        attempt { try e.sendNear() }
     }
 
     private func together() {
-        guard let e = enrollment, let code = e.code else { return }
+        guard !isTogether, let e = enrollment, let code = e.code else { return }
+        isTogether = true
         ring.strokeEnd = 1
         UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
         UIView.animate(withDuration: 0.35, delay: 0, usingSpringWithDamping: 0.5, initialSpringVelocity: 1) {
@@ -321,7 +331,7 @@ final class ProximityPairingController: UIViewController {
 // MARK: - Multipeer (sus avisos llegan por colas suyas)
 
 extension ProximityPairingController: MCNearbyServiceBrowserDelegate, MCNearbyServiceAdvertiserDelegate {
-    func browser(_: MCNearbyServiceBrowser, foundPeer otro: MCPeerID, withDiscoveryInfo info: [String: String]?) {
+    nonisolated func browser(_: MCNearbyServiceBrowser, foundPeer otro: MCPeerID, withDiscoveryInfo info: [String: String]?) {
         DispatchQueue.main.async { [self] in
             // Los dos se ven: invita solo el de id menor, o se cruzarían dos invitaciones.
             guard peer == nil, let suId = info?[Self.idKey], myId < suId, let browser else { return }
@@ -331,9 +341,20 @@ extension ProximityPairingController: MCNearbyServiceBrowserDelegate, MCNearbySe
         }
     }
 
-    func browser(_: MCNearbyServiceBrowser, lostPeer _: MCPeerID) {}
+    nonisolated func browser(_: MCNearbyServiceBrowser, lostPeer _: MCPeerID) {}
 
-    func advertiser(_: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer otro: MCPeerID,
+    nonisolated func browser(_: MCNearbyServiceBrowser, didNotStartBrowsingForPeers _: Error) { searchFailed() }
+    nonisolated func advertiser(_: MCNearbyServiceAdvertiser, didNotStartAdvertisingPeer _: Error) { searchFailed() }
+
+    /// Casi siempre es el permiso de red local: sin decirlo, buscaría para siempre.
+    private nonisolated func searchFailed() {
+        DispatchQueue.main.async { [self] in
+            guard enrollment == nil else { return }
+            finish(.failure(.init(message: "No se pudo buscar el otro iPhone: activa «Red local» para Zero en Ajustes.")))
+        }
+    }
+
+    nonisolated func advertiser(_: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer otro: MCPeerID,
                     withContext _: Data?, invitationHandler: @escaping (Bool, MCSession?) -> Void) {
         DispatchQueue.main.async { [self] in
             // Aceptar aquí no da nada: el alta pide estar juntos, el código y un toque.
@@ -346,7 +367,7 @@ extension ProximityPairingController: MCNearbyServiceBrowserDelegate, MCNearbySe
 }
 
 extension ProximityPairingController: MCSessionDelegate {
-    func session(_: MCSession, peer otro: MCPeerID, didChange state: MCSessionState) {
+    nonisolated func session(_: MCSession, peer otro: MCPeerID, didChange state: MCSessionState) {
         DispatchQueue.main.async { [self] in
             guard otro == peer, !finished, enrollment?.done != true else { return }
             switch state {
@@ -367,7 +388,7 @@ extension ProximityPairingController: MCSessionDelegate {
         }
     }
 
-    func session(_: MCSession, didReceive data: Data, fromPeer otro: MCPeerID) {
+    nonisolated func session(_: MCSession, didReceive data: Data, fromPeer otro: MCPeerID) {
         DispatchQueue.main.async { [self] in
             guard otro == peer, !finished else { return }
             // El primer mensaje puede adelantarse al aviso de «conectado».
@@ -376,9 +397,9 @@ extension ProximityPairingController: MCSessionDelegate {
         }
     }
 
-    func session(_: MCSession, didReceive _: InputStream, withName _: String, fromPeer _: MCPeerID) {}
-    func session(_: MCSession, didStartReceivingResourceWithName _: String, fromPeer _: MCPeerID, with _: Progress) {}
-    func session(_: MCSession, didFinishReceivingResourceWithName _: String, fromPeer _: MCPeerID, at _: URL?,
+    nonisolated func session(_: MCSession, didReceive _: InputStream, withName _: String, fromPeer _: MCPeerID) {}
+    nonisolated func session(_: MCSession, didStartReceivingResourceWithName _: String, fromPeer _: MCPeerID, with _: Progress) {}
+    nonisolated func session(_: MCSession, didFinishReceivingResourceWithName _: String, fromPeer _: MCPeerID, at _: URL?,
                  withError _: Error?) {}
 }
 
@@ -401,7 +422,7 @@ extension ProximityPairingController: NISessionDelegate {
     }
 
     func session(_: NISession, didInvalidateWith error: Error) {
-        guard !gate.isNear else { return }
+        guard !isTogether else { return }
         if (error as? NIError)?.code == .userDidNotAllow {
             finish(.failure(.init(message: "Sin permiso de «Interacciones cercanas»: actívalo en Ajustes, o usa el QR.")))
         } else {

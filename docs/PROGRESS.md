@@ -29,6 +29,11 @@ La pidió Jhonatan. No tiene tarjeta en el plan: falta ponerle número y su enmi
 - `tools/barrer_secretos.py`: busca secretos en lo sacado de los móviles (la parte de IOS-97 que se
   hace fuera del iPhone). Este sí está ejecutado, con sus pruebas.
 
+**Repaso del 2026-12-22**, leyendo el código (tampoco compilado): el primero que los mide juntos avisa
+al otro (si se separaban al vibrar uno, el otro no llegaba a enseñar el código); se espera medio
+segundo antes de desconectar, o el «cancelado» no llegaba; sin permiso de red local se dice, en vez de
+buscar para siempre; y los avisos de Multipeer van como `nonisolated`, que llegan por colas suyas.
+
 **Sin resolver:** con más de dos iPhone en esta pantalla a la vez, puede enlazar con el que no es: no se
 cerrará el círculo; cancelar y repetir. Si el maestro falla al guardar después del otro, quedan con
 secretos distintos y el enlace lo dice; se repite el alta. El emparejado de Wi-Fi Aware sigue aparte.
