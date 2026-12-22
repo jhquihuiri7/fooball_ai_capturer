@@ -136,6 +136,19 @@ void main() {
       expect(find.text('Este iPhone está dado de alta'), findsOneWidget);
     });
 
+    testWidgets('acercándolos queda dado de alta', (WidgetTester tester) async {
+      await abrirAlta(tester, FakeCaptureApi());
+      await tocar(tester, 'Emparejar acercando');
+      expect(find.text('Este iPhone está dado de alta'), findsOneWidget);
+      expect(find.text('Listo. Los dos iPhone ya son del mismo soporte.'), findsOneWidget);
+    });
+
+    testWidgets('sin UWB solo se ofrece el QR', (WidgetTester tester) async {
+      await abrirAlta(tester, FakeCaptureApi()..proximity = false);
+      expect(find.text('Emparejar acercando'), findsNothing);
+      expect(find.text('Mostrar QR de alta'), findsOneWidget);
+    });
+
     testWidgets('con el pod o con una cámara no se pide', (WidgetTester tester) async {
       for (final LinkMode modo in <LinkMode>[LinkMode.multipeer, LinkMode.single]) {
         await tester.pumpWidget(const SizedBox());

@@ -116,6 +116,9 @@ class _RolePageState extends State<RolePage> {
   /// y lo que salió del último intento de alta. El secreto no llega nunca a Dart.
   bool? _enrolled;
   bool _enrolling = false;
+
+  /// Si este iPhone puede darse de alta acercándolo (UWB). Sin él, solo el QR.
+  bool _proximity = false;
   String? _enrollNote;
   bool _enrollFailed = false;
 
@@ -141,6 +144,10 @@ class _RolePageState extends State<RolePage> {
       final bool tiene = await _api.hasRigSecret();
       if (mounted) {
         setState(() => _enrolled = tiene);
+      }
+      final bool acerca = await _api.supportsProximityPairing();
+      if (mounted) {
+        setState(() => _proximity = acerca);
       }
     } on Exception {
       // Sin nativo (tests) no hay Keychain.
@@ -704,6 +711,12 @@ class _RolePageState extends State<RolePage> {
                         enrolled: _enrolled,
                         note: _enrollNote,
                         failed: _enrollFailed,
+                        proximity: _proximity,
+                        onNear: _enrolling
+                            ? null
+                            : () => unawaited(
+                                _enroll(_api.pairByProximity, 'Listo. Los dos iPhone ya son del mismo soporte.'),
+                              ),
                         onShow: _enrolling
                             ? null
                             : () => unawaited(
@@ -1400,6 +1413,8 @@ class _EnrollCard extends StatelessWidget {
     required this.enrolled,
     required this.note,
     required this.failed,
+    required this.proximity,
+    required this.onNear,
     required this.onShow,
     required this.onScan,
   });
@@ -1407,6 +1422,10 @@ class _EnrollCard extends StatelessWidget {
   final bool? enrolled;
   final String? note;
   final bool failed;
+
+  /// Si se ofrece acercarlos; el QR queda siempre, por si el otro no puede.
+  final bool proximity;
+  final VoidCallback? onNear;
   final VoidCallback? onShow;
   final VoidCallback? onScan;
 
@@ -1432,7 +1451,10 @@ class _EnrollCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            note ?? 'Una sola vez: muestra el QR en un iPhone y escanéalo con el otro.',
+            note ??
+                (proximity
+                    ? 'Una sola vez: pulsa «Emparejar acercando» en los dos y júntalos. O usa el QR.'
+                    : 'Una sola vez: muestra el QR en un iPhone y escanéalo con el otro.'),
             style: ZeroType.data(
               size: 11,
               weight: FontWeight.w400,
@@ -1441,6 +1463,10 @@ class _EnrollCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          if (proximity) ...<Widget>[
+            ZeroButton.primary(label: 'Emparejar acercando', onPressed: onNear),
+            const SizedBox(height: 8),
+          ],
           ZeroButton.secondary(label: 'Mostrar QR de alta', onPressed: onShow),
           const SizedBox(height: 8),
           ZeroButton.secondary(label: 'Escanear QR de alta', onPressed: onScan),

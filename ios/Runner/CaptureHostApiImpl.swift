@@ -230,6 +230,20 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
         return true
     }
 
+    func supportsProximityPairing() throws -> Bool {
+        ProximityPairingController.isSupported
+    }
+
+    func pairByProximity() async throws -> Bool {
+        do {
+            let hecho = try await ProximityPairing.present()
+            if hecho { NSLog("[enlace] alta por cercanía: secreto nuevo del soporte en el Keychain") }
+            return hecho
+        } catch let error as ProximityPairingError {
+            throw PigeonError(code: "proximity", message: error.message, details: nil)
+        }
+    }
+
     // MARK: - La API del mando en el maestro (IOS-62, IOS-63)
 
     func controlSecret(matchId: String) throws -> String {

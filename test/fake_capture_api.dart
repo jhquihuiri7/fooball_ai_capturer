@@ -252,6 +252,15 @@ class FakeCaptureApi extends CaptureHostApi {
   @override
   Future<bool> scanRigSecretQr() async => _enroll();
 
+  /// Si este iPhone tiene UWB.
+  bool proximity = true;
+
+  @override
+  Future<bool> supportsProximityPairing() async => proximity;
+
+  @override
+  Future<bool> pairByProximity() async => _enroll();
+
   bool _enroll() {
     if (rigSecretError case final String error) {
       throw PlatformException(code: 'rig_secret', message: error);

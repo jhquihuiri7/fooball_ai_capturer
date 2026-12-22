@@ -1238,6 +1238,49 @@ class CaptureHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Si este iPhone mide distancias por UWB y puede darse de alta acercándolo al otro.
+  Future<bool> supportsProximityPairing() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.supportsProximityPairing$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Da de alta los dos iPhone acercándolos (2026-12-21): los dos abren la hoja, se buscan
+  /// solos y, juntos, enseñan el mismo código. `true` si los dos lo confirmaron y quedó
+  /// guardado; `false` si se canceló; falla (`proximity`) con el motivo. La hoja es nativa y
+  /// el secreto no pasa por Dart.
+  Future<bool> pairByProximity() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.pairByProximity$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as bool;
+  }
+
   /// Manda una orden al otro móvil por el enlace. Solo el izquierdo la usa; en el
   /// derecho no hace nada. Sin enlace se pierde, y es lo correcto: quien está solo
   /// graba solo.

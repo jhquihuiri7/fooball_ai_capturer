@@ -14,6 +14,27 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 
 
+## 2026-12-21 · Alta acercando los dos iPhone, como los AirPods · 🚧 escrito sin compilar ni probar; falta el Mac y los dos iPhone
+
+La pidió Jhonatan. No tiene tarjeta en el plan: falta ponerle número y su enmienda en el ADR 0023.
+**No se ha compilado ni ha corrido ningún test.** Los `.g` de Pigeon, otra vez a mano: regenerarlos.
+
+- `ProximityPairing` (Runner): se buscan por Multipeer con un servicio propio (`zero-alta`), miden la
+  distancia por UWB y, juntos, vibran y enseñan el mismo código de 6 cifras. Un toque en cada uno.
+- `ProximityEnrollment` (RigNet): el protocolo, sin radio. X25519 con compromiso previo y código
+  corto; el secreto va sellado y solo se guarda con los dos sí.
+- `ProximityGate` (RigCore): juntos son 4 medidas seguidas a ≤15 cm. **Valores sin medir.**
+- El QR de alta queda de respaldo, para los iPhone sin UWB.
+- Info.plist: `_zero-alta._tcp/_udp` y `NSNearbyInteractionUsageDescription`.
+- `tools/barrer_secretos.py`: busca secretos en lo sacado de los móviles (la parte de IOS-97 que se
+  hace fuera del iPhone). Este sí está ejecutado, con sus pruebas.
+
+**Sin resolver:** con más de dos iPhone en esta pantalla a la vez, puede enlazar con el que no es: no se
+cerrará el círculo; cancelar y repetir. Si el maestro falla al guardar después del otro, quedan con
+secretos distintos y el enlace lo dice; se repite el alta. El emparejado de Wi-Fi Aware sigue aparte.
+
+**Siguiente paso:** lo mismo que IOS-97 y, con los dos iPhone, afinar los 15 cm y ver si salta NameDrop.
+
 ## 2026-12-21 · EMITIR mientras el esclavo mide la fase · 🚧 escrito sin ejecutar los tests; falta el Mac
 
 Encontrado leyendo el código, sin reproducir en los iPhone: si el maestro pulsaba EMITIR con el esclavo
