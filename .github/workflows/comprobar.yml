@@ -64,7 +64,12 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: ios/ZeroKit
         timeout-minutes: 12
-        run: swift test --skip-build --filter RigMediaTests --skip ModelBench
+        # Las dos de ProgramVideoPlayer fabrican un MP4 y el codificador de esta máquina virtual
+        # no llega a estar listo (11 min hasta fallar): se comprueban en un Mac de verdad.
+        run: >-
+          swift test --skip-build --filter RigMediaTests --skip ModelBench
+          --skip testCadaInstanteTomaSuFotogramaA1080pConBandas
+          --skip testSuSonidoSaleEnElEjeDelAac
 
   app:
     runs-on: macos-26

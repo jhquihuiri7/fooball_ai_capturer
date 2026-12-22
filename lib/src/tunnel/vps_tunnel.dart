@@ -60,7 +60,7 @@ Future<WebSocket> _connectWebSocket(Uri url, Map<String, String> headers) =>
 class VpsTunnel {
   VpsTunnel({
     required this.url,
-    required String token,
+    required this._token,
     required this.role,
     required this.hello,
     required this.rigMs,
@@ -73,8 +73,7 @@ class VpsTunnel {
     this.retryUnit = const Duration(seconds: 1),
     this.silence = tunnelSilence,
     this.handshake = tunnelHandshakeTimeout,
-  }) : _token = token,
-       _connect = connect ?? _connectWebSocket,
+  }) : _connect = connect ?? _connectWebSocket,
        _random = random ?? Random();
 
   final Uri url;

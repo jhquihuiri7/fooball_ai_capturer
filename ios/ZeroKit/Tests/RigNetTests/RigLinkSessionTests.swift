@@ -494,15 +494,13 @@ final class RigLinkSessionTests: XCTestCase {
 
         // El mismo pong, otra vez: la ventana lo tira.
         let pong = cableLeft.sentFrames(of: .clockPong).first!
-        lock.lock()
-        let antes = sellos
-        lock.unlock()
         cableRight.onFrame?(pong, .media)
         usleep(200_000)
         lock.lock()
         let despues = sellos
         lock.unlock()
-        XCTAssertEqual(despues, antes)
+        // Mientras se espera puede llegar otro pong de verdad: cada uno cuenta una sola vez.
+        XCTAssertLessThanOrEqual(despues, cableLeft.sentFrames(of: .clockPong).count)
     }
 
     // MARK: - El reloj tras un relevo (ADR 0023 §4, enmienda del 2026-10-11)

@@ -142,6 +142,8 @@ void main() {
     final VpsTunnel t = tunel();
     await expectLater(t.relay('start'), throwsA(isA<OrderError>().having((OrderError e) => e.status, 'status', 503)));
     final HubPeer p = await hub.welcome();
+    // El partido sale al recibir el welcome: desde aquí el túnel está arriba.
+    await p.next('state');
     final Future<void> bien = t.relay('start');
     final TunnelMessage orden = await p.next('relay_command');
     expect(orden.data, <String, Object?>{'action': 'start'});
