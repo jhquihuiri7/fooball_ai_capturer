@@ -1,0 +1,215 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:football_ai_capture/src/constants.dart';
+import 'package:football_ai_capture/src/generated/capture_api.g.dart';
+import 'package:football_ai_capture/src/server/master_host.dart';
+import 'package:football_ai_capture/src/server/replica.dart';
+import 'package:football_ai_capture/src/tunnel/rig_tunnel.dart';
+import 'package:football_ai_capture/src/tunnel/tunnel_v1.dart';
+import 'package:football_ai_capture/src/tunnel/vps_tunnel.dart';
+import 'package:football_ai_capture/src/vps_pairing.dart';
+
+import 'fake_hub.dart';
+
+/// Un QR Soporte bueno, de los casos compartidos con RigCore.
+VpsPairing _pairing() {
+  final Map<String, Object?> doc =
+      jsonDecode(File('ios/ZeroKit/Tests/RigCoreTests/Fixtures/vps_pairing_cases.json').readAsStringSync())
+          as Map<String, Object?>;
+  final Map<String, Object?> bueno = (doc['cases']! as List<Object?>).cast<Map<String, Object?>>().firstWhere(
+    (Map<String, Object?> c) => (c['expected']! as Map<String, Object?>).containsKey('ok'),
+  );
+  return VpsPairing.parse(bueno['qr']! as String);
+}
+
+void main() {
+  late Directory dir;
+  late FakeHub hub;
+  late MasterHost host;
+  RigTunnel? tunnel;
+  bool esclavo = false;
+  bool enlace = true;
+  StateReplica? pizarra;
+  final List<String> llegadas = <String>[];
+
+  setUp(() async {
+    dir = Directory.systemTemp.createTempSync('ios65');
+    hub = await FakeHub.start();
+    esclavo = false;
+    enlace = true;
+    pizarra = null;
+    llegadas.clear();
+    host = MasterHost(
+      directory: dir,
+      controlSecret: (_) async => 'secreto-derivado-de-prueba-0123456789',
+      announceMatch: (_) async {},
+      peerAddress: () async => '',
+      operatorPin: () async => '',
+      addresses: () async => <String>[],
+      port: 0,
+      replicaSink: (String j) async => tunnel?.sendReplica(j),
+    );
+  });
+  tearDown(() async {
+    tunnel?.dispose();
+    tunnel = null;
+    await host.stepDown();
+    await hub.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  RigTunnel abre({VpsPairing? Function()? pairing}) => tunnel = RigTunnel(
+    host: host,
+    camera: CameraRole.left,
+    isSlave: () => esclavo,
+    linkUp: () => enlace,
+    term: () => 0,
+    time: (nowMs: () => 5000, refresh: () async {}),
+    pairing: () async => (pairing ?? _pairing)(),
+    deviceId: () async => 'z-prueba',
+    replica: () => pizarra,
+    onReplica: llegadas.add,
+    telemetry: () => <String, Object?>{'battery_pct': 80},
+    connect: (_, Map<String, String> h) => WebSocket.connect('${hub.url}', headers: h),
+    retryUnit: const Duration(milliseconds: 5),
+  );
+
+  test('el maestro se presenta, atiende al panel remoto y sabe del relé', () async {
+    final RigTunnel t = abre();
+    await host.becomeMaster('m_1');
+    final HubPeer p = await hub.welcome();
+    expect(p.hello['role'], 'master');
+    expect(p.hello['match_id'], 'm_1');
+    expect(p.hello['term'], 1, reason: 'el que arranca solo aún no negoció');
+    expect(p.hello['device_id'], 'z-prueba');
+    expect(p.authorization, 'Bearer ${_pairing().rigKey}');
+    expect((await p.next('state')).data['can_stream'], isFalse);
+    expect(t.reading?.$1, 'conectado');
+
+    p.send('relay_state', <String, Object?>{'streaming': true, 'can_stream': true, 'destinations': <Object?>[]});
+    final TunnelMessage conRele = await p.next('state');
+    expect((conRele.data['streaming'], conRele.data['can_stream']), (true, true));
+
+    final String id = p.send('command', <String, Object?>{
+      'method': 'POST',
+      'path': '/api/v1/match/goal',
+      'headers': <String, Object?>{'content-type': 'application/json'},
+      'principal': 'operator',
+      'body': <String, Object?>{'team': 'home', 'delta': 1, 'expect': 0},
+    });
+    final TunnelMessage r = await p.next('response');
+    expect((r.replyTo, r.data['status']), (id, 200));
+    expect(host.engine!.homeGoals, 1);
+
+    // Un gol puesto en la LAN llega solo al VPS.
+    host.engine!.apply('match/goal', <String, Object?>{'team': 'away', 'delta': 1, 'expect': 0});
+    expect(((await p.next('state')).data['away']! as Map<String, Object?>)['goals'], 1);
+  });
+
+  test('con el túnel, el QR Mando lleva también la dirección del VPS; sin él, no', () async {
+    abre();
+    await host.becomeMaster('m_1');
+    expect(await host.pairingText(), isNull, reason: 'sin LAN ni VPS no hay por dónde entrar');
+    final HubPeer p = await hub.welcome();
+    await p.next('state');
+    expect(await host.pairingText(), contains(_pairing().domain));
+  });
+
+  test('manda la pizarra con el contrato del VPS, y la telemetría cada segundo', () async {
+    abre();
+    await host.becomeMaster('m_1');
+    final HubPeer p = await hub.welcome();
+    await p.next('state');
+    await host.sendReplica();
+    final TunnelMessage r = await p.next('replica');
+    expect(r.data['match_id'], 'm_1');
+    expect(r.data.containsKey('version'), isFalse);
+    final TunnelMessage m = await p.next('telemetry');
+    expect(m.data['snapshot'], <String, Object?>{'battery_pct': 80, 'side': 'left', 'role': 'master'});
+  });
+
+  test('al dejar de dirigir se cierra, y el relé ya no contesta', () async {
+    final RigTunnel t = abre();
+    await host.becomeMaster('m_1');
+    final HubPeer p = await hub.welcome();
+    await p.next('state');
+    await host.stepDown();
+    expect(t.tunnel, isNull);
+    expect(host.vpsUrl, isNull);
+    expect(t.reading, isNull);
+  });
+
+  test('sin QR Soporte no se llama a nadie y se dice', () async {
+    final RigTunnel t = abre(pairing: () => null);
+    await host.becomeMaster('m_1');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(hub.connections, 0);
+    expect(t.reading?.$1, contains('sin QR Soporte'));
+  });
+
+  group('el esclavo', () {
+    Future<StateReplica> replica() async {
+      await host.becomeMaster('m_1');
+      final StateReplica r = StateReplica.fromEngine(
+        host.engine!,
+        term: 3,
+        seq: 5,
+        rigMs: 4000,
+        clockDomain: 'soporte1',
+      );
+      await host.stepDown();
+      return r;
+    }
+
+    test('abre el suyo al conocer el partido y guarda la pizarra que manda el VPS', () async {
+      final StateReplica r = await replica();
+      final RigTunnel t = abre();
+      esclavo = true;
+      t.update();
+      expect(t.tunnel, isNull, reason: 'todavía no sabe qué partido es');
+      pizarra = r;
+      t.update();
+      final HubPeer p = await hub.welcome();
+      expect((p.hello['role'], p.hello['match_id'], p.hello['term']), ('slave', 'm_1', 3));
+
+      p.send('replica', <String, Object?>{
+        ...r.toJson()..remove('version'),
+        'seq': 6,
+        'director': <String, Object?>{},
+        'ads': <String, Object?>{},
+        'ai': false,
+      });
+      p.send('ping', const <String, Object?>{});
+      await p.next('pong');
+      expect(StateReplica.decode(llegadas.single)!.fresherThan(r), isTrue);
+    });
+
+    test('avisa solo si el maestro falta en el enlace Y en el VPS', () async {
+      pizarra = await replica();
+      esclavo = true;
+      final RigTunnel t = abre()..update();
+      final HubPeer p = await hub.welcome();
+      Future<void> dice(String estado, int ms) async {
+        p.send('master_status', <String, Object?>{'state': estado, 'term': 3, 'device_id': 'otro', 'for_ms': ms});
+        p.send('ping', const <String, Object?>{});
+        await p.next('pong');
+      }
+
+      await dice('lost', 60000);
+      expect(t.masterLost, isFalse, reason: 'el enlace sigue arriba');
+      enlace = false;
+      t.update();
+      expect(t.masterLost, isFalse, reason: 'acaba de caer');
+      await Future<void>.delayed(masterLostLinkDown + const Duration(milliseconds: 100));
+      expect(t.masterLost, isTrue);
+      await dice('up', 0);
+      expect(t.masterLost, isFalse, reason: 'el VPS lo sigue oyendo: solo falló el enlace');
+      await dice('lost', 60000);
+      t.tunnel!.close();
+      expect(t.masterLost, isFalse, reason: 'sin túnel, el aislado puede ser este');
+      expect(t.tunnel!.phase, TunnelPhase.off);
+    });
+  });
+}

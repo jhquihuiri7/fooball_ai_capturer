@@ -14,6 +14,30 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 
 
+## 2026-12-22 · IOS-65 — el túnel saliente al VPS, de los dos móviles · 🚧 hecho en Dart; falta contra el VPS de verdad y en la cancha
+
+- `lib/src/tunnel/tunnel_v1.dart`: el protocolo v1 entero (todos los tipos, no solo los de esta
+  tarjeta), contra los dorados de NUBE-05.
+- `vps_tunnel.dart`: la conexión. Espera con azar de 1 a 30 s, 30 s de silencio y a otra, y sin
+  insistir tras 4401, 4403, 4409 y 4410. Lo pendiente no pasa de una conexión a otra.
+- `rig_tunnel.dart`: **el maestro** manda `state`, `replica` y `telemetry` (1 Hz), atiende los
+  `command` con los manejadores de la LAN, manda `relay_command`, y con el túnel arriba el QR Mando
+  lleva también la dirección del VPS. **El esclavo** abre el suyo, guarda la `replica` y atiende
+  `master_status`.
+- En la pantalla: la fila «VPS», y un aviso en el esclavo si el maestro falta en el enlace y en el VPS.
+- Solo con el programa hecho en los móviles (arquitectura B o «Una cámara»), no con el pod.
+
+**Queda fuera:** `anchor`, `mark` y `events` (IOS-69: hace falta sacar `lastSentRigMs` del nativo; sin
+`anchor` el VPS no puede situar un clip); miniaturas y latencias por modelo (IOS-66);
+`calibration_ready` (IOS-71). En la `replica`, `director` y `ads` van vacíos.
+
+**El relevo NO está:** nadie se promueve solo. Faltan IOS-84 e IOS-85 (compás propio y arranque del
+promovido, en nativo) y guardar el term en disco. Un 4409 tampoco para el publicador: hasta que haya
+promociones solo puede venir de una mala configuración, y cortaría una emisión sana.
+
+**Comprobación automática:** `.github/workflows/comprobar.yml` compila la app sin firmar y corre las
+pruebas de Dart y de ZeroKit en cada subida a `migracion/**`, `feat/**` y `fix/**`.
+
 ## 2026-12-21 · Alta acercando los dos iPhone, como los AirPods · 🚧 escrito sin compilar ni probar; falta el Mac y los dos iPhone
 
 La pidió Jhonatan. No tiene tarjeta en el plan: falta ponerle número y su enmienda en el ADR 0023.

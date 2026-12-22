@@ -44,6 +44,8 @@ import 'package:football_ai_capture/src/theme/zero_colors.dart';
 import 'package:football_ai_capture/src/theme/zero_mark.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/theme/zero_type.dart';
+import 'package:football_ai_capture/src/tunnel/rig_tunnel.dart';
+import 'package:football_ai_capture/src/vps_pairing.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 
 /// La vista nativa con la imagen de la cámara: una capa de previsualización sobre la
@@ -149,7 +151,10 @@ class _CapturePageState extends State<CapturePage> {
               camera: _cameraOrder,
               rigStatus: () => _rigStatus(),
               legacyMatch: () async => (await SharedPreferences.getInstance()).getString(matchStateKey),
-              replicaSink: _api.sendReplica,
+              replicaSink: (String json) async {
+                _tunnel?.sendReplica(json);
+                await _api.sendReplica(json);
+              },
               term: () => _session.rigTerm,
               // El cronómetro en el reloj del soporte y su dominio (ADR 0023 §4).
               time: RigTimeSource(_api.rigClockSnapshot),
@@ -166,6 +171,57 @@ class _CapturePageState extends State<CapturePage> {
               reportState: _api.noteMandoState,
               eventKind: widget.eventKind,
             );
+
+  /// El túnel al VPS (IOS-65), solo con el programa hecho en los móviles: con el pod no hay
+  /// nada que mandar desde fuera. Nace en [initState], cuando ya hay sesión.
+  RigTunnel? _tunnel;
+
+  RigTunnel _openTunnel(MasterHost host) {
+    final RigTimeSource reloj = RigTimeSource(_api.rigClockSnapshot);
+    return RigTunnel(
+      host: host,
+      camera: widget.role,
+      isSlave: () => _session.rigRole == RigRole.slave,
+      linkUp: () => _session.linkState == LinkState.connected,
+      term: () => _session.rigTerm,
+      time: (nowMs: reloj.nowMs, refresh: reloj.refresh),
+      pairing: () => VpsPairing.load(_api),
+      deviceId: () async {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        final String id = prefs.getString(tunnelDeviceIdKey) ?? newTunnelDeviceId();
+        await prefs.setString(tunnelDeviceIdKey, id);
+        return id;
+      },
+      replica: () => _session.replicaStore?.latest,
+      onReplica: _session.onReplica,
+      telemetry: _tunnelTelemetry,
+      detecting: () => (_session.program?.detectorRuns ?? 0) > 0,
+      adPacks: _adPacks,
+    );
+  }
+
+  /// La telemetría v1 (REF-45) con lo que ya se mide en Dart. Las latencias por modelo las
+  /// lleva el nativo y llegan con IOS-66.
+  Map<String, Object?>? _tunnelTelemetry() {
+    final CaptureStatus? st = _session.status;
+    if (st == null) {
+      return null;
+    }
+    return <String, Object?>{
+      'battery_pct': (st.batteryLevel * 100).clamp(0, 100),
+      'thermal': st.thermalState.name,
+      'system_pressure': st.pressure.name,
+      'ladder_level': st.ladderLevel,
+      'capture_fps': st.actualFps,
+      'dropped_frames': st.droppedFrames,
+      'disk_free_gb': st.freeDiskBytes / 1e9,
+      'detector_hz': const <String, Object?>{},
+      'infer_ms': const <String, Object?>{},
+      // El maestro es el reloj del soporte: su desfase es cero por definición.
+      'clock': const <String, Object?>{'offset_ms': 0, 'uncertainty_ms': 0},
+      if (_session.program case final ProgramStatus p) 'srt_send_rate_mbps': p.srtBitrateBps / 1e6,
+    };
+  }
 
   /// Lo que enseña el panel local del estado del soporte (IOS-64).
   Map<String, Object?> _rigStatus() {
@@ -233,6 +289,9 @@ class _CapturePageState extends State<CapturePage> {
     // empezar y eso sería un `setState` en mitad del primer build.
     unawaited(Future<void>.microtask(_session.prepare));
     final MasterHost? host = _host;
+    if (host != null && _session.programMode) {
+      _tunnel = _openTunnel(host)..addListener(_onChanged);
+    }
     if (host != null) {
       // Fuera del build: el padre hace setState al saberlo.
       unawaited(Future<void>.microtask(() => widget.onMasterHost?.call(host)));
@@ -269,6 +328,7 @@ class _CapturePageState extends State<CapturePage> {
     if (widget.session == null) {
       _session.dispose();
     }
+    _tunnel?.dispose();
     _host?.dispose();
     super.dispose();
   }
@@ -294,6 +354,7 @@ class _CapturePageState extends State<CapturePage> {
   }
 
   void _onChanged() {
+    _tunnel?.update();
     _maybeAutoRecord();
     // Si la emisión paró, el vistazo ya no pinta nada: la vista previa vuelve sola.
     if (!_session.recording && _peeking) {
@@ -324,7 +385,15 @@ class _CapturePageState extends State<CapturePage> {
   @override
   Widget build(BuildContext context) {
     final CaptureReadout r = CaptureReadout(_session);
-    final List<CaptureReading> trouble = r.troubleReadings;
+    final List<CaptureReading> trouble = <CaptureReading>[
+      ...r.troubleReadings,
+      if (_tunnel?.masterLost ?? false)
+        const CaptureReading(
+          'El otro iPhone',
+          'No responde ni por el enlace ni por internet, y es el que emite: ve a revisarlo.',
+          tone: ZeroTone.bad,
+        ),
+    ];
     // Mientras graba no se sale. El gesto de volver de iOS se dispara con un roce en el
     // borde, y el móvil está en un soporte que alguien toca para ajustarlo: salir con
     // la grabación en marcha dejaría el fichero escribiéndose sin pantalla que lo pare.
@@ -367,7 +436,14 @@ class _CapturePageState extends State<CapturePage> {
                     _TroubleCard(readings: trouble),
                   ],
                   const SizedBox(height: ZeroMetrics.innerGap),
-                  _ReadingCard(title: 'Soporte', readings: r.rigReadings),
+                  _ReadingCard(
+                    title: 'Soporte',
+                    readings: <CaptureReading>[
+                      ...r.rigReadings,
+                      if (_tunnel?.reading case (final String texto, final ZeroTone tono))
+                        CaptureReading('VPS', texto, tone: tono),
+                    ],
+                  ),
                   const SizedBox(height: ZeroMetrics.cardGap),
                   // IOS-58: en la arquitectura B no hay emisión al pod: el programa.
                   if (_session.programMode)
