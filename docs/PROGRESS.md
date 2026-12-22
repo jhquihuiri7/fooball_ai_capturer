@@ -14,6 +14,15 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 
 
+## 2026-12-21 · EMITIR mientras el esclavo mide la fase · 🚧 escrito sin ejecutar los tests; falta el Mac
+
+Encontrado leyendo el código, sin reproducir en los iPhone: si el maestro pulsaba EMITIR con el esclavo
+en AJUSTANDO FASE, al acabar de medir volvía a LISTA estando al aire. Desde ahí ignoraba el PARAR, y
+con fase mala reiniciaba la cámara emitiendo. Ahora la medida se abandona. También se cumple un PARAR
+que llega con el arranque a medias, que se perdía. Esa emisión sale con la fase sin ajustar.
+
+**Siguiente paso:** `flutter test test/capture_session_test.dart` y repetirlo con los dos iPhone.
+
 ## 2026-12-21 · IOS-97 — el alta de los dos iPhone por QR, sin el Mac · 🚧 escrito sin compilar ni probar; falta el Mac y los dos iPhone
 
 Hecho en un Linux sin Xcode, Swift ni Flutter: **no se ha compilado nada ni ha corrido ningún test**.

@@ -165,6 +165,7 @@ class FakeCaptureApi extends CaptureHostApi {
     startCalls++;
     lastSrtUrl = srtUrl;
     lastSaveVideo = saveVideo;
+    await startGate?.future;
     if (failStart) {
       throw Exception('disco lleno');
     }
@@ -331,5 +332,14 @@ class FakeCaptureApi extends CaptureHostApi {
   Future<void> saveOperatorPin(String pin) async => operatorPin = pin;
 
   @override
-  Future<List<int>> masterRecentPtsNs() async => masterPts;
+  Future<List<int>> masterRecentPtsNs() async {
+    await masterPtsGate?.future;
+    return masterPts;
+  }
+
+  /// Si se pone, el maestro no contesta con sus PTS hasta que se complete.
+  Completer<void>? masterPtsGate;
+
+  /// Si se pone, `start` se queda a medias hasta que se complete.
+  Completer<void>? startGate;
 }

@@ -700,6 +700,9 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
   ///
   /// `masterPtsNs` los trae el enlace entre móviles (TASK A3), no la cámara: la fase es
   /// un desfase entre los dos y ninguno de los dos lo conoce solo.
+  ///
+  /// Si a mitad llega la orden de emitir, se deja: reiniciar la cámara cortaría la emisión, y
+  /// volver a LISTA estando al aire hacía que el PARAR del maestro se ignorara.
   Future<void> sortExposurePhase({
     required Future<List<int>> Function() masterPtsNs,
     required int frameIntervalNs,
@@ -710,6 +713,9 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
       await Future<void>.delayed(phaseSettle);
       final List<int> local = await _api.recentFramePtsNs();
       final List<int> master = await masterPtsNs();
+      if (_onAirOrStarting) {
+        return;
+      }
       if (local.isEmpty || master.isEmpty) {
         // Alguna de las dos cámaras aún no entrega frames, o el maestro no contestó.
         // Cuenta como intento, pero no se reinicia nada: no hay fase mala que sortear.
@@ -729,10 +735,18 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
       }
       await _api.restartForPhase();
     }
-    _set(SessionPhase.lista);
+    if (!_onAirOrStarting) {
+      _set(SessionPhase.lista);
+    }
   }
 
   bool _toggling = false;
+
+  /// Emitiendo o grabando, o a medio arrancar: quien lo hizo pondrá la fase que toque.
+  bool get _onAirOrStarting => recording || _toggling;
+
+  /// El PARAR del maestro llegó con el arranque a medias: se cumple al terminar.
+  bool _stopAfterStart = false;
 
   /// Guardar la 4K en el móvil además de emitir (IOS-57).
   ///
@@ -823,6 +837,11 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
     } finally {
       _toggling = false;
     }
+    final bool parar = _stopAfterStart;
+    _stopAfterStart = false;
+    if (parar && recording) {
+      await toggleRecording();
+    }
   }
 
   /// El programa de este móvil (IOS-58). null si arrancó; si no, por qué.
@@ -877,11 +896,14 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
         final bool guardar = command == RigCommand.recordAndSave;
         saveVideo = guardar;
         _saveVideoChosen = true;
+        _stopAfterStart = false;
         if (!recording) {
           unawaited(toggleRecording(save: guardar));
         }
       case RigCommand.stop:
-        if (recording) {
+        if (_toggling && !recording) {
+          _stopAfterStart = true;
+        } else if (recording) {
           unawaited(toggleRecording());
         }
       case RigCommand.calibrate:
@@ -1018,7 +1040,9 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
       );
     } on Exception catch (error) {
       // Sin fase medida se graba igual: es peor costura, no un partido perdido.
-      _set(SessionPhase.lista, problem: 'no se pudo medir la fase: $error');
+      if (!_onAirOrStarting) {
+        _set(SessionPhase.lista, problem: 'no se pudo medir la fase: $error');
+      }
     } finally {
       _sortingPhase = false;
     }
