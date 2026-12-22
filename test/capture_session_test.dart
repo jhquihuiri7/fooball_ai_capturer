@@ -112,6 +112,15 @@ void main() {
       expect(session.linkLabel, contains('conflicto'));
     });
 
+    test('IOS-97: un enlace rechazado dice por qué, y no solo «apagado»', () async {
+      final CaptureSession session = CaptureSession(role: CameraRole.left, api: FakeCaptureApi());
+      await session.prepare();
+      session.onLinkStateChanged(LinkState.off, 'secreto distinto: empareja de nuevo');
+      expect(session.linkLabel, 'apagado · secreto distinto: empareja de nuevo');
+      session.onLinkStateChanged(LinkState.off, '');
+      expect(session.linkLabel, 'apagado');
+    });
+
     test('el izquierdo es el maestro del reloj: queda listo sin esperar a nadie', () async {
       // Su hora es la del soporte por definición. Si el derecho no llega nunca, media
       // cancha es mejor que ninguna.

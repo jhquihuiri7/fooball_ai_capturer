@@ -14,6 +14,32 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 
 
+## 2026-12-21 · IOS-97 — el alta de los dos iPhone por QR, sin el Mac · 🚧 escrito sin compilar ni probar; falta el Mac y los dos iPhone
+
+Hecho en un Linux sin Xcode, Swift ni Flutter: **no se ha compilado nada ni ha corrido ningún test**.
+
+- `RigSecretQr` (RigCore): el QR de alta, `{"zero_rig":1,"s":…,"exp":…}`. Secreto nuevo cada vez que
+  se enseña; se adopta al pulsar «Ya lo escaneó» y caduca a los 120 s.
+- `RigSecretSheet` (Runner): la hoja nativa. S no pasa por Dart, ni al enseñarlo ni al leerlo.
+- Pantalla de lado: tarjeta «Alta de los dos iPhone», solo con Wi-Fi, Aware o Cable.
+- Al enlazar, el maestro manda su QR Soporte en `credentials`, sellado con la clave «sello» del ADR
+  0023 §3. El esclavo lo guarda si no tiene uno que caduque igual o más tarde.
+- Un enlace rechazado dice el motivo en la fila Enlace.
+- Pigeon: `hasRigSecret`, `showRigSecretQr` y `scanRigSecretQr`. **Los `.g` se escribieron a mano**
+  con el patrón de los existentes: regenerarlos y mirar que no haya diferencias.
+
+**Límite conocido:** «de un solo uso» es secreto nuevo más caducidad. Quien fotografíe el QR que se
+adopta tiene S; repetir el alta lo revoca. Dar de alta por QR deja sin valor el
+`~/.config/football-ai/secreto-soporte` del Mac, y un guion que lance con `RIG_LINK_SECRET` pisa el
+del QR: hay que lanzarlo contra los dos móviles o repetir el alta.
+
+**Queda fuera de la tarjeta:** el barrido de secretos en Documents/, UserDefaults y log, y pasar los
+`NSLog` a `os.Logger` con `.private`.
+
+**Siguiente paso:** en el Mac, `dart run pigeon --input pigeons/capture_api.dart`, `flutter analyze`,
+`flutter test`, `swift test` en ios/ZeroKit y `tools/check_layers.sh`. Luego, con dos iPhone sin
+secreto: alta por QR, abrir la cámara en los dos y ver «conectado».
+
 ## 2026-11-09 · IOS-130 — los controles de la cámara y del cosido sin EMITIR, con cualquier lente · 🚧 en la (23); falta verlo en el iPhone
 
 Lo pidieron tras la prueba del 2026-11-08: con 0,5× el mando enseñaba calibrar y los controles; con

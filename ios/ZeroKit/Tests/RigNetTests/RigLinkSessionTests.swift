@@ -338,6 +338,33 @@ final class RigLinkSessionTests: XCTestCase {
         waitUntil { lock.lock(); defer { lock.unlock() }; return problema == "sin internet" }
     }
 
+    // MARK: - Las credenciales del VPS (IOS-97)
+
+    func testElMaestroPasaSuQrSoporteSelladoAlEnlazar() throws {
+        let (left, right, cableLeft, cableRight) = makePair()
+        let lock = NSLock()
+        nonisolated(unsafe) var recibidas: [String] = []
+        left.localCredentials = { "qr-soporte-del-vps" }
+        right.localCredentials = { "el del esclavo no sale" }
+        right.onCredentials = { c in lock.lock(); recibidas.append(c); lock.unlock() }
+        left.onCredentials = { _ in XCTFail("el maestro no las recibe") }
+        left.start()
+        right.start()
+        waitUntil { lock.lock(); defer { lock.unlock() }; return recibidas == ["qr-soporte-del-vps"] }
+        let trama = try XCTUnwrap(cableLeft.sentFrames(of: .credentials).first)
+        XCTAssertNil(trama.payload.range(of: Data("qr-soporte".utf8)))
+        XCTAssertTrue(cableRight.sentFrames(of: .credentials).isEmpty)
+    }
+
+    func testSinQrSoporteElMaestroNoMandaNada() {
+        let (left, right, cableLeft, _) = makePair()
+        left.localCredentials = { nil }
+        left.start()
+        right.start()
+        waitUntil { self.isConnected(left) && self.isConnected(right) }
+        XCTAssertTrue(cableLeft.sentFrames(of: .credentials).isEmpty)
+    }
+
     // MARK: - La escalera (IOS-06, IOS-25)
 
     func testLaEscaleraDelEsclavoVaEnSuLatidoYLaCadenciaComunEnUnaOrden() throws {

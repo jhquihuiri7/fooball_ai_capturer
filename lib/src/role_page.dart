@@ -112,6 +112,13 @@ class _RolePageState extends State<RolePage> {
   VpsPairing? _vps;
   String? _vpsProblem;
 
+  /// IOS-97: si este móvil tiene el secreto del soporte (null hasta que conteste el nativo),
+  /// y lo que salió del último intento de alta. El secreto no llega nunca a Dart.
+  bool? _enrolled;
+  bool _enrolling = false;
+  String? _enrollNote;
+  bool _enrollFailed = false;
+
   /// El fútbol y el vóley van con el soporte (uno o dos móviles); el espectáculo, con una cámara.
   bool get _rig => widget.eventKind.usesRig;
 
@@ -121,12 +128,52 @@ class _RolePageState extends State<RolePage> {
     // El servidor del pod (y su búsqueda por Bonjour) es de los dos móviles del soporte.
     if (_rig) {
       unawaited(_loadServer());
+      unawaited(_loadEnrolled());
     }
     unawaited(_loadPreference());
     unawaited(_loadVps());
   }
 
   int _nowS() => (widget.clockS ?? wallClockS)();
+
+  Future<void> _loadEnrolled() async {
+    try {
+      final bool tiene = await _api.hasRigSecret();
+      if (mounted) {
+        setState(() => _enrolled = tiene);
+      }
+    } on Exception {
+      // Sin nativo (tests) no hay Keychain.
+    }
+  }
+
+  /// El alta del soporte (IOS-97): un móvil enseña el QR y el otro lo escanea. Cancelar no
+  /// cambia nada.
+  Future<void> _enroll(Future<bool> Function() pide, String hecho) async {
+    setState(() {
+      _enrolling = true;
+      _enrollNote = null;
+    });
+    String? nota;
+    bool fallo = false;
+    try {
+      if (await pide()) {
+        nota = hecho;
+      }
+    } on Exception catch (e) {
+      final String? motivo = e is PlatformException ? e.message : null;
+      nota = motivo ?? 'No se pudo dar de alta.';
+      fallo = true;
+    }
+    if (mounted) {
+      setState(() {
+        _enrolling = false;
+        _enrollNote = nota;
+        _enrollFailed = fallo;
+      });
+    }
+    await _loadEnrolled();
+  }
 
   Future<void> _loadVps() async {
     VpsPairing? guardado;
@@ -649,6 +696,26 @@ class _RolePageState extends State<RolePage> {
                       zooms: _lenses,
                       onZoom: (double z) => unawaited(_setLens(z)),
                     ),
+                    // El alta va antes que el resto: sin ella los otros enlaces no abren. Con
+                    // el pod o con un solo móvil no hace falta.
+                    if (_linkMode != LinkMode.multipeer && _linkMode != LinkMode.single) ...<Widget>[
+                      const SizedBox(height: ZeroMetrics.innerGap),
+                      _EnrollCard(
+                        enrolled: _enrolled,
+                        note: _enrollNote,
+                        failed: _enrollFailed,
+                        onShow: _enrolling
+                            ? null
+                            : () => unawaited(
+                                _enroll(_api.showRigSecretQr, 'Listo. El otro iPhone ya puede enlazar con este.'),
+                              ),
+                        onScan: _enrolling
+                            ? null
+                            : () => unawaited(
+                                _enroll(_api.scanRigSecretQr, 'Leído. En el otro iPhone pulsa «Ya lo escaneó».'),
+                              ),
+                      ),
+                    ],
                     const SizedBox(height: ZeroMetrics.innerGap),
                     // Una vez por soporte, con los dos móviles delante: el plan B si no
                     // hay cable ni router (IOS-14).
@@ -1322,6 +1389,63 @@ class _ZoomRow extends StatelessWidget {
           style: ZeroType.data(size: 11, weight: FontWeight.w400, color: ZeroColors.inkTertiary, height: 1.5),
         ),
       ],
+    );
+  }
+}
+
+/// El alta de los dos iPhone del soporte (IOS-97): uno enseña el QR y el otro lo escanea.
+/// Una vez por pareja; repetirla cambia el secreto y saca del soporte a cualquier otro.
+class _EnrollCard extends StatelessWidget {
+  const _EnrollCard({
+    required this.enrolled,
+    required this.note,
+    required this.failed,
+    required this.onShow,
+    required this.onScan,
+  });
+
+  final bool? enrolled;
+  final String? note;
+  final bool failed;
+  final VoidCallback? onShow;
+  final VoidCallback? onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    return ZeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const ZeroSectionHeader('Alta de los dos iPhone'),
+          Text(
+            switch (enrolled) {
+              null => 'Comprobando…',
+              true => 'Este iPhone está dado de alta',
+              false => 'Este iPhone no está dado de alta',
+            },
+            style: ZeroType.data(
+              size: 15,
+              weight: FontWeight.w500,
+              color: enrolled == false ? ZeroColors.alarm : ZeroColors.ink,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            note ?? 'Una sola vez: muestra el QR en un iPhone y escanéalo con el otro.',
+            style: ZeroType.data(
+              size: 11,
+              weight: FontWeight.w400,
+              color: failed ? ZeroColors.alarm : ZeroColors.inkTertiary,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          ZeroButton.secondary(label: 'Mostrar QR de alta', onPressed: onShow),
+          const SizedBox(height: 8),
+          ZeroButton.secondary(label: 'Escanear QR de alta', onPressed: onScan),
+        ],
+      ),
     );
   }
 }

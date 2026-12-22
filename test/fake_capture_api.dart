@@ -236,6 +236,29 @@ class FakeCaptureApi extends CaptureHostApi {
   @override
   Future<void> clearVpsPairing() async => vpsPairing = '';
 
+  /// IOS-97: si este móvil tiene el secreto del soporte, qué hace el operador en la hoja o
+  /// el lector (`false` = cancela) y, si se pone, el error del nativo.
+  bool rigSecret = false;
+  bool rigSecretConfirmed = true;
+  String? rigSecretError;
+
+  @override
+  Future<bool> hasRigSecret() async => rigSecret;
+
+  @override
+  Future<bool> showRigSecretQr() async => _enroll();
+
+  @override
+  Future<bool> scanRigSecretQr() async => _enroll();
+
+  bool _enroll() {
+    if (rigSecretError case final String error) {
+      throw PlatformException(code: 'rig_secret', message: error);
+    }
+    rigSecret = rigSecret || rigSecretConfirmed;
+    return rigSecretConfirmed;
+  }
+
   bool? lastPrefersMaster;
 
   /// IOS-58: el enlace que pidió la sesión.

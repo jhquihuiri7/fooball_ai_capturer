@@ -204,6 +204,32 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
         try KeychainText.vpsPairing.delete()
     }
 
+    // MARK: - El alta del otro móvil por QR (IOS-97, ADR 0023 §3)
+
+    func hasRigSecret() throws -> Bool {
+        RigLinkNW.benchSecret() != nil
+    }
+
+    func showRigSecretQr() async throws -> Bool {
+        guard let alta = await RigSecretSheet.present() else { return false }
+        try KeychainText.linkSecret.write(alta.keychainText)
+        NSLog("[enlace] alta por QR: secreto nuevo del soporte en el Keychain")
+        return true
+    }
+
+    func scanRigSecretQr() async throws -> Bool {
+        let leido = await QrScanner.scan(hint: "Apunta al QR de alta del otro iPhone")
+        guard !leido.isEmpty else { return false }
+        do {
+            let alta = try RigSecretQr.parse(leido, nowS: Int64(Date().timeIntervalSince1970))
+            try KeychainText.linkSecret.write(alta.keychainText)
+        } catch let error as RigSecretQrError {
+            throw PigeonError(code: "rig_secret", message: error.description, details: nil)
+        }
+        NSLog("[enlace] alta por QR: secreto del otro móvil en el Keychain")
+        return true
+    }
+
     // MARK: - La API del mando en el maestro (IOS-62, IOS-63)
 
     func controlSecret(matchId: String) throws -> String {
@@ -317,8 +343,8 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
             guard let secreto = RigLinkNW.benchSecret() else {
                 throw PigeonError(
                     code: "link",
-                    message: "sin secreto del soporte: lanza la app una vez desde el Mac con RIG_LINK_SECRET "
-                        + "(se queda en el Keychain; IOS-97 lo pasará a un QR)",
+                    message: "este iPhone no está dado de alta en el soporte: vuelve atrás y usa «Mostrar QR de alta» "
+                        + "en uno y «Escanear QR de alta» en el otro",
                     details: nil
                 )
             }
@@ -335,6 +361,19 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
                     NSLog("[enlace] geometría %@ del otro móvil guardada", nombre)
                 } catch {
                     NSLog("[enlace] la geometría %@ del otro móvil no vale: %@", nombre, "\(error)")
+                }
+            }
+            // IOS-97: el maestro le pasa su QR Soporte del VPS, sellado, al enlazar.
+            nw.session.localCredentials = { try? KeychainText.vpsPairing.read() }
+            nw.session.onCredentials = { texto in
+                do {
+                    let suyo = try VpsPairing.parse(texto, nowS: Int64(Date().timeIntervalSince1970))
+                    // Lo de este móvil, si es más reciente, se queda.
+                    if let mio = try? VpsPairingKeychain.load(), mio.rigKeyExpiresS >= suyo.rigKeyExpiresS { return }
+                    try KeychainText.vpsPairing.write(texto)
+                    NSLog("[enlace] credenciales del VPS recibidas del maestro")
+                } catch {
+                    NSLog("[enlace] las credenciales del VPS del maestro no valen: %@", "\(error)")
                 }
             }
             // IOS-13: la cámara lee el reloj nativo por fotograma, sin pasar por
@@ -818,7 +857,7 @@ struct KeychainText {
                                          what: "el emparejado con el VPS")
     static let serverHost = KeychainText(service: "football-ai.servidor", account: "host",
                                          what: "el servidor")
-    /// El secreto del soporte S en base64 (ADR 0023 §3), hasta el QR de IOS-97 (IOS-58).
+    /// El secreto del soporte S en base64 (ADR 0023 §3): del QR de alta (IOS-97) o del banco.
     static let linkSecret = KeychainText(service: "football-ai.enlace", account: "secreto",
                                          what: "el secreto del soporte")
     /// El secreto propio del mando de este móvil en base64, para cuando no tiene S (Bug A,

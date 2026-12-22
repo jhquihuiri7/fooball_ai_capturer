@@ -538,7 +538,11 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
             ? 'apagado: un solo móvil'
             : singleCamera
             ? 'sin pareja: una cámara'
-            : 'apagado';
+            // Rechazado (otro secreto, el mismo lado…): el nativo manda el motivo en el
+            // sitio del nombre (IOS-97).
+            : linkPeer.isEmpty
+            ? 'apagado'
+            : 'apagado · $linkPeer';
       case LinkState.searching:
         final String busca = role == CameraRole.left ? 'esperando al móvil derecho…' : 'buscando al móvil izquierdo…';
         // Con el enlace de Network, el nativo manda mientras busca por qué no enlaza (el

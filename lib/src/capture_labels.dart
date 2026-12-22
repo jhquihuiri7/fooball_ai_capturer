@@ -152,7 +152,8 @@ class CaptureReadout {
         // derecho sin maestro no tiene hora, y eso sí lo es.
         return session.isClockMaster ? ZeroTone.neutral : ZeroTone.bad;
       case LinkState.off:
-        return ZeroTone.neutral;
+        // Con motivo, el enlace se rechazó: no va a arrancar solo (IOS-97).
+        return session.linkPeer.isEmpty ? ZeroTone.neutral : ZeroTone.bad;
       case LinkState.conflict:
         return ZeroTone.bad;
     }
