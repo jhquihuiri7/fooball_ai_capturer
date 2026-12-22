@@ -1,0 +1,61 @@
+# Compila la app y corre las pruebas en cada subida (pedido por Jhonatan, 2026-12-22).
+# Sin firma, sin claves y con permiso de solo lectura: el repo es público, y sus registros también.
+name: comprobar
+
+on:
+  push:
+    branches: ["migracion/**", "feat/**", "fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dart:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: tools/ci_flutter.sh
+      - run: flutter pub get --enforce-lockfile
+      - name: Pigeon al día
+        run: |
+          dart run pigeon --input pigeons/capture_api.dart
+          git diff --exit-code -- lib/src/generated ios/Runner/CaptureApi.g.swift
+      - name: Analizar
+        if: ${{ !cancelled() }}
+        run: flutter analyze
+      - name: Pruebas
+        if: ${{ !cancelled() }}
+        run: flutter test --reporter failures-only
+
+  zerokit:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: tools/check_layers.sh
+      - run: python3 tools/test_barrer_secretos.py
+      - run: xcodebuild -version && swift --version
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - name: Pruebas de ZeroKit
+        working-directory: ios/ZeroKit
+        run: swift test --skip ModelBench
+
+  app:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: tools/ci_flutter.sh
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - run: flutter pub get --enforce-lockfile
+      - name: Compilar para iPhone, sin firmar
+        run: flutter build ios --debug --no-codesign
