@@ -37,11 +37,15 @@
 		<string>_footballai-srt._tcp</string>
 		<string>_footballai-lan._tcp</string>
 		<string>_footballai-media._udp</string>
+		<string>_zero-alta._tcp</string>
+		<string>_zero-alta._udp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Graba el partido con la camara ultra gran angular.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Sincroniza el reloj con el otro movil del soporte por la red local.</string>
+	<key>NSNearbyInteractionUsageDescription</key>
+	<string>Mide la distancia al otro iPhone para darlos de alta al acercarlos.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>El sonido del partido va con la emision y con la grabacion.</string>
 	<key>UIApplicationSceneManifest</key>

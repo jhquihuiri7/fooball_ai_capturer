@@ -17,8 +17,10 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     private let queue = DispatchQueue(label: "io.footballai.qr")
     private var finished = false
     private let onResult: (String) -> Void
+    private let hintText: String
 
-    init(onResult: @escaping (String) -> Void) {
+    init(hint: String, onResult: @escaping (String) -> Void) {
+        hintText = hint
         self.onResult = onResult
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .fullScreen
@@ -37,7 +39,7 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         view.layer.addSublayer(preview)
 
         let hint = UILabel()
-        hint.text = "Apunta al QR del panel"
+        hint.text = hintText
         hint.textColor = .white
         hint.font = .systemFont(ofSize: 16, weight: .medium)
         hint.textAlignment = .center
@@ -127,10 +129,10 @@ enum QrScanner {
     /// Presenta el lector sobre la app y devuelve lo leído, o vacío si se cancela o no
     /// hay cámara disponible.
     @MainActor
-    static func scan() async -> String {
+    static func scan(hint: String = "Apunta al QR del panel") async -> String {
         guard let top = topViewController() else { return "" }
         return await withCheckedContinuation { continuation in
-            let scanner = QrScannerViewController { continuation.resume(returning: $0) }
+            let scanner = QrScannerViewController(hint: hint) { continuation.resume(returning: $0) }
             top.present(scanner, animated: true)
         }
     }

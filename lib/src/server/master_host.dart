@@ -251,6 +251,9 @@ class MasterHost extends ChangeNotifier {
 
   MatchEngine? get engine => _engine;
 
+  /// La API mientras se sirve: por ella entran también las órdenes del túnel (IOS-65).
+  MasterApi? get api => _api;
+
   bool get serving => _server != null;
 
   /// Hay con qué firmar el QR Mando (el secreto del soporte o, sin él, el propio del
@@ -610,6 +613,7 @@ class MasterHost extends ChangeNotifier {
     final MasterApiServer? server = _server;
     _server = null;
     _engine = null;
+    _api = null;
     _secret = null;
     // Un fallo de arranque ya no es de este rol.
     final bool habiaProblema = problem != null;

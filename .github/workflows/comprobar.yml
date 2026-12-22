@@ -1,0 +1,84 @@
+# Compila la app y corre las pruebas en cada subida (pedido por Jhonatan, 2026-12-22).
+# Sin firma, sin claves y con permiso de solo lectura: el repo es público, y sus registros también.
+name: comprobar
+
+on:
+  push:
+    branches: ["migracion/**", "feat/**", "fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dart:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: tools/ci_flutter.sh
+      - run: flutter pub get --enforce-lockfile
+      - name: Pigeon al día
+        run: |
+          dart run pigeon --input pigeons/capture_api.dart
+          git diff --exit-code -- lib/src/generated ios/Runner/CaptureApi.g.swift
+      - name: Analizar
+        if: ${{ !cancelled() }}
+        run: flutter analyze
+      - name: Pruebas
+        if: ${{ !cancelled() }}
+        # Sin las imágenes de referencia: se hicieron en otra máquina y el texto se dibuja
+        # distinto en cada una (docs/PROGRESS.md). Se comprueban donde se generaron.
+        run: flutter test --reporter failures-only --name '^(?!.*(dorado propio|dorados de imagen))'
+
+  zerokit:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: tools/check_layers.sh
+      - run: python3 tools/test_barrer_secretos.py
+      - run: xcodebuild -version && swift --version
+      - run: xcodebuild -downloadComponent MetalToolchain
+      # Por módulo y con límite: la máquina no tiene cámara ni micro, y una prueba que los
+      # espere se queda colgada sin decir cuál es.
+      - name: Compilar ZeroKit y sus pruebas
+        working-directory: ios/ZeroKit
+        run: swift build --build-tests
+      - name: Pruebas de RigCore
+        working-directory: ios/ZeroKit
+        timeout-minutes: 8
+        run: swift test --skip-build --filter RigCoreTests
+      - name: Pruebas de RigNet
+        if: ${{ !cancelled() }}
+        working-directory: ios/ZeroKit
+        timeout-minutes: 8
+        run: swift test --skip-build --filter RigNetTests
+      - name: Pruebas de RigMedia
+        if: ${{ !cancelled() }}
+        working-directory: ios/ZeroKit
+        timeout-minutes: 12
+        # Las dos de ProgramVideoPlayer fabrican un MP4 y el codificador de esta máquina virtual
+        # no llega a estar listo (11 min hasta fallar): se comprueban en un Mac de verdad.
+        run: >-
+          swift test --skip-build --filter RigMediaTests --skip ModelBench
+          --skip testCadaInstanteTomaSuFotogramaA1080pConBandas
+          --skip testSuSonidoSaleEnElEjeDelAac
+
+  app:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: tools/ci_flutter.sh
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - run: flutter pub get --enforce-lockfile
+      - name: Compilar para iPhone, sin firmar
+        run: flutter build ios --debug --no-codesign

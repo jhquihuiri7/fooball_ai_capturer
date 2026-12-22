@@ -422,6 +422,30 @@ abstract class CaptureHostApi {
 
   void clearVpsPairing();
 
+  /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
+  bool hasRigSecret();
+
+  /// Enseña el QR de alta con un secreto nuevo (IOS-97). `true` si el operador confirmó que
+  /// el otro móvil lo leyó y quedó guardado; `false` si canceló, y entonces no cambia nada.
+  /// La hoja es nativa: S no pasa nunca a Dart.
+  @async
+  bool showRigSecretQr();
+
+  /// Lee con la cámara el QR de alta del otro móvil y lo guarda (IOS-97). `false` si se
+  /// cancela; falla (`rig_secret`) con el motivo si el QR no vale.
+  @async
+  bool scanRigSecretQr();
+
+  /// Si este iPhone mide distancias por UWB y puede darse de alta acercándolo al otro.
+  bool supportsProximityPairing();
+
+  /// Da de alta los dos iPhone acercándolos (2026-12-21): los dos abren la hoja, se buscan
+  /// solos y, juntos, enseñan el mismo código. `true` si los dos lo confirmaron y quedó
+  /// guardado; `false` si se canceló; falla (`proximity`) con el motivo. La hoja es nativa y
+  /// el secreto no pasa por Dart.
+  @async
+  bool pairByProximity();
+
   /// Manda una orden al otro móvil por el enlace. Solo el izquierdo la usa; en el
   /// derecho no hace nada. Sin enlace se pierde, y es lo correcto: quien está solo
   /// graba solo.
