@@ -14,7 +14,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 
 
-## 2026-12-22 · Cuentas: correo, Google y Apple con Firebase · 🚧 escrito; falta en los iPhone
+## 2026-12-22 · Cuentas: correo, Google y Apple con Firebase · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 La pidió Jhonatan. No tiene tarjeta en el plan. Cómo se prepara el Mac: `docs/CUENTAS.md`.
 
@@ -23,6 +23,7 @@ La pidió Jhonatan. No tiene tarjeta en el plan. Cómo se prepara el Mac: `docs/
 - Dependencias nuevas: `firebase_core`, `firebase_auth` y `google_sign_in`. Apple va dentro de
   `firebase_auth`, con el diálogo nativo.
 - La configuración entra al compilar por `Cuentas.xcconfig`, fuera del repo.
+- Firebase se queda en la 6.7: la 7 choca con Google mientras el Flutter sea el 3.44.
 - Info.plist, entitlement de Sign in with Apple y PrivacyInfo, al día.
 
 **Queda fuera:** las animaciones de bienvenida (Jhonatan pasa las referencias), Android, el logotipo de
