@@ -46,8 +46,10 @@ dependencies:
 
   # Las cuentas: correo y contraseña, Google y Apple, en el proyecto de Firebase `zero101`.
   # Apple va con el diálogo nativo dentro de firebase_auth; Google necesita su propio paquete.
-  firebase_core: ^5.1.0
-  firebase_auth: ^7.0.1
+  # No subas a firebase_auth 7 con este Flutter: su SDK de iOS pide una dependencia que
+  # google_sign_in_ios solo admite desde la 6.4, que necesita Flutter 3.47.
+  firebase_core: ^4.15.1
+  firebase_auth: ^6.7.1
   google_sign_in: ^7.2.0
 
 dev_dependencies:
