@@ -12,6 +12,16 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-23 · P-02 — lista de pruebas de los PR #1 y #2 · ✅ escrita; falta pasarla con los dos iPhone
+
+`docs/PRUEBAS-PR-1-2.md`: 22 pruebas con lo que tiene que pasar en cada una, sacadas del código y de sus
+textos. Es de la versión comercial (encargo de Jhonatan del 2026-12-23, ADR 0038 de `fooball_ai_streaming`).
+
+**Aclaración:** desde fuera de la cancha solo funciona «Solo mando» en otro iPhone. El mando web se sirve
+desde el maestro y por internet no abre hasta NUBE-08.
+
+**Siguiente paso:** Alexander la pasa; con lo que falle se corrige antes de fusionar nada.
+
 ## 2026-12-23 · Subir a TestFlight desde GitHub · 🚧 ensayado en GitHub con una firma de mentira; falta la primera subida de verdad
 
 La pidió Jhonatan, para no depender del Mac de Alexander. No tiene tarjeta en el plan. La guía:
