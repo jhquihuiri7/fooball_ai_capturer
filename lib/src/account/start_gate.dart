@@ -1,4 +1,4 @@
-/// Lo que va antes de «¿Qué vas a transmitir?»: iniciar sesión.
+/// Lo que va antes de «¿Qué vas a transmitir?»: la bienvenida, la primera vez, e iniciar sesión.
 ///
 /// Nunca deja a nadie sin transmitir. Sin configuración, sin respuesta de Firebase o con
 /// «Continuar sin cuenta», se pasa a la app; y si la sesión se cierra a mitad de partido,
@@ -12,10 +12,14 @@ import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/account_service.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
 import 'package:football_ai_capture/src/constants.dart';
+import 'package:football_ai_capture/src/onboarding/onboarding_page.dart';
 import 'package:football_ai_capture/src/theme/zero_mark.dart';
 
 /// Quien eligió seguir sin cuenta no vuelve a ver la pantalla en cada arranque.
 const String accountSkippedKey = 'account.skipped';
+
+/// La bienvenida ya se vio, o se saltó.
+const String onboardingSeenKey = 'onboarding.seen';
 
 /// Deja a la primera pantalla abrir la cuenta. Fuera de un [StartGate] no hay ninguno.
 class AccountScope extends InheritedWidget {
@@ -42,6 +46,7 @@ class StartGate extends StatefulWidget {
 
 class _StartGateState extends State<StartGate> {
   bool _loading = true;
+  bool _welcome = false;
   bool _skipped = false;
   AccountService? _account;
 
@@ -53,9 +58,12 @@ class _StartGateState extends State<StartGate> {
 
   Future<void> _load() async {
     bool skipped = false;
+    bool welcome = false;
     AccountService? account;
     try {
-      skipped = (await SharedPreferences.getInstance()).getBool(accountSkippedKey) ?? false;
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      skipped = prefs.getBool(accountSkippedKey) ?? false;
+      welcome = !(prefs.getBool(onboardingSeenKey) ?? false);
       account = await widget.openAccount().timeout(accountOpenTimeout);
     } catch (e) {
       debugPrint('[cuentas] sin cuentas en este arranque: ${e.runtimeType}');
@@ -65,6 +73,7 @@ class _StartGateState extends State<StartGate> {
     setState(() {
       _loading = false;
       _skipped = skipped;
+      _welcome = welcome;
       _account = account;
     });
   }
@@ -79,10 +88,19 @@ class _StartGateState extends State<StartGate> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _setSkipped(bool value) async {
+  void _setSkipped(bool value) {
     setState(() => _skipped = value);
+    _remember(accountSkippedKey, value);
+  }
+
+  void _welcomed() {
+    setState(() => _welcome = false);
+    _remember(onboardingSeenKey, true);
+  }
+
+  Future<void> _remember(String key, bool value) async {
     try {
-      await (await SharedPreferences.getInstance()).setBool(accountSkippedKey, value);
+      await (await SharedPreferences.getInstance()).setBool(key, value);
     } on Exception catch (_) {
       // Se volverá a preguntar en el próximo arranque.
     }
@@ -104,6 +122,8 @@ class _StartGateState extends State<StartGate> {
     final Widget page;
     if (_loading) {
       page = const Scaffold(body: Center(child: ZeroMark(diameter: 56)));
+    } else if (_welcome) {
+      page = OnboardingPage(onDone: _welcomed);
     } else if (account == null) {
       page = widget.child;
     } else if (account.user.value == null && !_skipped) {
@@ -111,6 +131,9 @@ class _StartGateState extends State<StartGate> {
     } else {
       page = AccountScope(open: _open, child: widget.child);
     }
-    return page;
+    return AnimatedSwitcher(
+      duration: onboardingTurn,
+      child: KeyedSubtree(key: ValueKey<Type>(page.runtimeType), child: page),
+    );
   }
 }

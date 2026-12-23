@@ -39,11 +39,12 @@ Future<void> abrir(
   );
   await tester.pump();
   await tester.pump();
+  await tester.pump(onboardingTurn);
 }
 
 void main() {
   setUpAll(loadZeroFonts);
-  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{onboardingSeenKey: true}));
 
   group('la puerta', () {
     testWidgets('sin configuración se abre la app, sin botón de cuenta', (WidgetTester tester) async {
@@ -61,6 +62,7 @@ void main() {
       expect(find.text(inicio), findsNothing);
       await tester.pump(accountOpenTimeout);
       await tester.pump();
+      await tester.pump(onboardingTurn);
       expect(find.text(inicio), findsOneWidget);
     });
 
@@ -94,6 +96,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('IZQUIERDA'), findsOneWidget);
       expect(find.text('Entra a Zero'), findsNothing);
+    });
+  });
+
+  group('la bienvenida', () {
+    setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+    for (final Size size in const <Size>[Size(402, 874), Size(320, 568), Size(874, 402)]) {
+      testWidgets('se recorre entera en ${size.width.toInt()}×${size.height.toInt()}', (WidgetTester tester) async {
+        await abrir(tester, () async => FakeAccountService(), size: size);
+        await tester.pump(onboardingIntro);
+        await tester.pump();
+        expect(find.text('Dos iPhone, toda la cancha'), findsOneWidget);
+        for (int i = 0; i < 3; i++) {
+          await tester.tap(find.text('Siguiente'));
+          await tester.pump();
+          await tester.pump(onboardingTurn);
+          await tester.pump(onboardingTurn);
+        }
+        expect(find.text('En vivo, con marcador'), findsOneWidget);
+        await tester.tap(find.text('Empezar'));
+        await tester.pump();
+        await tester.pump(onboardingTurn);
+        await tester.pump(onboardingTurn);
+        expect(find.text('Entra a Zero'), findsOneWidget);
+        expect((await SharedPreferences.getInstance()).getBool(onboardingSeenKey), isTrue);
+      });
+    }
+
+    testWidgets('se puede saltar, y sin cuentas lleva a transmitir', (WidgetTester tester) async {
+      await abrir(tester, () async => null);
+      await tester.pump(onboardingIntro);
+      await tester.pump();
+      await tester.tap(find.text('Saltar'));
+      await tester.pumpAndSettle();
+      expect(find.text(inicio), findsOneWidget);
+    });
+
+    testWidgets('con «Reducir movimiento» no se mueve nada', (WidgetTester tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await abrir(tester, () async => null);
+      // Se cuelga si algo sigue animándose.
+      await tester.pumpAndSettle();
+      expect(find.text('Dos iPhone, toda la cancha'), findsOneWidget);
     });
   });
 

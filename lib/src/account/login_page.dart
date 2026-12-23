@@ -150,12 +150,15 @@ class _LoginPageState extends State<LoginPage> {
                     if (!reset) ...<Widget>[
                       _ProviderButton(
                         label: 'Continuar con Apple',
-                        icon: Icons.apple,
+                        logo: const Icon(Icons.apple, color: ZeroColors.onAccent, size: 24),
                         onTap: _busy ? null : () => _run(widget.account.signInWithApple),
                       ),
                       const SizedBox(height: 10),
                       _ProviderButton(
                         label: 'Continuar con Google',
+                        // El logotipo oficial, del paquete GoogleSignIn-iOS: ni se recolorea ni se
+                        // redibuja (docs/CUENTAS.md).
+                        logo: Image.asset('assets/brand/google.png', width: 18, height: 18),
                         onTap: _busy ? null : () => _run(widget.account.signInWithGoogle),
                       ),
                       const SizedBox(height: 22),
@@ -319,16 +322,16 @@ class AccountMessage extends StatelessWidget {
 
 /// Apple y Google con el mismo tamaño y peso: Apple pide que el suyo no quede por debajo.
 class _ProviderButton extends StatelessWidget {
-  const _ProviderButton({required this.label, required this.onTap, this.icon});
+  const _ProviderButton({required this.label, required this.onTap, required this.logo});
 
   final String label;
-  final IconData? icon;
+  final Widget logo;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final bool enabled = onTap != null;
-    final Color ink = enabled ? ZeroColors.onAccent : ZeroColors.inkTertiary;
+    const Color ink = ZeroColors.onAccent;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -336,7 +339,7 @@ class _ProviderButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         decoration: BoxDecoration(
-          color: enabled ? ZeroColors.ink : ZeroColors.surface,
+          color: enabled ? ZeroColors.white : ZeroColors.inactive,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Container(
@@ -345,7 +348,8 @@ class _ProviderButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              if (icon != null) ...<Widget>[Icon(icon, color: ink, size: 22), const SizedBox(width: 8)],
+              ExcludeSemantics(child: SizedBox(width: 24, child: Center(child: logo))),
+              const SizedBox(width: 10),
               Flexible(
                 child: Text(
                   label,

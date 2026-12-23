@@ -26,8 +26,10 @@ La pidió Jhonatan. No tiene tarjeta en el plan. Cómo se prepara el Mac: `docs/
 - Firebase se queda en la 6.7: la 7 choca con Google mientras el Flutter sea el 3.44.
 - Info.plist, entitlement de Sign in with Apple y PrivacyInfo, al día.
 
-**Queda fuera:** las animaciones de bienvenida (Jhonatan pasa las referencias), Android, el logotipo de
-Google y la clave de Apple para retirar el permiso al borrar.
+- `lib/src/onboarding/`: la marca juntándose y cuatro escenas dibujadas por código, sin vídeos. Con
+  «Reducir movimiento» se quedan quietas. `tools/ver_escenas.mjs` las enseña sin Flutter.
+
+**Queda fuera:** ajustar la bienvenida con las referencias que pase Jhonatan, Android y la clave de Apple para retirar el permiso al borrar.
 
 ## 2026-12-22 · IOS-65 — el túnel saliente al VPS, de los dos móviles · 🚧 hecho en Dart; falta contra el VPS de verdad y en la cancha
 

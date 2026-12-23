@@ -567,3 +567,16 @@ const Duration accountOpenTimeout = Duration(seconds: 4);
 
 /// Caracteres mínimos de una contraseña nueva. Firebase acepta 6; se pide algo más.
 const int accountPasswordMinChars = 8;
+
+// --------------------------------------------------------------------------- //
+// Bienvenida
+// --------------------------------------------------------------------------- //
+
+/// La marca juntándose, antes de la primera escena.
+const Duration onboardingIntro = Duration(milliseconds: 1700);
+
+/// Lo que tarda en pasar de una escena a la siguiente.
+const Duration onboardingTurn = Duration(milliseconds: 420);
+
+/// Una vuelta entera de una escena.
+const Duration onboardingScene = Duration(seconds: 7);

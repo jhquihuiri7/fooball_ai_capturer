@@ -26,4 +26,5 @@ compila y transmite igual, pero sin pantalla de inicio de sesión.
   Firebase no contesta en 4 s se entra a la app.
 - Los modos BENCH y AUTO_ROLE no pasan por aquí.
 - Android todavía no tiene inicio de sesión.
-- El botón de Google va sin su logotipo: falta añadir el oficial antes de publicar.
+- El logotipo de Google es el oficial (`GoogleSignIn-iOS` 9.0.0, licencia Apache 2.0): no se recolorea.
+- La bienvenida sale una vez, haya o no inicio de sesión.
