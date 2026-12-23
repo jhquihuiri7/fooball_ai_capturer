@@ -88,5 +88,8 @@ jobs:
       - run: tools/ci_flutter.sh
       - run: xcodebuild -downloadComponent MetalToolchain
       - run: flutter pub get --enforce-lockfile
+      # En release, que es lo que se sube a TestFlight.
       - name: Compilar para iPhone, sin firmar
-        run: flutter build ios --debug --no-codesign
+        run: flutter build ipa --release --no-codesign
+      - name: Ensayar la firma con una de mentira
+        run: python3 tools/test_firma_testflight.py

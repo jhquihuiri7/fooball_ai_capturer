@@ -2,3 +2,5 @@
 // Las cuentas (docs/CUENTAS.md). Sin Cuentas.xcconfig la app compila igual, sin inicio de sesión.
 ZERO_GOOGLE_URL_SCHEME = com.logicielapplab.zero.google
 #include? "Cuentas.xcconfig"
+// La firma de App Store, solo en GitHub (docs/TESTFLIGHT.md). Sin ella manda la del proyecto.
+#include? "Firma.xcconfig"

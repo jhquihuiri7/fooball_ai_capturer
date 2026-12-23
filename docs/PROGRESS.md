@@ -12,7 +12,23 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-23 · Subir a TestFlight desde GitHub · 🚧 ensayado en GitHub con una firma de mentira; falta la primera subida de verdad
 
+La pidió Jhonatan, para no depender del Mac de Alexander. No tiene tarjeta en el plan. La guía:
+`docs/TESTFLIGHT.md`.
+
+- `.github/workflows/testflight.yml`: con una etiqueta `testflight-*`, exige las comprobaciones en verde,
+  espera la aprobación del entorno `testflight`, compila, firma y sube. El número lo pone GitHub (101,
+  201…).
+- `tools/firma_testflight.py`: hace la solicitud del certificado, revisa lo descargado de Apple y lo junta
+  en un secreto. Avisa si al perfil le falta Wi-Fi Aware o Sign in with Apple.
+- `comprobar.yml` compila ahora en release, que es lo que se sube: `app` pasa de 7,5 a 11,5 min.
+
+**Comprobado en el Mac de GitHub** (Xcode 26.6): archiva en release sin firmar; el llavero admite el
+certificado, y Runner queda con firma manual y su perfil sin tocar los paquetes de Swift. **Sin probar:**
+firmar y subir con las claves de verdad.
+
+**Queda fuera:** el detector no va dentro de la app, así que en un iPhone nuevo la cámara no sigue el juego.
 
 ## 2026-12-22 · Cuentas: correo, Google y Apple con Firebase · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 

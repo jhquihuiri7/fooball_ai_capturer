@@ -1,0 +1,62 @@
+# Sube Zero a TestFlight (docs/TESTFLIGHT.md). Se lanza con una etiqueta testflight-* y espera la
+# aprobación de Jhonatan en el entorno «testflight», que es donde está la firma.
+name: testflight
+
+on:
+  push:
+    tags: ["testflight-*"]
+
+permissions: {}
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  comprobado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {checks: read}
+    steps:
+      - name: Solo se sube lo que ya pasó las comprobaciones
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          bien=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" --jq '
+            [.check_runs[] | select(.conclusion == "success") | .name | select(IN("dart", "zerokit", "app"))]
+            | unique | length')
+          [ "$bien" = 3 ] || {
+            echo "::error::Este commit no tiene en verde dart, zerokit y app. Espera a que acaben y vuelve a lanzar este trabajo."
+            exit 1
+          }
+
+  subir:
+    needs: comprobado
+    runs-on: macos-26
+    environment: testflight
+    timeout-minutes: 60
+    permissions: {contents: read}
+    steps:
+      # Fijada por su commit: en este trabajo están las claves.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: {persist-credentials: false}
+      - name: La firma está puesta
+        env: {HAY: "${{ secrets.ZERO_FIRMA != '' }}"}
+        run: |
+          [ "$HAY" = true ] || { echo "::error::Falta el secreto ZERO_FIRMA en el entorno testflight (docs/TESTFLIGHT.md)."; exit 1; }
+      - run: tools/ci_flutter.sh
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - run: flutter pub get --enforce-lockfile
+      - name: Preparar la firma
+        env: {ZERO_FIRMA: "${{ secrets.ZERO_FIRMA }}"}
+        run: python3 tools/firma_testflight.py preparar
+      # El número sale mayor en cada subida, también si se repite un trabajo: 101, 102, 201…
+      - name: Compilar y firmar
+        run: |
+          numero=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT))
+          echo "ZERO_NUMERO=$numero" >> "$GITHUB_ENV"
+          flutter build ipa --release --build-number "$numero" --export-options-plist "$ZERO_EXPORTAR"
+          # Si no puede hacer el .ipa, Flutter lo dice pero sale con 0.
+          ls build/ios/ipa/*.ipa
+      - name: Subir
+        run: xcrun altool --upload-package build/ios/ipa/*.ipa --api-key "$ZERO_ASC_ID" --api-issuer "$ZERO_ASC_EMISOR"
+      - run: echo "Subida la versión ($ZERO_NUMERO). Apple tarda unos minutos en ponerla en TestFlight." >> "$GITHUB_STEP_SUMMARY"

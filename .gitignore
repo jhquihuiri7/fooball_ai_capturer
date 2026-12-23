@@ -59,3 +59,11 @@ GoogleService-Info*.plist
 google-services*.json
 ios/Flutter/Cuentas.xcconfig
 tools/capturas/
+
+# La firma de TestFlight, por si alguien la deja aquí (docs/TESTFLIGHT.md).
+ios/Flutter/Firma.xcconfig
+ZERO_FIRMA.txt
+*.p8
+*.p12
+*.cer
+*.mobileprovision

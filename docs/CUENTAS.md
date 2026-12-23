@@ -4,6 +4,8 @@ Correo y contraseña, Google y Apple, con Firebase Authentication en el proyecto
 
 ## Antes de compilar, una vez por Mac
 
+Para compilar en GitHub no hace falta esto: `docs/TESTFLIGHT.md`.
+
 1. En la consola de Firebase, proyecto `zero101` → Configuración del proyecto → Tus apps → Zero iOS,
    descarga `GoogleService-Info.plist`.
 2. `python3 tools/configurar_cuentas.py ~/Downloads/GoogleService-Info.plist`
