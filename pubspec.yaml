@@ -44,6 +44,12 @@ dependencies:
   # La matriz del QR Mando que enseña el maestro (IOS-63); se pinta con un CustomPainter.
   qr: ^4.0.0
 
+  # Las cuentas: correo y contraseña, Google y Apple, en el proyecto de Firebase `zero101`.
+  # Apple va con el diálogo nativo dentro de firebase_auth; Google necesita su propio paquete.
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  google_sign_in: ^7.2.0
+
 dev_dependencies:
   # Viene con flutter_test, pero declararlo calla el aviso de dependencia implicita.
   fake_async: ^1.3.1

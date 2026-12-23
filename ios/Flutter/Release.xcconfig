@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+// Las cuentas (docs/CUENTAS.md). Sin Cuentas.xcconfig la app compila igual, sin inicio de sesión.
+ZERO_GOOGLE_URL_SCHEME = com.logicielapplab.zero.google
+#include? "Cuentas.xcconfig"

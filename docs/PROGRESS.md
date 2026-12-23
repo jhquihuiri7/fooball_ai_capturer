@@ -14,6 +14,20 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 
 
+## 2026-12-22 · Cuentas: correo, Google y Apple con Firebase · 🚧 escrito; falta en los iPhone
+
+La pidió Jhonatan. No tiene tarjeta en el plan. Cómo se prepara el Mac: `docs/CUENTAS.md`.
+
+- `lib/src/account/`: el servicio (sin Firebase en las pantallas), la entrada, «Tu cuenta» con cerrar
+  sesión y borrarla, y `StartGate`, que va delante de «¿Qué vas a transmitir?».
+- Dependencias nuevas: `firebase_core`, `firebase_auth` y `google_sign_in`. Apple va dentro de
+  `firebase_auth`, con el diálogo nativo.
+- La configuración entra al compilar por `Cuentas.xcconfig`, fuera del repo.
+- Info.plist, entitlement de Sign in with Apple y PrivacyInfo, al día.
+
+**Queda fuera:** las animaciones de bienvenida (Jhonatan pasa las referencias), Android, el logotipo de
+Google y la clave de Apple para retirar el permiso al borrar.
+
 ## 2026-12-22 · IOS-65 — el túnel saliente al VPS, de los dos móviles · 🚧 hecho en Dart; falta contra el VPS de verdad y en la cancha
 
 - `lib/src/tunnel/tunnel_v1.dart`: el protocolo v1 entero (todos los tipos, no solo los de esta

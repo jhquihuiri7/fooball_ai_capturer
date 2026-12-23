@@ -53,3 +53,9 @@ ios/ZeroKit/Tests/RigMediaTests/BenchResources/*
 
 # Lo que deja flutter test al fallar un dorado de imagen.
 test/**/failures/
+
+# La configuración de Firebase: el repo es público (docs/CUENTAS.md).
+GoogleService-Info*.plist
+google-services*.json
+ios/Flutter/Cuentas.xcconfig
+tools/capturas/

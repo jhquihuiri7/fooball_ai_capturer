@@ -22,7 +22,8 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: tools/ci_flutter.sh
-      - run: flutter pub get --enforce-lockfile
+      # Si pubspec.lock no cuadra falla, pero enseña el que toca para poder subirlo.
+      - run: flutter pub get --enforce-lockfile || { flutter pub get; cat pubspec.lock; exit 1; }
       - name: Pigeon al día
         run: |
           dart run pigeon --input pigeons/capture_api.dart
@@ -35,6 +36,12 @@ jobs:
         # Sin las imágenes de referencia: se hicieron en otra máquina y el texto se dibuja
         # distinto en cada una (docs/PROGRESS.md). Se comprueban donde se generaron.
         run: flutter test --reporter failures-only --name '^(?!.*(dorado propio|dorados de imagen))'
+      - name: Dibujar las pantallas de la cuenta
+        if: ${{ !cancelled() }}
+        run: flutter test --update-goldens tools/capturas_cuentas_test.dart
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: {name: capturas, path: tools/capturas, retention-days: 7}
 
   zerokit:
     runs-on: macos-26
@@ -44,6 +51,7 @@ jobs:
         with: {persist-credentials: false}
       - run: tools/check_layers.sh
       - run: python3 tools/test_barrer_secretos.py
+      - run: python3 tools/test_configurar_cuentas.py
       - run: xcodebuild -version && swift --version
       - run: xcodebuild -downloadComponent MetalToolchain
       # Por módulo y con límite: la máquina no tiene cámara ni micro, y una prueba que los

@@ -556,3 +556,14 @@ const int programStreamIdMaxChars = 512;
 
 /// El mayor puerto UDP.
 const int maxPort = 65535;
+
+// --------------------------------------------------------------------------- //
+// Cuentas
+// --------------------------------------------------------------------------- //
+
+/// Lo que se espera a que Firebase diga si hay sesión guardada. Es una lectura local: si no
+/// contesta, se entra a transmitir sin cuenta. La cuenta nunca puede dejar sin partido.
+const Duration accountOpenTimeout = Duration(seconds: 4);
+
+/// Caracteres mínimos de una contraseña nueva. Firebase acepta 6; se pide algo más.
+const int accountPasswordMinChars = 8;
