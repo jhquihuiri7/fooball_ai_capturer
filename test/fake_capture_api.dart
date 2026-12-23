@@ -165,6 +165,7 @@ class FakeCaptureApi extends CaptureHostApi {
     startCalls++;
     lastSrtUrl = srtUrl;
     lastSaveVideo = saveVideo;
+    await startGate?.future;
     if (failStart) {
       throw Exception('disco lleno');
     }
@@ -235,6 +236,38 @@ class FakeCaptureApi extends CaptureHostApi {
 
   @override
   Future<void> clearVpsPairing() async => vpsPairing = '';
+
+  /// IOS-97: si este móvil tiene el secreto del soporte, qué hace el operador en la hoja o
+  /// el lector (`false` = cancela) y, si se pone, el error del nativo.
+  bool rigSecret = false;
+  bool rigSecretConfirmed = true;
+  String? rigSecretError;
+
+  @override
+  Future<bool> hasRigSecret() async => rigSecret;
+
+  @override
+  Future<bool> showRigSecretQr() async => _enroll();
+
+  @override
+  Future<bool> scanRigSecretQr() async => _enroll();
+
+  /// Si este iPhone tiene UWB.
+  bool proximity = true;
+
+  @override
+  Future<bool> supportsProximityPairing() async => proximity;
+
+  @override
+  Future<bool> pairByProximity() async => _enroll();
+
+  bool _enroll() {
+    if (rigSecretError case final String error) {
+      throw PlatformException(code: 'rig_secret', message: error);
+    }
+    rigSecret = rigSecret || rigSecretConfirmed;
+    return rigSecretConfirmed;
+  }
 
   bool? lastPrefersMaster;
 
@@ -308,5 +341,14 @@ class FakeCaptureApi extends CaptureHostApi {
   Future<void> saveOperatorPin(String pin) async => operatorPin = pin;
 
   @override
-  Future<List<int>> masterRecentPtsNs() async => masterPts;
+  Future<List<int>> masterRecentPtsNs() async {
+    await masterPtsGate?.future;
+    return masterPts;
+  }
+
+  /// Si se pone, el maestro no contesta con sus PTS hasta que se complete.
+  Completer<void>? masterPtsGate;
+
+  /// Si se pone, `start` se queda a medias hasta que se complete.
+  Completer<void>? startGate;
 }

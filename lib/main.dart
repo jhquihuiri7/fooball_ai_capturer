@@ -17,6 +17,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
+import 'package:football_ai_capture/src/account/firebase_account_service.dart';
+import 'package:football_ai_capture/src/account/start_gate.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/bench_page.dart';
 import 'package:football_ai_capture/src/event_page.dart';
@@ -76,14 +78,22 @@ void main() {
   // cuenta con ella. Iconos claros, porque el fondo es oscuro siempre.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
-  runApp(const CaptureApp());
+  runApp(
+    CaptureApp(
+      start: (Widget home) => StartGate(openAccount: FirebaseAccountService.open, child: home),
+    ),
+  );
 }
 
 class CaptureApp extends StatelessWidget {
-  const CaptureApp({this.api, super.key});
+  const CaptureApp({this.api, this.start, super.key});
 
   /// Inyectable para los tests.
   final CaptureHostApi? api;
+
+  /// Lo que va delante de la primera pantalla: el inicio de sesión. Sin él se abre directa. Los
+  /// modos de banco (BENCH, AUTO_ROLE) no pasan por aquí.
+  final Widget Function(Widget home)? start;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +106,7 @@ class CaptureApp extends StatelessWidget {
       home: _bench.isNotEmpty
           ? BenchPage(name: _bench, paramsJson: _benchParams)
           : _autoRole.isEmpty
-          ? EventPage(api: api)
+          ? (start ?? (Widget home) => home)(EventPage(api: api))
           : _autoEmitir
           ? autoEmitirShell(
               role: _autoRole,

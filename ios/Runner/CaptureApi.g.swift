@@ -845,6 +845,22 @@ protocol CaptureHostApi {
   func loadVpsPairing() throws -> String
   func saveVpsPairing(pairing: String) throws
   func clearVpsPairing() throws
+  /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
+  func hasRigSecret() throws -> Bool
+  /// Enseña el QR de alta con un secreto nuevo (IOS-97). `true` si el operador confirmó que
+  /// el otro móvil lo leyó y quedó guardado; `false` si canceló, y entonces no cambia nada.
+  /// La hoja es nativa: S no pasa nunca a Dart.
+  func showRigSecretQr() async throws -> Bool
+  /// Lee con la cámara el QR de alta del otro móvil y lo guarda (IOS-97). `false` si se
+  /// cancela; falla (`rig_secret`) con el motivo si el QR no vale.
+  func scanRigSecretQr() async throws -> Bool
+  /// Si este iPhone mide distancias por UWB y puede darse de alta acercándolo al otro.
+  func supportsProximityPairing() throws -> Bool
+  /// Da de alta los dos iPhone acercándolos (2026-12-21): los dos abren la hoja, se buscan
+  /// solos y, juntos, enseñan el mismo código. `true` si los dos lo confirmaron y quedó
+  /// guardado; `false` si se canceló; falla (`proximity`) con el motivo. La hoja es nativa y
+  /// el secreto no pasa por Dart.
+  func pairByProximity() async throws -> Bool
   /// Manda una orden al otro móvil por el enlace. Solo el izquierdo la usa; en el
   /// derecho no hace nada. Sin enlace se pierde, y es lo correcto: quien está solo
   /// graba solo.
@@ -1295,6 +1311,88 @@ class CaptureHostApiSetup {
       }
     } else {
       clearVpsPairingChannel.setMessageHandler(nil)
+    }
+    /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
+    let hasRigSecretChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.hasRigSecret\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      hasRigSecretChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.hasRigSecret()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      hasRigSecretChannel.setMessageHandler(nil)
+    }
+    /// Enseña el QR de alta con un secreto nuevo (IOS-97). `true` si el operador confirmó que
+    /// el otro móvil lo leyó y quedó guardado; `false` si canceló, y entonces no cambia nada.
+    /// La hoja es nativa: S no pasa nunca a Dart.
+    let showRigSecretQrChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.showRigSecretQr\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      showRigSecretQrChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.showRigSecretQr()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      showRigSecretQrChannel.setMessageHandler(nil)
+    }
+    /// Lee con la cámara el QR de alta del otro móvil y lo guarda (IOS-97). `false` si se
+    /// cancela; falla (`rig_secret`) con el motivo si el QR no vale.
+    let scanRigSecretQrChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.scanRigSecretQr\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      scanRigSecretQrChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.scanRigSecretQr()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      scanRigSecretQrChannel.setMessageHandler(nil)
+    }
+    /// Si este iPhone mide distancias por UWB y puede darse de alta acercándolo al otro.
+    let supportsProximityPairingChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.supportsProximityPairing\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      supportsProximityPairingChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.supportsProximityPairing()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      supportsProximityPairingChannel.setMessageHandler(nil)
+    }
+    /// Da de alta los dos iPhone acercándolos (2026-12-21): los dos abren la hoja, se buscan
+    /// solos y, juntos, enseñan el mismo código. `true` si los dos lo confirmaron y quedó
+    /// guardado; `false` si se canceló; falla (`proximity`) con el motivo. La hoja es nativa y
+    /// el secreto no pasa por Dart.
+    let pairByProximityChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.pairByProximity\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      pairByProximityChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.pairByProximity()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      pairByProximityChannel.setMessageHandler(nil)
     }
     /// Manda una orden al otro móvil por el enlace. Solo el izquierdo la usa; en el
     /// derecho no hace nada. Sin enlace se pierde, y es lo correcto: quien está solo

@@ -524,6 +524,26 @@ const int vpsPairingVersion = 1;
 /// El esquema del túnel. Solo con TLS: la URL va con el `rig_key` en la cabecera.
 const String vpsTunnelScheme = 'wss';
 
+/// Sin recibir nada en este rato, el túnel se da por muerto (ADR 0022 §10): son tres `ping`.
+const Duration tunnelSilence = Duration(seconds: 30);
+
+/// Lo que se espera a que el VPS acepte la conexión.
+const Duration tunnelHandshakeTimeout = Duration(seconds: 10);
+
+/// Lo más que se espera entre dos intentos, en segundos (ADR 0022 §10).
+const int tunnelRetryMaxUnits = 30;
+
+/// Cada cuánto manda el maestro su telemetría: el VPS lo da por caído a los 3 s de silencio.
+const Duration tunnelTelemetryInterval = Duration(seconds: 1);
+
+/// La clave de SharedPreferences con el nombre de este móvil para el VPS (`device_id`).
+const String tunnelDeviceIdKey = 'zero.tunnel_device_id';
+
+/// Lo que tiene que llevar caído el enlace, y perdido el maestro según el VPS, para avisar
+/// (`promoteAfterMs` y `masterLostPromoteMs` de RigCore, ADR 0023 §8).
+const Duration masterLostLinkDown = Duration(seconds: 2);
+const Duration masterLostHubSays = Duration(seconds: 5);
+
 /// La ruta de MediaMTX del programa (`PROGRAM_SRT_PATH`; `ProgramSrt.path` en RigCore).
 const String programSrtPath = 'programa';
 
@@ -536,3 +556,27 @@ const int programStreamIdMaxChars = 512;
 
 /// El mayor puerto UDP.
 const int maxPort = 65535;
+
+// --------------------------------------------------------------------------- //
+// Cuentas
+// --------------------------------------------------------------------------- //
+
+/// Lo que se espera a que Firebase diga si hay sesión guardada. Es una lectura local: si no
+/// contesta, se entra a transmitir sin cuenta. La cuenta nunca puede dejar sin partido.
+const Duration accountOpenTimeout = Duration(seconds: 4);
+
+/// Caracteres mínimos de una contraseña nueva. Firebase acepta 6; se pide algo más.
+const int accountPasswordMinChars = 8;
+
+// --------------------------------------------------------------------------- //
+// Bienvenida
+// --------------------------------------------------------------------------- //
+
+/// La marca juntándose, antes de la primera escena.
+const Duration onboardingIntro = Duration(milliseconds: 1700);
+
+/// Lo que tarda en pasar de una escena a la siguiente.
+const Duration onboardingTurn = Duration(milliseconds: 420);
+
+/// Una vuelta entera de una escena.
+const Duration onboardingScene = Duration(seconds: 7);

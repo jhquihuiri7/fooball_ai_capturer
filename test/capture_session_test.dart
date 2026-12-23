@@ -112,6 +112,15 @@ void main() {
       expect(session.linkLabel, contains('conflicto'));
     });
 
+    test('IOS-97: un enlace rechazado dice por qué, y no solo «apagado»', () async {
+      final CaptureSession session = CaptureSession(role: CameraRole.left, api: FakeCaptureApi());
+      await session.prepare();
+      session.onLinkStateChanged(LinkState.off, 'secreto distinto: empareja de nuevo');
+      expect(session.linkLabel, 'apagado · secreto distinto: empareja de nuevo');
+      session.onLinkStateChanged(LinkState.off, '');
+      expect(session.linkLabel, 'apagado');
+    });
+
     test('el izquierdo es el maestro del reloj: queda listo sin esperar a nadie', () async {
       // Su hora es la del soporte por definición. Si el derecho no llega nunca, media
       // cancha es mejor que ninguna.
@@ -1100,6 +1109,56 @@ void main() {
       expect(esclavo.recording, isFalse);
       expect(rig.stopCalls, 1);
       expect(api.peerCommands, isEmpty, reason: 'el esclavo nunca manda');
+    });
+
+    CaptureSession esclavoDe(FakeCaptureApi api, FakeRigApi rig) => CaptureSession(
+      role: CameraRole.right,
+      api: api,
+      rigApi: rig,
+      linkMode: LinkMode.wifi,
+      phaseSettle: Duration.zero,
+    );
+
+    test('EMITIR mientras el esclavo mide la fase: sigue al aire y el PARAR se cumple', () async {
+      // La fase es mala: sin el arreglo, además, se reiniciaría la cámara al aire.
+      final FakeCaptureApi api = FakeCaptureApi(phases: <int>[15 * nsPerMillisecond])
+        ..masterPtsGate = Completer<void>();
+      final FakeRigApi rig = FakeRigApi(status: fakeProgramStatus(master: false));
+      final CaptureSession esclavo = esclavoDe(api, rig);
+      await esclavo.prepare();
+      esclavo.onClockEstimate(7 * nsPerMillisecond, 1.5, 12, nsPerMillisecond);
+      await pumpEventQueue();
+      expect(esclavo.phase, SessionPhase.ajustandoFase);
+
+      esclavo.onPeerCommand(RigCommand.record);
+      await pumpEventQueue();
+      expect(esclavo.recording, isTrue);
+
+      api.masterPtsGate!.complete();
+      await pumpEventQueue();
+      expect(esclavo.recording, isTrue, reason: 'medir la fase no puede quitarlo del aire');
+      expect(api.restarts, 0, reason: 'la cámara no se reinicia emitiendo');
+
+      esclavo.onPeerCommand(RigCommand.stop);
+      await pumpEventQueue();
+      expect(esclavo.recording, isFalse);
+      expect(rig.stopCalls, 1);
+    });
+
+    test('el PARAR que llega con el arranque a medias se cumple al terminar', () async {
+      final FakeCaptureApi api = FakeCaptureApi()..startGate = Completer<void>();
+      final FakeRigApi rig = FakeRigApi(status: fakeProgramStatus(master: false));
+      final CaptureSession esclavo = esclavoDe(api, rig)..phase = SessionPhase.lista;
+
+      esclavo.onPeerCommand(RigCommand.record);
+      await pumpEventQueue();
+      esclavo.onPeerCommand(RigCommand.stop);
+      api.startGate!.complete();
+      await pumpEventQueue();
+
+      expect(esclavo.recording, isFalse);
+      expect(rig.startCalls, 1);
+      expect(rig.stopCalls, 1);
     });
 
     test('el esclavo que llega con el programa en marcha recibe la orden otra vez', () async {

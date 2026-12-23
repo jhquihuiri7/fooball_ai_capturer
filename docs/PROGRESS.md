@@ -14,6 +14,110 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 
 
+## 2026-12-22 · Cuentas: correo, Google y Apple con Firebase · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+La pidió Jhonatan. No tiene tarjeta en el plan. Cómo se prepara el Mac: `docs/CUENTAS.md`.
+
+- `lib/src/account/`: el servicio (sin Firebase en las pantallas), la entrada, «Tu cuenta» con cerrar
+  sesión y borrarla, y `StartGate`, que va delante de «¿Qué vas a transmitir?».
+- Dependencias nuevas: `firebase_core`, `firebase_auth` y `google_sign_in`. Apple va dentro de
+  `firebase_auth`, con el diálogo nativo.
+- La configuración entra al compilar por `Cuentas.xcconfig`, fuera del repo.
+- Firebase se queda en la 6.7: la 7 choca con Google mientras el Flutter sea el 3.44.
+- Info.plist, entitlement de Sign in with Apple y PrivacyInfo, al día.
+
+- `lib/src/onboarding/`: la marca juntándose y cuatro escenas dibujadas por código, sin vídeos. Con
+  «Reducir movimiento» se quedan quietas. `tools/ver_escenas.mjs` las enseña sin Flutter.
+
+**Queda fuera:** ajustar la bienvenida con las referencias que pase Jhonatan, Android y la clave de Apple para retirar el permiso al borrar.
+
+## 2026-12-22 · IOS-65 — el túnel saliente al VPS, de los dos móviles · 🚧 hecho en Dart; falta contra el VPS de verdad y en la cancha
+
+- `lib/src/tunnel/tunnel_v1.dart`: el protocolo v1 entero (todos los tipos, no solo los de esta
+  tarjeta), contra los dorados de NUBE-05.
+- `vps_tunnel.dart`: la conexión. Espera con azar de 1 a 30 s, 30 s de silencio y a otra, y sin
+  insistir tras 4401, 4403, 4409 y 4410. Lo pendiente no pasa de una conexión a otra.
+- `rig_tunnel.dart`: **el maestro** manda `state`, `replica` y `telemetry` (1 Hz), atiende los
+  `command` con los manejadores de la LAN, manda `relay_command`, y con el túnel arriba el QR Mando
+  lleva también la dirección del VPS. **El esclavo** abre el suyo, guarda la `replica` y atiende
+  `master_status`.
+- En la pantalla: la fila «VPS», y un aviso en el esclavo si el maestro falta en el enlace y en el VPS.
+- Solo con el programa hecho en los móviles (arquitectura B o «Una cámara»), no con el pod.
+
+**Queda fuera:** `anchor`, `mark` y `events` (IOS-69: hace falta sacar `lastSentRigMs` del nativo; sin
+`anchor` el VPS no puede situar un clip); miniaturas y latencias por modelo (IOS-66);
+`calibration_ready` (IOS-71). En la `replica`, `director` y `ads` van vacíos.
+
+**El relevo NO está:** nadie se promueve solo. Faltan IOS-84 e IOS-85 (compás propio y arranque del
+promovido, en nativo) y guardar el term en disco. Un 4409 tampoco para el publicador: hasta que haya
+promociones solo puede venir de una mala configuración, y cortaría una emisión sana.
+
+**Comprobación automática:** `.github/workflows/comprobar.yml` compila la app sin firmar y corre las
+pruebas de Dart y de ZeroKit en cada subida a `migracion/**`, `feat/**` y `fix/**`. Fuera quedan, para
+el Mac: las 8 imágenes de referencia, el banco de modelos y dos pruebas de `ProgramVideoPlayer`.
+Lo anotado como «sin compilar» desde octubre también compila; falta verlo en los iPhone.
+
+## 2026-12-21 · Alta acercando los dos iPhone, como los AirPods · 🚧 compila y pasan sus tests en GitHub; falta con los dos iPhone
+
+La pidió Jhonatan. No tiene tarjeta en el plan: falta ponerle número y su enmienda en el ADR 0023.
+Escrito en Linux; el 2026-12-22 compiló y pasó los tests en GitHub (los `.g` de Pigeon, al día).
+
+- `ProximityPairing` (Runner): se buscan por Multipeer con un servicio propio (`zero-alta`), miden la
+  distancia por UWB y, juntos, vibran y enseñan el mismo código de 6 cifras. Un toque en cada uno.
+- `ProximityEnrollment` (RigNet): el protocolo, sin radio. X25519 con compromiso previo y código
+  corto; el secreto va sellado y solo se guarda con los dos sí.
+- `ProximityGate` (RigCore): juntos son 4 medidas seguidas a ≤15 cm. **Valores sin medir.**
+- El QR de alta queda de respaldo, para los iPhone sin UWB.
+- Info.plist: `_zero-alta._tcp/_udp` y `NSNearbyInteractionUsageDescription`.
+- `tools/barrer_secretos.py`: busca secretos en lo sacado de los móviles (la parte de IOS-97 que se
+  hace fuera del iPhone). Este sí está ejecutado, con sus pruebas.
+
+**Repaso del 2026-12-22**, leyendo el código: el primero que los mide juntos avisa
+al otro (si se separaban al vibrar uno, el otro no llegaba a enseñar el código); se espera medio
+segundo antes de desconectar, o el «cancelado» no llegaba; sin permiso de red local se dice, en vez de
+buscar para siempre; y los avisos de Multipeer van como `nonisolated`, que llegan por colas suyas.
+
+**Sin resolver:** con más de dos iPhone en esta pantalla a la vez, puede enlazar con el que no es: no se
+cerrará el círculo; cancelar y repetir. Si el maestro falla al guardar después del otro, quedan con
+secretos distintos y el enlace lo dice; se repite el alta. El emparejado de Wi-Fi Aware sigue aparte.
+
+**Siguiente paso:** lo mismo que IOS-97 y, con los dos iPhone, afinar los 15 cm y ver si salta NameDrop.
+
+## 2026-12-21 · EMITIR mientras el esclavo mide la fase · 🚧 pasan los tests (2026-12-22); falta con los dos iPhone
+
+Encontrado leyendo el código, sin reproducir en los iPhone: si el maestro pulsaba EMITIR con el esclavo
+en AJUSTANDO FASE, al acabar de medir volvía a LISTA estando al aire. Desde ahí ignoraba el PARAR, y
+con fase mala reiniciaba la cámara emitiendo. Ahora la medida se abandona. También se cumple un PARAR
+que llega con el arranque a medias, que se perdía. Esa emisión sale con la fase sin ajustar.
+
+**Siguiente paso:** `flutter test test/capture_session_test.dart` y repetirlo con los dos iPhone.
+
+## 2026-12-21 · IOS-97 — el alta de los dos iPhone por QR, sin el Mac · 🚧 compila y pasan los tests (2026-12-22); falta con los dos iPhone
+
+Hecho en un Linux sin Xcode, Swift ni Flutter: **no se ha compilado nada ni ha corrido ningún test**.
+
+- `RigSecretQr` (RigCore): el QR de alta, `{"zero_rig":1,"s":…,"exp":…}`. Secreto nuevo cada vez que
+  se enseña; se adopta al pulsar «Ya lo escaneó» y caduca a los 120 s.
+- `RigSecretSheet` (Runner): la hoja nativa. S no pasa por Dart, ni al enseñarlo ni al leerlo.
+- Pantalla de lado: tarjeta «Alta de los dos iPhone», solo con Wi-Fi, Aware o Cable.
+- Al enlazar, el maestro manda su QR Soporte en `credentials`, sellado con la clave «sello» del ADR
+  0023 §3. El esclavo lo guarda si no tiene uno que caduque igual o más tarde.
+- Un enlace rechazado dice el motivo en la fila Enlace.
+- Pigeon: `hasRigSecret`, `showRigSecretQr` y `scanRigSecretQr`. **Los `.g` se escribieron a mano**
+  con el patrón de los existentes: regenerarlos y mirar que no haya diferencias.
+
+**Límite conocido:** «de un solo uso» es secreto nuevo más caducidad. Quien fotografíe el QR que se
+adopta tiene S; repetir el alta lo revoca. Dar de alta por QR deja sin valor el
+`~/.config/football-ai/secreto-soporte` del Mac, y un guion que lance con `RIG_LINK_SECRET` pisa el
+del QR: hay que lanzarlo contra los dos móviles o repetir el alta.
+
+**Queda fuera de la tarjeta:** el barrido de secretos en Documents/, UserDefaults y log, y pasar los
+`NSLog` a `os.Logger` con `.private`.
+
+**Siguiente paso:** en el Mac, `dart run pigeon --input pigeons/capture_api.dart`, `flutter analyze`,
+`flutter test`, `swift test` en ios/ZeroKit y `tools/check_layers.sh`. Luego, con dos iPhone sin
+secreto: alta por QR, abrir la cámara en los dos y ver «conectado».
+
 ## 2026-11-09 · IOS-130 — los controles de la cámara y del cosido sin EMITIR, con cualquier lente · 🚧 en la (23); falta verlo en el iPhone
 
 Lo pidieron tras la prueba del 2026-11-08: con 0,5× el mando enseñaba calibrar y los controles; con

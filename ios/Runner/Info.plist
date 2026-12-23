@@ -22,6 +22,17 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(ZERO_GOOGLE_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -37,11 +48,15 @@
 		<string>_footballai-srt._tcp</string>
 		<string>_footballai-lan._tcp</string>
 		<string>_footballai-media._udp</string>
+		<string>_zero-alta._tcp</string>
+		<string>_zero-alta._udp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Graba el partido con la camara ultra gran angular.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Sincroniza el reloj con el otro movil del soporte por la red local.</string>
+	<key>NSNearbyInteractionUsageDescription</key>
+	<string>Mide la distancia al otro iPhone para darlos de alta al acercarlos.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>El sonido del partido va con la emision y con la grabacion.</string>
 	<key>UIApplicationSceneManifest</key>
@@ -90,6 +105,19 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>ZeroCuentas</key>
+	<dict>
+		<key>apiKey</key>
+		<string>$(ZERO_FIREBASE_API_KEY)</string>
+		<key>appId</key>
+		<string>$(ZERO_FIREBASE_APP_ID)</string>
+		<key>projectId</key>
+		<string>$(ZERO_FIREBASE_PROJECT_ID)</string>
+		<key>senderId</key>
+		<string>$(ZERO_FIREBASE_SENDER_ID)</string>
+		<key>googleClientId</key>
+		<string>$(ZERO_GOOGLE_CLIENT_ID)</string>
+	</dict>
 	<key>WiFiAwareServices</key>
 	<dict>
 		<key>_footballai-av._udp</key>

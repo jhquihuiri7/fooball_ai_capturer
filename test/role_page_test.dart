@@ -87,6 +87,77 @@ void main() {
     expect(find.text('Emparejar sin cable'), findsOneWidget);
   });
 
+  group('el alta de los dos iPhone (IOS-97)', () {
+    Future<void> abrirAlta(WidgetTester tester, FakeCaptureApi api, {LinkMode modo = LinkMode.wifi}) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{linkModeKey: modo.name});
+      await abrir(tester, api);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tocar(WidgetTester tester, String texto) async {
+      await tester.ensureVisible(find.text(texto));
+      await tester.pump();
+      await tester.tap(find.text(texto));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('mostrar el QR y confirmarlo deja este móvil dado de alta', (WidgetTester tester) async {
+      await abrirAlta(tester, FakeCaptureApi());
+      expect(find.text('Este iPhone no está dado de alta'), findsOneWidget);
+
+      await tocar(tester, 'Mostrar QR de alta');
+
+      expect(find.text('Este iPhone está dado de alta'), findsOneWidget);
+      expect(find.text('Listo. El otro iPhone ya puede enlazar con este.'), findsOneWidget);
+    });
+
+    testWidgets('escanear el del otro también', (WidgetTester tester) async {
+      await abrirAlta(tester, FakeCaptureApi());
+      await tocar(tester, 'Escanear QR de alta');
+      expect(find.text('Este iPhone está dado de alta'), findsOneWidget);
+    });
+
+    testWidgets('cancelar no cambia nada ni es un error', (WidgetTester tester) async {
+      await abrirAlta(tester, FakeCaptureApi()..rigSecretConfirmed = false);
+      await tocar(tester, 'Escanear QR de alta');
+      expect(find.text('Este iPhone no está dado de alta'), findsOneWidget);
+      expect(find.textContaining('Una sola vez'), findsOneWidget);
+    });
+
+    testWidgets('un QR que no vale dice por qué y conserva el alta que había', (WidgetTester tester) async {
+      await abrirAlta(
+        tester,
+        FakeCaptureApi()
+          ..rigSecret = true
+          ..rigSecretError = 'Ese QR de alta caducó',
+      );
+      await tocar(tester, 'Escanear QR de alta');
+      expect(find.text('Ese QR de alta caducó'), findsOneWidget);
+      expect(find.text('Este iPhone está dado de alta'), findsOneWidget);
+    });
+
+    testWidgets('acercándolos queda dado de alta', (WidgetTester tester) async {
+      await abrirAlta(tester, FakeCaptureApi());
+      await tocar(tester, 'Emparejar acercando');
+      expect(find.text('Este iPhone está dado de alta'), findsOneWidget);
+      expect(find.text('Listo. Los dos iPhone ya son del mismo soporte.'), findsOneWidget);
+    });
+
+    testWidgets('sin UWB solo se ofrece el QR', (WidgetTester tester) async {
+      await abrirAlta(tester, FakeCaptureApi()..proximity = false);
+      expect(find.text('Emparejar acercando'), findsNothing);
+      expect(find.text('Mostrar QR de alta'), findsOneWidget);
+    });
+
+    testWidgets('con el pod o con una cámara no se pide', (WidgetTester tester) async {
+      for (final LinkMode modo in <LinkMode>[LinkMode.multipeer, LinkMode.single]) {
+        await tester.pumpWidget(const SizedBox());
+        await abrirAlta(tester, FakeCaptureApi(), modo: modo);
+        expect(find.text('Mostrar QR de alta'), findsNothing);
+      }
+    });
+  });
+
   group('el VPS (IOS-68)', () {
     const int caduca = 1800043200;
     final Map<String, Object?> doc =

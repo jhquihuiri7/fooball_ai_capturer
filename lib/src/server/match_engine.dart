@@ -531,6 +531,17 @@ class MatchEngine {
     _changed();
   }
 
+  /// El relé del VPS, tal como lo cuenta su `relay_state` (ADR 0022 §7). Sube `rev` solo si
+  /// cambia algo.
+  void setRelay({required bool streaming, required bool canStream}) {
+    if (this.streaming == streaming && _canStream == canStream) {
+      return;
+    }
+    this.streaming = streaming;
+    _canStream = canStream;
+    _changed();
+  }
+
   /// Por qué ha dejado de guardarse el partido, si ha dejado.
   String? saveError;
   int? _savedAtMs;

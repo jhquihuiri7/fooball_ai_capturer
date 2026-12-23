@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/mando_page.dart' show PanelControlFactory;
@@ -71,6 +72,12 @@ class EventPage extends StatelessWidget {
                               height: 1.0,
                             ),
                           ),
+                          if (AccountScope.maybeOf(context) case final AccountScope account)
+                            IconButton(
+                              onPressed: account.open,
+                              tooltip: 'Tu cuenta',
+                              icon: const Icon(Icons.person_outline, color: ZeroColors.ink),
+                            ),
                         ],
                       ),
                     ),

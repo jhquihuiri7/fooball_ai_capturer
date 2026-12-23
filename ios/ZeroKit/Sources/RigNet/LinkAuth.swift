@@ -50,13 +50,19 @@ public enum LinkAuth {
 
     /// K = HKDF-SHA256(S, salt = nonce_izq ‖ nonce_der, info = "…sesión").
     public static func sessionKey(secret: Data, nonceLeft: Data, nonceRight: Data) -> SymmetricKey {
+        derive(secret: secret, nonceLeft: nonceLeft, nonceRight: nonceRight, info: sessionInfo)
+    }
+
+    /// La clave que sella `credentials` (ADR 0023 §3): mismo salt, info = "…sello".
+    public static func sealKey(secret: Data, nonceLeft: Data, nonceRight: Data) -> SymmetricKey {
+        derive(secret: secret, nonceLeft: nonceLeft, nonceRight: nonceRight, info: sealInfo)
+    }
+
+    private static func derive(secret: Data, nonceLeft: Data, nonceRight: Data, info: Data) -> SymmetricKey {
         var salt = nonceLeft
         salt.append(nonceRight)
         return HKDF<SHA256>.deriveKey(
-            inputKeyMaterial: SymmetricKey(data: secret),
-            salt: salt,
-            info: sessionInfo,
-            outputByteCount: 32
+            inputKeyMaterial: SymmetricKey(data: secret), salt: salt, info: info, outputByteCount: 32
         )
     }
 

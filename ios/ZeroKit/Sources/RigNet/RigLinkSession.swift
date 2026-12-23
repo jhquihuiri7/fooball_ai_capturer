@@ -175,6 +175,11 @@ public final class RigLinkSession {
     /// El esclavo no pudo subir sus fotos: el maestro lo dice en el mando y deja de esperar.
     public var onCalibrationProblem: ((String) -> Void)?
 
+    /// El QR Soporte del VPS de este móvil, que el maestro manda al enlazar (IOS-97).
+    public var localCredentials: (() -> String?)?
+    /// El esclavo recibe el QR Soporte del maestro, ya abierto.
+    public var onCredentials: ((String) -> Void)?
+
     public private(set) var state: State = .off {
         didSet { if oldValue != state { onState?(state) } }
     }
@@ -192,6 +197,7 @@ public final class RigLinkSession {
     private var theirHello: Hello?
     private var myNonce = Data()
     private var sessionKey: CryptoSessionKey?
+    private var sealKey: CryptoSessionKey?
     private var sessionId: UInt32 = 0
     private var seqControl: UInt32 = 0
     private var seqMedia: UInt32 = 0
@@ -311,6 +317,7 @@ public final class RigLinkSession {
     private func resetSession() {
         peerLadderHeard = nil
         sessionKey = nil
+        sealKey = nil
         sessionId = 0
         seqControl = 0
         seqMedia = 0
@@ -415,10 +422,21 @@ public final class RigLinkSession {
         }
         adoptRigFiles(hello.rigFiles)
         state = .connected(peer: hello.deviceId)
+        sealKey = CryptoSessionKey(key: LinkAuth.sealKey(secret: secret, nonceLeft: nonceIzq, nonceRight: nonceDer))
         // El maestro del reloj es el maestro del soporte: pregunta el esclavo.
-        if !isMaster {
+        if isMaster {
+            sendCredentials()
+        } else {
             startPinging()
         }
+    }
+
+    /// El QR Soporte, sellado con AES-GCM (ADR 0023 §3): nunca en claro por el cable.
+    private func sendCredentials() {
+        guard let texto = localCredentials?(), !texto.isEmpty, let sealKey,
+              let sellado = try? AES.GCM.seal(Data(texto.utf8), using: sealKey.key).combined
+        else { return }
+        send(type: .credentials, payload: sellado, seq: nextControlSeq())
     }
 
     /// Los dos cosen con la misma geometría: manda la del maestro y, de lo que el maestro no
@@ -714,6 +732,12 @@ public final class RigLinkSession {
         case .replica:
             guard !isMaster, !frame.payload.isEmpty else { return }
             onReplica?(frame.payload)
+        case .credentials:
+            guard !isMaster, let sealKey,
+                  let caja = try? AES.GCM.SealedBox(combined: frame.payload),
+                  let claro = try? AES.GCM.open(caja, using: sealKey.key)
+            else { return }
+            onCredentials?(String(decoding: claro, as: UTF8.self))
         case .heartbeat:
             guard let hb = Heartbeat.decode(frame.payload) else { return }
             health.heard(hb, nowMs: llegada / 1_000_000)

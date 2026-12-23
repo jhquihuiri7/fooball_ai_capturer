@@ -59,6 +59,14 @@ import UIKit
     let api = CaptureHostApiImpl(binaryMessenger: engineBridge.applicationRegistrar.messenger())
     captureApi = api
     rigApi = RigHostApiImpl(binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    // La configuración de Firebase sale de Info.plist, que la toma de Cuentas.xcconfig al
+    // compilar (docs/CUENTAS.md): así no hay ninguna clave en el repo.
+    FlutterMethodChannel(
+      name: "zero/cuentas", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      guard call.method == "config" else { return result(FlutterMethodNotImplemented) }
+      result(Bundle.main.object(forInfoDictionaryKey: "ZeroCuentas") as? [String: String])
+    }
     // La imagen de la cámara en pantalla: una vista de plataforma sobre la misma sesión
     // que graba, así que enseña el encuadre real (`CapturePreview.swift`).
     engineBridge.pluginRegistry

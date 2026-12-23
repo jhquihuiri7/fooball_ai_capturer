@@ -122,7 +122,7 @@ final class RigLinkNW: PeerLinking {
         valor.flatMap(Int64.init).flatMap { $0 > 0 ? Duration.seconds($0) : nil }
     }
 
-    /// El secreto del soporte hasta que IOS-97 lo provisione con su QR: RIG_LINK_SECRET
+    /// El secreto del soporte, que llega por el QR de alta (IOS-97) o el banco: RIG_LINK_SECRET
     /// manda y se guarda en el Keychain; sin él, el guardado (IOS-58: así la app abre el
     /// enlace desde el icono, sin el Mac). Ni el valor ni su longitud salen al log.
     static func benchSecret() -> Data? {
@@ -217,10 +217,10 @@ final class RigLinkNW: PeerLinking {
             case let .connected(peer):
                 self?.onState?(.connected, peer)
             case let .rejected(motivo):
-                // La pantalla de hoy no tiene estado «rechazado»: queda sin enlace y el
-                // motivo en el log hasta que la UI lo estrene.
+                // Sin estado propio en el contrato: queda apagado, con el motivo en el sitio
+                // del nombre para que la fila Enlace lo diga (IOS-97).
                 NSLog("[enlace] rechazado: %@", motivo)
-                self?.onState?(.off, "")
+                self?.onState?(.off, motivo)
             case .conflict:
                 self?.onState?(.conflict, "")
             case .off:
