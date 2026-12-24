@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · A-05, quinta parte — la pantalla de la marca · 🚧 @ESTADOPAN@; falta en los iPhone
+## 2026-12-24 · A-05, sexta parte — la pantalla de la marca · 🚧 @ESTADOPAN@; falta en los iPhone
 
 En *Tu organización → Marca*, el dueño elige cómo sale su partido:
 
@@ -24,6 +24,12 @@ En *Tu organización → Marca*, el dueño elige cómo sale su partido:
 
 **Siguiente paso:** en un iPhone, elegir un logo y comprobar que sale en la emisión. Para que los partidos de Gala Sports
 sigan con su marca al entrar con cuenta, hay que ponerla aquí una vez: teal `#00E5C4`, azul `#0066FF` y su logo.
+## 2026-12-24 · A-05, quinta parte — la vista previa de la marca · 🚧 @ESTADOVIS@; falta en los iPhone
+
+Enseña cómo sale el partido con unos colores y un logo: el marcador, un gol y la franja. Son los mismos pintores que la
+emisión, así que lo que se ve es lo que sale.
+
+**Comprobado:** @COMPROBADOVIS@
 
 ## 2026-12-24 · A-05, cuarta parte — elegir la imagen y guardar la marca · 🚧 @ESTADOIMA@; falta en los iPhone
 
