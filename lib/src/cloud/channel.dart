@@ -66,6 +66,22 @@ class Channel {
   bool isStale(DateTime now) => platform == ChannelPlatform.tiktok && keyDays(now) > 0;
 }
 
+/// A dónde y con qué clave. Solo va de la app a la nube.
+class ChannelTarget {
+  const ChannelTarget({required this.key, this.url = ''});
+
+  final String key;
+
+  /// Vacía donde no hace falta ([ChannelPlatform.asksUrl]).
+  final String url;
+
+  Map<String, Object?> toJson() => <String, Object?>{'key': key.trim(), if (url.trim().isNotEmpty) 'url': url.trim()};
+
+  /// Por si acaba en un registro.
+  @override
+  String toString() => 'ChannelTarget(***)';
+}
+
 /// Lo que contestó la plataforma al probar un canal.
 class ProbeResult {
   const ProbeResult({required this.ok, required this.detail});

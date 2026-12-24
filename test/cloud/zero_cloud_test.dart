@@ -118,6 +118,37 @@ void main() {
     ]);
   });
 
+  test('conectar un canal y cambiar su clave manda solo lo que hace falta', () async {
+    const Map<String, Object?> canal = <String, Object?>{
+      'id': 'c1',
+      'platform': 'youtube',
+      'name': 'Canal',
+      'host': 'a.ejemplo',
+      'changed_at': '2026-12-24T04:00:00Z',
+    };
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(201, canal), (200, canal)]);
+    final ZeroCloud cliente = nube.client();
+    const ChannelTarget solo = ChannelTarget(key: ' k1 ');
+    await cliente.connectChannel('a1', ChannelPlatform.youtube, ' Canal ', solo);
+    await cliente.changeTarget('a1', 'c1', const ChannelTarget(key: 'k2', url: 'rtmp://x/y'));
+    expect(nube.asked, <String>[
+      'POST /v1/orgs/a1/channels Bearer permiso {"platform":"youtube","name":"Canal","key":"k1"}',
+      'PUT /v1/orgs/a1/channels/c1/target Bearer permiso {"key":"k2","url":"rtmp://x/y"}',
+    ]);
+    expect('$solo', isNot(contains('k1')));
+  });
+
+  test('la clave se cuenta en días del calendario, y la de TikTok es de un día', () {
+    Channel canal(ChannelPlatform platform) =>
+        Channel(id: 'c1', platform: platform, name: 'x', host: 'x', keySince: DateTime(2026, 12, 23, 23, 50));
+    final DateTime esaNoche = DateTime(2026, 12, 23, 23, 59), despues = DateTime(2026, 12, 24, 0, 5);
+    expect(canal(ChannelPlatform.tiktok).keyDays(esaNoche), 0);
+    expect(canal(ChannelPlatform.tiktok).keyDays(despues), 1);
+    expect(canal(ChannelPlatform.tiktok).isStale(esaNoche), isFalse);
+    expect(canal(ChannelPlatform.tiktok).isStale(despues), isTrue);
+    expect(canal(ChannelPlatform.youtube).isStale(DateTime(2027)), isFalse);
+  });
+
   test('un error trae el código y la frase de la nube, y no se repite', () async {
     final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(403, problema('pilot_only'))]);
     await expectLater(nube.client().createOrg('Liga'), falla('pilot_only', 'La frase de la nube.'));

@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/login_page.dart' show AccountMessage;
+import 'package:football_ai_capture/src/cloud/channel_form.dart';
 import 'package:football_ai_capture/src/cloud/cloud_action.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
@@ -38,6 +39,18 @@ class _ChannelsPageState extends State<ChannelsPage> with CloudAction<ChannelsPa
   Future<void> _load() async {
     final List<Channel>? found = await ask(() => widget.cloud.channels(widget.org.id));
     if (found != null) setState(() => _channels = found);
+  }
+
+  /// Conecta uno nuevo o cambia la clave de [channel], y lo prueba.
+  Future<void> _edit([Channel? channel]) async {
+    final Channel? saved = await Navigator.of(context).push(
+      MaterialPageRoute<Channel>(
+        builder: (_) => ChannelForm(cloud: widget.cloud, org: widget.org, channel: channel),
+      ),
+    );
+    if (saved == null || !mounted) return;
+    await _load();
+    if (mounted && failure == null) await _try(saved);
   }
 
   Future<void> _try(Channel channel) async {
@@ -85,6 +98,10 @@ class _ChannelsPageState extends State<ChannelsPage> with CloudAction<ChannelsPa
           )
         else
           for (final Channel channel in channels) ...<Widget>[_card(channel), const SizedBox(height: 12)],
+        if (channels != null && widget.org.isOwner) ...<Widget>[
+          const SizedBox(height: 14),
+          ZeroButton.primary(label: 'Conectar un canal', onPressed: busy ? null : _edit),
+        ],
       ],
     );
   }
@@ -138,6 +155,11 @@ class _ChannelsPageState extends State<ChannelsPage> with CloudAction<ChannelsPa
                 label: _trying == channel.id ? 'Probando…' : 'Probar',
                 expand: false,
                 onPressed: busy ? null : () => _try(channel),
+              ),
+              ZeroButton.secondary(
+                label: 'Cambiar clave',
+                expand: false,
+                onPressed: busy ? null : () => _edit(channel),
               ),
               if (widget.org.isOwner)
                 ZeroButton.secondary(

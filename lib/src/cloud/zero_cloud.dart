@@ -56,6 +56,11 @@ abstract interface class ZeroCloud {
   /// Los canales de la organización [org]. Los conecta y los quita el dueño.
   Future<List<Channel>> channels(String org);
 
+  Future<Channel> connectChannel(String org, ChannelPlatform platform, String name, ChannelTarget target);
+
+  /// Cambia la clave: en TikTok es otra en cada directo.
+  Future<Channel> changeTarget(String org, String channel, ChannelTarget target);
+
   /// Saluda a la plataforma con la clave guardada, sin abrir ningún directo.
   Future<ProbeResult> tryChannel(String org, String channel);
 
@@ -91,6 +96,20 @@ class HttpZeroCloud implements ZeroCloud {
 
   @override
   Future<List<Channel>> channels(String org) => _list('/v1/orgs/$org/channels', Channel.fromJson);
+
+  @override
+  Future<Channel> connectChannel(String org, ChannelPlatform platform, String name, ChannelTarget target) async =>
+      Channel.fromJson(
+        await _ask('POST', '/v1/orgs/$org/channels', <String, Object?>{
+          'platform': platform.name,
+          'name': name.trim(),
+          ...target.toJson(),
+        }),
+      );
+
+  @override
+  Future<Channel> changeTarget(String org, String channel, ChannelTarget target) async =>
+      Channel.fromJson(await _ask('PUT', '/v1/orgs/$org/channels/$channel/target', target.toJson()));
 
   @override
   Future<ProbeResult> tryChannel(String org, String channel) async =>
