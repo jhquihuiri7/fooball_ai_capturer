@@ -44,10 +44,12 @@ FakeZeroCloud canales() => FakeZeroCloud()
         keySince: DateTime.now().subtract(Duration(days: days)),
       ),
   ];
+/// La de la captura en curso: mientras prepara, pregunta cada poco y hay que cerrarla.
+BroadcastDesk? mesa;
+
 Widget transmision(List<Broadcast> matches) {
   final FakeZeroCloud cloud = nubeConCanales(matches);
-  final BroadcastDesk desk = BroadcastDesk(cloud, FakeZeroCloud.liga);
-  addTearDown(desk.dispose);
+  final BroadcastDesk desk = mesa = BroadcastDesk(cloud, FakeZeroCloud.liga);
   return BroadcastPage(
     cloud: cloud,
     org: FakeZeroCloud.liga,
@@ -95,6 +97,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('capturas/${p.key}.png'));
+      mesa?.dispose();
+      mesa = null;
     });
   }
 }
