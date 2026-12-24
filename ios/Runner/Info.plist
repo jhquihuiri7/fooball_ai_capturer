@@ -119,6 +119,10 @@
 		<string>$(ZERO_GOOGLE_CLIENT_ID)</string>
 		<key>cloudHost</key>
 		<string>$(ZERO_NUBE_HOST)</string>
+		<key>site</key>
+		<string>$(ZERO_WEB_HOST)</string>
+		<key>version</key>
+		<string>$(FLUTTER_BUILD_NAME) ($(FLUTTER_BUILD_NUMBER))</string>
 	</dict>
 	<key>WiFiAwareServices</key>
 	<dict>

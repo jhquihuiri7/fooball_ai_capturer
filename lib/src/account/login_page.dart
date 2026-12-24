@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:football_ai_capture/src/about/about_page.dart';
 import 'package:football_ai_capture/src/account/account_service.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/theme/zero_colors.dart';
@@ -43,6 +44,20 @@ class _LoginPageState extends State<LoginPage> {
   bool _hidden = true;
   String? _error;
   String? _notice;
+
+  /// Los términos ya se pueden leer: antes no se le pide a nadie que los acepte.
+  bool _published = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _findTerms();
+  }
+
+  Future<void> _findTerms() async {
+    final bool published = (await readAbout()).site.isNotEmpty;
+    if (mounted) setState(() => _published = published);
+  }
 
   @override
   void dispose() {
@@ -211,10 +226,14 @@ class _LoginPageState extends State<LoginPage> {
                       _Link('Ya tengo cuenta', _busy ? null : () => _show(LoginMode.signIn)),
                     _Link('Continuar sin cuenta', _busy ? null : widget.onSkip, quiet: true),
                     Text(
-                      'Sin cuenta solo se graba en este iPhone.',
+                      <String>[
+                        'Sin cuenta solo se graba en este iPhone.',
+                        if (_published) 'Al entrar aceptas los términos y la política de privacidad.',
+                      ].join('\n'),
                       textAlign: TextAlign.center,
                       style: ZeroType.plex(size: 13, weight: FontWeight.w400, color: ZeroColors.inkTertiary),
                     ),
+                    _Link(aboutLabel, _busy ? null : () => AboutPage.open(context), quiet: true),
                   ],
                 ),
               ),

@@ -3,4 +3,6 @@
 ZERO_GOOGLE_URL_SCHEME = com.logicielapplab.zero.google
 // Zero Nube, sin «https://»: la de ensayo hasta el piloto. Cuentas.xcconfig puede poner otra.
 ZERO_NUBE_HOST = zero-nube-ensayo-c72mvfcr5a-ue.a.run.app
+// La web de Zero, sin «https://». Vacía hasta que esté publicada: sin ella la app no enlaza a los términos.
+ZERO_WEB_HOST =
 #include? "Cuentas.xcconfig"

@@ -1,0 +1,11 @@
+El detector de jugadores que va dentro de Zero aprendió de más de 40.000 fotos con personas, de dos colecciones:
+
+Open Images V7: las fotos que declaran la licencia CC BY 2.0. Sus anotaciones, de Google, son CC BY 4.0.
+
+COCO 2017: las fotos con licencia CC BY 2.0, sin restricciones conocidas o del gobierno de Estados Unidos. Sus anotaciones, de COCO Consortium, son CC BY 4.0.
+
+Zero no lleva ninguna de esas fotos dentro. El autor, el título, la página y la licencia de cada una están en zero.logicielapplab.com/creditos.csv
+
+CC BY 2.0: creativecommons.org/licenses/by/2.0
+
+CC BY 4.0: creativecommons.org/licenses/by/4.0

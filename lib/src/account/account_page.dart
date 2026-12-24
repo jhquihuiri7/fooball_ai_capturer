@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'package:football_ai_capture/src/about/about_page.dart';
 import 'package:football_ai_capture/src/account/account_service.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
@@ -96,6 +97,8 @@ class _AccountPageState extends State<AccountPage> {
               AccountMessage(error, bad: true),
             ],
             const SizedBox(height: 20),
+            ZeroButton.secondary(label: aboutLabel, onPressed: () => AboutPage.open(context)),
+            const SizedBox(height: 10),
             ZeroButton.secondary(
               label: _busy ? 'Un momento…' : 'Cerrar sesión',
               onPressed: _busy ? null : () => _run(widget.account.signOut),
