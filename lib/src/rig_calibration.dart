@@ -41,7 +41,10 @@ class RigCalibration {
     CalibrationStep.uploading => 'Subiendo las fotos.',
     CalibrationStep.solving => 'Calculando cómo se unen. Falta poco.',
     CalibrationStep.done => 'Las dos cámaras ya hacen una sola imagen. Sirve mientras un iPhone no se mueva respecto al otro.',
-    CalibrationStep.failed => 'No salió: $detail.${savedAt == null ? '' : ' Sigue la del ${_when(savedAt!)}.'}',
+    CalibrationStep.failed =>
+      // El nativo ya empieza por «no se pudo calibrar: », que aquí diría lo mismo dos veces.
+      'No salió: ${detail.replaceFirst('no se pudo calibrar: ', '')}.'
+          '${savedAt == null ? '' : ' Sigue la del ${_when(savedAt!)}.'}',
     CalibrationStep.idle when savedAt != null =>
       'Calibradas el ${_when(savedAt!)}. Sirve mientras un iPhone no se mueva respecto al otro.',
     CalibrationStep.idle => null,
