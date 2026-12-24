@@ -3,8 +3,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import 'package:football_ai_capture/src/account/account_service.dart';
 import 'package:football_ai_capture/src/account/login_page.dart' show AccountField, AccountMessage;
+import 'package:football_ai_capture/src/cloud/cloud_action.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/theme/zero_colors.dart';
@@ -21,12 +21,9 @@ class OrgPage extends StatefulWidget {
   State<OrgPage> createState() => _OrgPageState();
 }
 
-class _OrgPageState extends State<OrgPage> {
+class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
   final TextEditingController _text = TextEditingController();
   bool _creating = false;
-  bool _busy = false;
-  bool _mailMissing = false;
-  String? _error;
   String? _notice;
 
   @override
@@ -35,55 +32,29 @@ class _OrgPageState extends State<OrgPage> {
     super.dispose();
   }
 
-  /// Hace algo en la nube y enseña por qué no se pudo, si no se pudo. Devuelve si salió bien.
-  Future<bool> _run(Future<void> Function() action) async {
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _busy = true;
-      _mailMissing = false;
-      _error = null;
-      _notice = null;
-    });
-    String? error;
-    bool mailMissing = false;
-    try {
-      await action();
-    } on CloudFailure catch (e) {
-      error = e.message;
-      mailMissing = e.code == 'email_not_verified';
-    } on AccountFailure catch (e) {
-      error = e.kind.message;
-    }
-    if (!mounted) return false;
-    setState(() {
-      _busy = false;
-      _mailMissing = mailMissing;
-      _error = error;
-    });
-    return error == null;
-  }
-
   Future<void> _submit() async {
-    final String text = _text.text.trim();
-    if (text.isEmpty) {
-      setState(() => _error = _creating ? 'Escribe el nombre.' : 'Pega el enlace que te mandaron.');
-      return;
-    }
+    final String text = _text.text;
     final CloudSession session = widget.session;
-    final bool done = await _run(() => _creating ? session.createOrg(text) : session.acceptInvitation(text));
-    if (done && mounted) Navigator.of(context).pop();
+    _notice = null;
+    await ask(() async {
+      if (text.trim().isEmpty) {
+        throw CloudFailure('empty', _creating ? 'Escribe el nombre.' : 'Pega el enlace que te mandaron.');
+      }
+      await (_creating ? session.createOrg(text) : session.acceptInvitation(text));
+    });
+    if (mounted && failure == null) Navigator.of(context).pop();
   }
 
   Future<void> _mailAgain() async {
-    if (await _run(widget.session.account.sendEmailVerification)) {
+    await ask(widget.session.sendEmailAgain);
+    if (mounted && failure == null) {
       setState(() => _notice = 'Te lo enviamos. Abre el enlace del correo y vuelve a intentarlo aquí.');
     }
   }
 
   void _switch() => setState(() {
     _creating = !_creating;
-    _mailMissing = false;
-    _error = null;
+    failure = null;
     _notice = null;
     _text.clear();
   });
@@ -140,30 +111,30 @@ class _OrgPageState extends State<OrgPage> {
               AccountField(
                 controller: _text,
                 label: _creating ? 'Nombre de la organización' : 'Enlace de invitación',
-                enabled: !_busy,
+                enabled: !busy,
                 onSubmitted: _submit,
               ),
-              if (_error ?? _notice case final String text) ...<Widget>[
+              if (failure?.message ?? _notice case final String text) ...<Widget>[
                 const SizedBox(height: 14),
-                AccountMessage(text, bad: _error != null),
+                AccountMessage(text, bad: failure != null),
               ],
               const SizedBox(height: 18),
               ZeroButton.primary(
-                label: _busy
+                label: busy
                     ? 'Un momento…'
                     : _creating
                     ? 'Crear'
                     : 'Entrar con la invitación',
-                onPressed: _busy ? null : _submit,
+                onPressed: busy ? null : _submit,
                 height: ZeroMetrics.primaryHeight,
               ),
               const SizedBox(height: 10),
-              if (_mailMissing)
-                ZeroButton.secondary(label: 'Enviarme el correo otra vez', onPressed: _busy ? null : _mailAgain)
+              if (failure?.code == 'email_not_verified')
+                ZeroButton.secondary(label: 'Enviarme el correo otra vez', onPressed: _mailAgain)
               else
                 ZeroButton.secondary(
                   label: _creating ? 'Tengo una invitación' : 'Crear una organización',
-                  onPressed: _busy ? null : _switch,
+                  onPressed: busy ? null : _switch,
                 ),
             ],
           ),

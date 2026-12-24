@@ -12,6 +12,7 @@ import 'package:football_ai_capture/src/cloud/org_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_page.dart';
 import 'package:football_ai_capture/src/theme/zero_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/account/fake_account_service.dart';
 import '../test/cloud/fake_zero_cloud.dart';
@@ -24,6 +25,8 @@ Widget inicio(CloudSession cloud) => AccountScope(open: () {}, cloud: cloud, chi
 
 void main() {
   setUpAll(loadZeroFonts);
+  // ignore: invalid_use_of_visible_for_testing_member, esto es una prueba aunque viva en tools/.
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
   const List<Org> dos = <Org>[FakeZeroCloud.liga, FakeZeroCloud.club];
   final Map<String, Widget Function()> pantallas = <String, Widget Function()>{
     'entrar': () => LoginPage(account: FakeAccountService(), onSkip: () {}),

@@ -111,6 +111,15 @@ class CloudSession extends ChangeNotifier {
 
   void choose(Org org) => _use(org);
 
+  /// Otro correo para confirmar la dirección: la nube no acepta invitaciones sin eso.
+  Future<void> sendEmailAgain() async {
+    try {
+      await account.sendEmailVerification();
+    } on AccountFailure catch (e) {
+      throw CloudFailure('email_not_sent', e.kind.message);
+    }
+  }
+
   void _entered(Org org) {
     _orgs = <Org>[...orgs.where((Org o) => o.id != org.id), org];
     _use(org);
