@@ -66,7 +66,13 @@ Future<Uint8List> _render(ui.Image source, ui.Rect drawn, ui.Size frame, double 
       width: drawn.width * scale,
       height: drawn.height * scale,
     ),
-    ui.Paint()..filterQuality = scale < 0.5 ? ui.FilterQuality.medium : ui.FilterQuality.high,
+    // A su tamaño se copia tal cual: el filtro bueno suaviza los bordes aunque no reduzca nada.
+    ui.Paint()
+      ..filterQuality = scale == 1
+          ? ui.FilterQuality.none
+          : scale < 0.5
+          ? ui.FilterQuality.medium
+          : ui.FilterQuality.high,
   );
   final ui.Picture picture = recorder.endRecording();
   final ui.Image image = await picture.toImage(width, height);
