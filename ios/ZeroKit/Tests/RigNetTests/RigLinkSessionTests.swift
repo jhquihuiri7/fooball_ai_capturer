@@ -25,14 +25,15 @@ final class RigLinkSessionTests: XCTestCase {
         private var inbox: [(LinkFrame, LinkChannel)] = []
         private let lock = NSLock()
 
+        /// Avisa antes de abrir y entrega lo pendiente antes que lo nuevo, como el de verdad. Si no,
+        /// la sesión puede atender el `hello` del otro sin haber mandado el suyo, y no se entienden.
         func start() {
-            state = .connected
             onState?(.connected)
             lock.lock()
-            let pendientes = inbox
+            defer { lock.unlock() }
+            state = .connected
+            inbox.forEach { onFrame?($0.0, $0.1) }
             inbox.removeAll()
-            lock.unlock()
-            pendientes.forEach { onFrame?($0.0, $0.1) }
         }
 
         func stop() {
