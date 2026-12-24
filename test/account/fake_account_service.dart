@@ -32,5 +32,12 @@ class FakeAccountService implements AccountService {
   @override
   Future<void> signOut() => _do('salir', leave: true);
   @override
-  Future<void> delete({String? password}) => _do('borrar $password', leave: true);
+  Future<String> idToken({bool fresh = false}) async => fresh ? 'nuevo' : 'permiso';
+  @override
+  Future<void> sendEmailVerification() => _do('confirmar correo');
+  @override
+  Future<void> delete({String? password, Future<void> Function()? before}) async {
+    if (fail == null) await before?.call();
+    await _do('borrar $password', leave: true);
+  }
 }

@@ -16,6 +16,15 @@ import 'package:football_ai_capture/src/account/account_service.dart';
 
 const MethodChannel _channel = MethodChannel('zero/cuentas');
 
+/// La configuración de esta compilación, de Info.plist; `null` donde no hay cuentas.
+Future<Map<String, String>?> readAccountConfig() async {
+  try {
+    return await _channel.invokeMapMethod<String, String>('config');
+  } on MissingPluginException {
+    return null; // Android, por ahora.
+  }
+}
+
 /// Los códigos de Firebase que tienen algo útil que decir. El resto es [AccountFailureKind.unknown].
 AccountFailureKind accountFailureFromCode(String code) => switch (code) {
   'canceled' || 'web-context-canceled' => AccountFailureKind.cancelled,
@@ -71,13 +80,7 @@ class FirebaseAccountService implements AccountService {
   }
 
   static Future<AccountService?> open() async {
-    final Map<String, String>? raw;
-    try {
-      raw = await _channel.invokeMapMethod<String, String>('config');
-    } on MissingPluginException {
-      return null; // Android, por ahora.
-    }
-    final ({FirebaseOptions options, String googleClientId})? config = accountConfigFrom(raw);
+    final ({FirebaseOptions options, String googleClientId})? config = accountConfigFrom(await readAccountConfig());
     if (config == null) return null;
 
     await Firebase.initializeApp(options: config.options);
@@ -179,31 +182,46 @@ class FirebaseAccountService implements AccountService {
   Future<void> signOut() => _run(_auth.signOut);
 
   @override
-  Future<void> delete({String? password}) => _run(() async {
+  Future<String> idToken({bool fresh = false}) => _run(() async {
+    final String? token = await _auth.currentUser?.getIdToken(fresh);
+    return token ?? (throw const AccountFailure(AccountFailureKind.unknown));
+  });
+
+  @override
+  Future<void> sendEmailVerification() => _run(() async => _auth.currentUser?.sendEmailVerification());
+
+  @override
+  Future<void> delete({String? password, Future<void> Function()? before}) async {
     final User? user = _auth.currentUser;
-    final AccountUser? account = _toUser(user);
-    if (user == null || account == null) return;
-    // Firebase no borra con una sesión vieja: siempre se confirma antes, y no a medias.
-    switch (account.provider) {
+    if (user == null) return;
+    final String? appleCode = await _run(() => _confirm(user, password));
+    await before?.call();
+    if (appleCode != null) {
+      // Apple pide retirar también su permiso. Necesita la clave de Apple en Firebase
+      // (docs/CUENTAS.md); sin ella falla, y la cuenta se borra igual.
+      try {
+        await _auth.revokeTokenWithAuthorizationCode(appleCode);
+      } on Exception catch (e) {
+        debugPrint('[cuentas] Apple no retiró el permiso: ${e.runtimeType}');
+      }
+    }
+    await _run(user.delete);
+  }
+
+  /// Vuelve a comprobar quién es: Firebase no borra con una sesión vieja. Con Apple devuelve el
+  /// código para retirarle el permiso.
+  Future<String?> _confirm(User user, String? password) async {
+    switch (_toUser(user)!.provider) {
       case AccountProvider.password:
         await user.reauthenticateWithCredential(
-          EmailAuthProvider.credential(email: account.email ?? '', password: password ?? ''),
+          EmailAuthProvider.credential(email: user.email ?? '', password: password ?? ''),
         );
       case AccountProvider.google:
         await user.reauthenticateWithCredential(await _googleCredential());
       case AccountProvider.apple:
         final UserCredential again = await user.reauthenticateWithProvider(_apple);
-        final String? code = again.additionalUserInfo?.authorizationCode;
-        if (code != null) {
-          // Apple pide retirar también su permiso. Necesita la clave de Apple en Firebase
-          // (docs/CUENTAS.md); sin ella falla, y la cuenta se borra igual.
-          try {
-            await _auth.revokeTokenWithAuthorizationCode(code);
-          } on Exception catch (e) {
-            debugPrint('[cuentas] Apple no retiró el permiso: ${e.runtimeType}');
-          }
-        }
+        return again.additionalUserInfo?.authorizationCode;
     }
-    await user.delete();
-  });
+    return null;
+  }
 }

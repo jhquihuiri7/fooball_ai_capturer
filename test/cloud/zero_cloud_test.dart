@@ -1,0 +1,120 @@
+/// El cliente de Zero Nube contra una nube de mentira en el propio test.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
+
+typedef Answer = (int status, Object? body);
+
+/// Contesta lo que se le dice, en orden, y apunta lo que le piden.
+class FakeCloudServer {
+  FakeCloudServer._(this._server, this.answers) {
+    _server.listen((HttpRequest request) async {
+      final String text = await utf8.decodeStream(request);
+      asked.add('${request.method} ${request.uri.path} ${request.headers.value('authorization')} $text'.trim());
+      final (int status, Object? body) = answers.removeAt(0);
+      request.response.statusCode = status;
+      if (status == HttpStatus.found) request.response.headers.set('location', '/otro-sitio');
+      request.response.write(body is String ? body : jsonEncode(body));
+      await request.response.close();
+    });
+  }
+
+  static Future<FakeCloudServer> start(List<Answer> answers) async {
+    final HttpServer server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    return FakeCloudServer._(server, answers);
+  }
+
+  final HttpServer _server;
+  final List<Answer> answers;
+  final List<String> asked = <String>[];
+
+  ZeroCloud client() => HttpZeroCloud(
+    Uri.parse('http://127.0.0.1:${_server.port}'),
+    ({required bool fresh}) async => fresh ? 'nuevo' : 'permiso',
+  );
+}
+
+Matcher falla(String code, [String? message]) => throwsA(
+  isA<CloudFailure>()
+      .having((CloudFailure e) => e.code, 'code', code)
+      .having((CloudFailure e) => e.message, 'message', message ?? isNotEmpty),
+);
+
+const Map<String, Object?> liga = <String, Object?>{'id': 'a1', 'name': 'Liga', 'role': 'owner'};
+Map<String, Object?> problema(String code) => <String, Object?>{'code': code, 'detail': 'La frase de la nube.'};
+
+void main() {
+  test('pide las organizaciones con el permiso de la sesión', () async {
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+      (200, <Object?>[liga, <String, Object?>{'id': 'b2', 'name': 'Club', 'role': 'operator', 'nuevo': 1}]),
+    ]);
+    final List<Org> orgs = await nube.client().orgs();
+    expect(orgs.map((Org o) => '${o.id} ${o.name} ${o.role}'), <String>['a1 Liga Dueño', 'b2 Club Operador']);
+    expect(nube.asked, <String>['GET /v1/orgs Bearer permiso']);
+  });
+
+  test('manda lo que se escribió, sin espacios alrededor', () async {
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(200, liga), (201, liga), (204, '')]);
+    final ZeroCloud cliente = nube.client();
+    await cliente.acceptInvitation(' https://zero.ejemplo/invitacion#x ');
+    await cliente.createOrg(' Liga ');
+    await cliente.forgetMe();
+    expect(nube.asked, <String>[
+      'POST /v1/invitations/accept Bearer permiso {"code":"https://zero.ejemplo/invitacion#x"}',
+      'POST /v1/orgs Bearer permiso {"name":"Liga"}',
+      'DELETE /v1/me Bearer permiso',
+    ]);
+  });
+
+  for (final String code in <String>['session_required', 'email_not_verified']) {
+    test('con $code prueba una vez más con un permiso nuevo', () async {
+      final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+        (401, problema(code)),
+        (200, <Object?>[liga]),
+        (401, problema(code)),
+        (401, problema(code)),
+      ]);
+      final ZeroCloud cliente = nube.client();
+      expect(await cliente.orgs(), hasLength(1));
+      expect(nube.asked, <String>['GET /v1/orgs Bearer permiso', 'GET /v1/orgs Bearer nuevo']);
+      await expectLater(cliente.orgs(), falla(code));
+      expect(nube.answers, isEmpty, reason: 'no insiste más');
+    });
+  }
+
+  test('un error trae el código y la frase de la nube, y no se repite', () async {
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(403, problema('pilot_only'))]);
+    await expectLater(nube.client().createOrg('Liga'), falla('pilot_only', 'La frase de la nube.'));
+    expect(nube.asked, hasLength(1));
+  });
+
+  test('lo que no se entiende se dice sin inventar', () async {
+    const List<Answer> raras = <Answer>[
+      (200, '<html>'),
+      (200, <String, Object?>{'id': 'a1'}),
+      (200, <Object?>[<String, Object?>{'id': 1, 'name': 'Liga', 'role': 'owner'}]),
+      (502, 'Bad gateway'),
+      (500, <String, Object?>{'detail': 'sin código'}),
+      // Una redirección no se sigue: el permiso no viaja a otra dirección.
+      (302, ''),
+    ];
+    final FakeCloudServer nube = await FakeCloudServer.start(raras.toList());
+    final ZeroCloud cliente = nube.client();
+    for (int i = 0; i < raras.length; i++) {
+      await expectLater(cliente.orgs(), falla('unexpected'), reason: '${raras[i]}');
+    }
+    expect(nube.asked, hasLength(raras.length));
+  });
+
+  test('sin conexión lo dice', () async {
+    final HttpServer cerrado = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final Uri donde = Uri.parse('http://127.0.0.1:${cerrado.port}');
+    await cerrado.close(force: true);
+    await expectLater(HttpZeroCloud(donde, ({required bool fresh}) async => 'x').orgs(), falla('offline'));
+  });
+}
