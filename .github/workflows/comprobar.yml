@@ -15,7 +15,8 @@ concurrency:
 jobs:
   arrancar:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 75
+    defaults: {run: {shell: 'bash -eo pipefail {0}'}}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -36,28 +37,36 @@ jobs:
           ZERO_GOOGLE_URL_SCHEME = com.googleusercontent.apps.123456789012-prueba
           """.replace("          ", ""))
           P
+      # Primero se compila, sin el simulador encendido: los dos a la vez no caben en esta máquina.
+      - name: Compilar para el simulador
+        run: flutter build ios --simulator --debug -t integration_test/arranque_test.dart
       - name: Un iPhone de mentira
         run: |
-          xcrun simctl list runtimes
           UDID=$(xcrun simctl list devices available -j | python3 -c '
           import json, re, sys
           d = json.load(sys.stdin)["devices"]
-          c = [([int(n) for n in re.findall(r"\d+", k.split("iOS-")[1])], x) for k, v in d.items()
-               if re.search(r"iOS-27-1$", k) for x in v if x["name"].startswith("iPhone")]
-          c.sort(key=lambda t: (t[1]["name"] == "iPhone 17", t[1]["name"]))
-          print(c[-1][1]["udid"]); print(c[-1], file=sys.stderr)')
+          c = [x for k, v in d.items() if re.search(r"iOS-27-1$", k) for x in v if x["name"].startswith("iPhone")]
+          print([x["name"] for x in c], file=sys.stderr)
+          c.sort(key=lambda x: (bool(re.fullmatch(r"iPhone 1[678]( Pro)?", x["name"])), x["name"]))
+          print(c[-1]["udid"]); print(c[-1]["name"], file=sys.stderr)')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
-          for p in camera microphone location photos; do xcrun simctl privacy "$UDID" grant $p com.logicielapplab.zero || true; done
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2
+          sleep 30
+          vm_stat | head -4; sysctl -n hw.memsize hw.ncpu
+          xcrun simctl io "$UDID" screenshot /tmp/portada.png && ls -la /tmp/portada.png || true
       - name: Arrancar y recorrer
         timeout-minutes: 40
         run: |
           mkdir -p /tmp/t
-          ( n=0; while true; do xcrun simctl io "$UDID" screenshot --type=png "/tmp/t/$(printf %04d $n).png" > /dev/null 2>&1; n=$((n+1)); sleep 2; done ) &
-          fotos=$!
-          flutter test integration_test/arranque_test.dart -d "$UDID" --reporter expanded; bien=$?
-          kill $fotos || true
-          echo "resultado $bien"
+          for intento in 1 2 3; do
+            ( n=0; while true; do xcrun simctl io "$UDID" screenshot --type=png "/tmp/t/$intento-$(printf %04d $n).png" > /dev/null 2>&1; n=$((n+1)); sleep 3; done ) &
+            fotos=$!
+            bien=0; flutter test integration_test/arranque_test.dart -d "$UDID" --reporter expanded 2>&1 | tee /tmp/intento.txt || bien=1
+            kill $fotos || true
+            echo "resultado $intento: $bien"
+            grep -q "Unable to install\|Unable to start\|Connection interrupted" /tmp/intento.txt || break
+            xcrun simctl shutdown "$UDID" || true; sleep 5; xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b | tail -1; sleep 30
+          done
           exit $bien
       - name: Fotos y caídas
         if: ${{ !cancelled() }}
