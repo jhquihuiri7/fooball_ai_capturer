@@ -573,6 +573,9 @@ const Duration accountOpenTimeout = Duration(seconds: 4);
 /// en despertar, y en la cancha internet va lento.
 const Duration cloudRequestTimeout = Duration(seconds: 15);
 
+/// Cada cuánto se pregunta si el servidor del partido ya está listo. Tarda unos dos minutos.
+const Duration cloudPollInterval = Duration(seconds: 3);
+
 /// Caracteres mínimos de una contraseña nueva. Firebase acepta 6; se pide algo más.
 const int accountPasswordMinChars = 8;
 

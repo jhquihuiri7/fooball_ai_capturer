@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
+import 'package:football_ai_capture/src/event_kind.dart';
 
 typedef Answer = (int status, Object? body);
 
@@ -136,6 +137,56 @@ void main() {
       'PUT /v1/orgs/a1/channels/c1/target Bearer permiso {"key":"k2","url":"rtmp://x/y"}',
     ]);
     expect('$solo', isNot(contains('k1')));
+  });
+
+  test('una transmisión, de principio a fin', () async {
+    Map<String, Object?> partido(String state) => <String, Object?>{
+      'id': 't1',
+      'title': 'Final',
+      'kind': 'volleyball',
+      'cameras': 2,
+      'channels': <String>['c1'],
+      'state': state,
+    };
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+      (201, partido('draft')),
+      (200, partido('preparing')),
+      (200, partido('ready')),
+      (200, <String, Object?>{'v': 1, 'rig_id': 't1'}),
+      (200, partido('ending')),
+      (204, ''),
+      (200, <Object?>[partido('algo-nuevo'), partido('live')..remove('kind')]),
+      (200, <String, Object?>{'running': 0, 'at_once': 1, 'matches': 2, 'matches_per_month': 4, 'hours_per_match': 3}),
+    ]);
+    final ZeroCloud cliente = nube.client();
+    const BroadcastPlan plan = BroadcastPlan(
+      title: ' Final ',
+      kind: EventKind.volleyball,
+      cameras: 2,
+      channels: <String>['c1'],
+    );
+    final Broadcast borrador = await cliente.createBroadcast('a1', plan);
+    expect(borrador.plan.kind, EventKind.volleyball);
+    expect((await cliente.prepare('a1', 't1')).isRunning, isTrue);
+    expect((await cliente.broadcast('a1', 't1')).isReady, isTrue);
+    expect(await cliente.access('a1', 't1'), '{"v":1,"rig_id":"t1"}');
+    expect((await cliente.finish('a1', 't1')).isRunning, isFalse);
+    await cliente.deleteBroadcast('a1', 't1');
+    final List<Broadcast> todas = await cliente.broadcasts('a1');
+    expect(todas.map((Broadcast b) => b.isRunning), <bool>[false, true]);
+    expect(todas.last.plan.kind, EventKind.football);
+    expect((await cliente.usage('a1')).matches, 2);
+    expect(nube.asked, <String>[
+      'POST /v1/orgs/a1/broadcasts Bearer permiso '
+          '{"title":"Final","kind":"volleyball","cameras":2,"channels":["c1"]}',
+      'POST /v1/orgs/a1/broadcasts/t1/prepare Bearer permiso',
+      'GET /v1/orgs/a1/broadcasts/t1 Bearer permiso',
+      'GET /v1/orgs/a1/broadcasts/t1/access Bearer permiso',
+      'POST /v1/orgs/a1/broadcasts/t1/finish Bearer permiso',
+      'DELETE /v1/orgs/a1/broadcasts/t1 Bearer permiso',
+      'GET /v1/orgs/a1/broadcasts Bearer permiso',
+      'GET /v1/orgs/a1/usage Bearer permiso',
+    ]);
   });
 
   test('la clave se cuenta en días del calendario, y la de TikTok es de un día', () {
