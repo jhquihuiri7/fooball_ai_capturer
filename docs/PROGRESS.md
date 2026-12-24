@@ -12,6 +12,22 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-02 y C-05 — los canales · 🚧 @ESTADOA02@; falta en los iPhone
+
+En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
+
+- **YouTube y Facebook piden solo la clave.** TikTok y las demás, también la dirección. Cada una enseña los pasos para
+  encontrarlas. El botón para conectar YouTube y Facebook sin clave llega con C-03 y C-04.
+- **Al guardar se prueba solo:** dice si la plataforma acepta la clave, sin abrir ningún directo.
+- **TikTok da otra clave en cada directo.** Si la guardada es de otro día, lo avisa en rojo.
+- El dueño conecta y quita. El operador prueba y cambia la clave, que es lo que hace falta el día del partido.
+- La clave no se guarda en el iPhone.
+
+**Comprobado:** @COMPROBADOA02@ **Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad.
+Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
+
+**Siguiente paso:** A-03, crear la transmisión y recibir el acceso sin QR.
+
 ## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 @ESTADOA01@; falta en los iPhone
 
 Es de la versión comercial. La app habla por primera vez con Zero Nube, la de ensayo.
@@ -28,8 +44,6 @@ Es de la versión comercial. La app habla por primera vez con Zero Nube, la de e
 **Comprobado:** @COMPROBADOA01@ **Sin probar** en un iPhone ni contra la nube de ensayo.
 
 **Queda fuera:** que el dueño invite a su gente desde la app. Hoy solo se puede por la API.
-
-**Siguiente paso:** A-02, la pantalla de canales.
 
 ## 2026-12-24 · IOS-135 — EMITIR también pone al aire · 🚧 @ESTADO@; falta en los iPhone
 

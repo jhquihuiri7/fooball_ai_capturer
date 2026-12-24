@@ -113,4 +113,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Todavía no hay ninguno'), findsOneWidget);
   });
+
+  Future<void> escribir(WidgetTester tester, String campo, String texto) =>
+      tester.enterText(find.byKey(Key(campo)), texto);
+
+  Future<void> guardar(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Guardar y probar'));
+    await tester.tap(find.text('Guardar y probar'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('conectar YouTube pide solo la clave, y lo prueba al guardar', (WidgetTester tester) async {
+    final FakeZeroCloud cloud = await abrirCanales(tester);
+    await tester.tap(find.text('Conectar un canal'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('studio.youtube.com'), findsOneWidget);
+    expect(find.text('URL del servidor'), findsNothing);
+    await guardar(tester);
+    expect(find.text('Pega la clave entera, sin espacios.'), findsOneWidget);
+    expect(cloud.calls, isEmpty);
+
+    await escribir(tester, 'clave', ' abcd-1234 ');
+    await guardar(tester);
+    expect(cloud.calls, <String>['conectar a1 youtube «YouTube» {key: abcd-1234}', 'canales a1', 'probar a1/n1']);
+    expect(find.text('ACEPTA LA CLAVE'), findsOneWidget);
+    expect(find.textContaining('abcd-1234'), findsNothing);
+  });
+
+  testWidgets('TikTok pide también la dirección, y el nombre propuesto lo sigue', (WidgetTester tester) async {
+    final FakeZeroCloud cloud = await abrirCanales(tester, size: const Size(320, 568));
+    await tester.tap(find.text('Conectar un canal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TikTok'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('livecenter.tiktok.com'), findsOneWidget);
+    await escribir(tester, 'clave', 'stream-1');
+    await escribir(tester, 'direccion', 'https://tiktok.com');
+    await guardar(tester);
+    expect(find.textContaining('empieza por rtmp://'), findsWidgets);
+
+    await escribir(tester, 'direccion', 'rtmp://push.ejemplo/stage');
+    cloud.fail = const CloudFailure('destination_unknown', 'No encontramos ese servidor en internet.');
+    await guardar(tester);
+    expect(find.text('No encontramos ese servidor en internet.'), findsOneWidget);
+    cloud.fail = null;
+    await guardar(tester);
+    expect(cloud.calls[1], 'conectar a1 tiktok «TikTok» {key: stream-1, url: rtmp://push.ejemplo/stage}');
+  });
+
+  testWidgets('el operador cambia la clave de TikTok el día del partido', (WidgetTester tester) async {
+    final FakeZeroCloud cloud = await abrirCanales(
+      tester,
+      org: FakeZeroCloud.club,
+      canales: <Channel>[canal('t1', ChannelPlatform.tiktok, days: 2)],
+    );
+    expect(find.text('Conectar un canal'), findsNothing);
+    await tester.tap(find.text('Cambiar clave'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nombre')), findsNothing);
+    await escribir(tester, 'direccion', 'rtmp://push.ejemplo/stage');
+    await escribir(tester, 'clave', 'stream-2');
+    await guardar(tester);
+    expect(cloud.calls.first, 'cambiar b2/t1 {key: stream-2, url: rtmp://push.ejemplo/stage}');
+    expect(find.text('t1.ejemplo · clave de hoy'), findsOneWidget);
+  });
 }

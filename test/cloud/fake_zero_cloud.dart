@@ -39,6 +39,26 @@ class FakeZeroCloud implements ZeroCloud {
 
   @override
   Future<List<Channel>> channels(String org) => _do('canales $org', () => List<Channel>.of(connected));
+  Channel _save(Channel channel) {
+    connected = <Channel>[...connected.where((Channel c) => c.id != channel.id), channel];
+    return channel;
+  }
+
+  @override
+  Future<Channel> connectChannel(String org, ChannelPlatform platform, String name, ChannelTarget target) => _do(
+    'conectar $org ${platform.name} «$name» ${target.toJson()}',
+    () => _save(Channel(id: 'n1', platform: platform, name: name, host: 'nuevo.ejemplo', keySince: DateTime.now())),
+  );
+  @override
+  Future<Channel> changeTarget(String org, String channel, ChannelTarget target) => _do(
+    'cambiar $org/$channel ${target.toJson()}',
+    () {
+      final Channel old = connected.firstWhere((Channel c) => c.id == channel);
+      return _save(
+        Channel(id: old.id, platform: old.platform, name: old.name, host: old.host, keySince: DateTime.now()),
+      );
+    },
+  );
   @override
   Future<ProbeResult> tryChannel(String org, String channel) => _do('probar $org/$channel', () => probe);
   @override
