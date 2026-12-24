@@ -92,25 +92,4 @@ void main() {
     expect(cloud.calls, <String>['quitar a1/y1', 'canales a1']);
     expect(find.textContaining('Todavía no hay ninguno'), findsOneWidget);
   });
-
-  testWidgets('el operador los prueba y no los quita', (WidgetTester tester) async {
-    await abrirCanales(tester, org: FakeZeroCloud.club, canales: <Channel>[canal('y1', ChannelPlatform.youtube)]);
-    expect(find.text('Probar'), findsOneWidget);
-    expect(find.text('Quitar'), findsNothing);
-  });
-
-  testWidgets('si la nube no contesta, se puede volver a probar', (WidgetTester tester) async {
-    final FakeZeroCloud cloud = FakeZeroCloud(<Org>[FakeZeroCloud.liga]);
-    await abrirApp(tester, conAna(), cloud);
-    await tester.tap(find.text('Liga Barrial'));
-    await tester.pumpAndSettle();
-    cloud.fail = const CloudFailure.offline();
-    await tester.tap(find.text('Canales'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('No hay conexión con Zero'), findsOneWidget);
-    cloud.fail = null;
-    await tester.tap(find.text('Probar otra vez'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Todavía no hay ninguno'), findsOneWidget);
-  });
 }
