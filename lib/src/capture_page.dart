@@ -34,6 +34,7 @@ import 'package:football_ai_capture/src/generated/rig_api.g.dart';
 import 'package:football_ai_capture/src/graphics/rig_overlay_sink.dart';
 import 'package:football_ai_capture/src/mando_qr_sheet.dart';
 import 'package:football_ai_capture/src/match_state.dart' show matchStateKey;
+import 'package:football_ai_capture/src/preflight.dart';
 import 'package:football_ai_capture/src/server/camera_control.dart';
 import 'package:football_ai_capture/src/server/master_host.dart';
 import 'package:football_ai_capture/src/server/program_replay.dart';
@@ -176,6 +177,16 @@ class _CapturePageState extends State<CapturePage> {
   /// El túnel al VPS (IOS-65), solo con el programa hecho en los móviles: con el pod no hay
   /// nada que mandar desde fuera. Nace en [initState], cuando ya hay sesión.
   RigTunnel? _tunnel;
+
+  /// La subida hasta el servidor (A-04).
+  late final UplinkMeter _uplink = UplinkMeter(() => RigHostApi().measureUplink(widget.resolution))
+    ..addListener(_repaint);
+
+  void _repaint() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   RigTunnel _openTunnel(MasterHost host) {
     final RigTimeSource reloj = RigTimeSource(_api.rigClockSnapshot);
@@ -331,6 +342,7 @@ class _CapturePageState extends State<CapturePage> {
       _session.dispose();
     }
     _tunnel?.dispose();
+    _uplink.dispose();
     _host?.dispose();
     super.dispose();
   }
@@ -357,15 +369,16 @@ class _CapturePageState extends State<CapturePage> {
 
   void _onChanged() {
     _tunnel?.update();
+    if (_canMeasure) {
+      _uplink.start();
+    }
     _maybeAutoRecord();
     // Si la emisión paró, el vistazo ya no pinta nada: la vista previa vuelve sola.
     if (!_session.recording && _peeking) {
       _peekTimer?.cancel();
       _peeking = false;
     }
-    if (mounted) {
-      setState(() {});
-    }
+    _repaint();
   }
 
   /// El toque sobre la tarjeta: enseña la imagen un rato, con el brillo de vuelta.
@@ -383,6 +396,41 @@ class _CapturePageState extends State<CapturePage> {
       setState(() => _peeking = false);
     });
   }
+
+  /// La subida solo la mide quien emite, y si tiene por dónde.
+  bool get _canMeasure => _session.isRigMaster && !_session.recording && (_tunnel?.tunnel?.isUp ?? false);
+
+  /// La lista previa (A-04).
+  List<CaptureReading> _preflight(CaptureReadout r) {
+    final CaptureStatus? st = _session.status;
+    return <CaptureReading>[
+      if (_canMeasure)
+        preflightReading(
+          _uplink.check(hd: widget.resolution == ProgramResolution.p1080, canLower: _session.singleCamera),
+        ),
+      if (st != null) ...<CaptureReading>[
+        // Negativa, iOS no la sabe.
+        if (st.batteryLevel >= 0) preflightReading(batteryCheck(st.batteryLevel)),
+        if (r.diskReading(st.freeDiskBytes) case (final String texto, final ZeroTone tono))
+          CaptureReading('Espacio', texto, tone: tono),
+      ],
+      if (_tunnel?.reading case (final String texto, final ZeroTone tono))
+        CaptureReading('Servidor', texto, tone: tono),
+      if (channelsCheck(_tunnel?.channels ?? const <RelayChannel>[]) case final PreflightCheck canales)
+        preflightReading(canales),
+    ];
+  }
+
+  Widget? _measureAgain() => _canMeasure && !_uplink.measuring
+      ? Semantics(
+          button: true,
+          child: ZeroTappable(
+            onTap: _uplink.measure,
+            borderRadius: BorderRadius.circular(ZeroMetrics.cardRadius),
+            child: const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: ZeroChip.mutedOnCard('MEDIR')),
+          ),
+        )
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -428,8 +476,11 @@ class _CapturePageState extends State<CapturePage> {
                     _Preview(readout: r),
                   const SizedBox(height: 16),
                   _RecordButton(session: _session),
-                  // Pegados al botón: es lo que se mira nada más pulsarlo.
-                  if (_tunnel?.channels case final List<RelayChannel> channels when channels.isNotEmpty) ...<Widget>[
+                  // Pegado al botón: antes de pulsarlo, si está todo; después, cómo sale por cada canal.
+                  if (_session.programMode && !_session.recording) ...<Widget>[
+                    const SizedBox(height: ZeroMetrics.cardGap),
+                    _ReadingCard(title: 'Antes de emitir', readings: _preflight(r), trailing: _measureAgain()),
+                  ] else if (_tunnel?.channels case final List<RelayChannel> channels when channels.isNotEmpty) ...<Widget>[
                     const SizedBox(height: ZeroMetrics.cardGap),
                     _ReadingCard(title: 'Canales', readings: channels.map(channelReading).toList()),
                   ],
@@ -447,8 +498,9 @@ class _CapturePageState extends State<CapturePage> {
                     title: 'Soporte',
                     readings: <CaptureReading>[
                       ...r.rigReadings,
-                      if (_tunnel?.reading case (final String texto, final ZeroTone tono))
-                        CaptureReading('VPS', texto, tone: tono),
+                      if (_session.recording)
+                        if (_tunnel?.reading case (final String texto, final ZeroTone tono))
+                          CaptureReading('Servidor', texto, tone: tono),
                     ],
                   ),
                   const SizedBox(height: ZeroMetrics.cardGap),

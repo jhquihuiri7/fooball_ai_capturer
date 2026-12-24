@@ -137,10 +137,10 @@ class RigTunnel extends ChangeNotifier {
         ahora - hub >= masterLostHubSays.inMilliseconds;
   }
 
-  /// La fila «VPS» de la pantalla; null si no hay nada que contar.
+  /// La fila «Servidor» de la pantalla; null si no hay nada que contar.
   (String, ZeroTone)? get reading {
     if (_unpaired) {
-      return ('sin QR Soporte: solo se manda desde la red local', ZeroTone.neutral);
+      return ('ninguno: solo se graba en este iPhone', ZeroTone.neutral);
     }
     return switch (_tunnel?.phase) {
       null || TunnelPhase.off => null,
@@ -149,10 +149,10 @@ class RigTunnel extends ChangeNotifier {
       TunnelPhase.retrying => ('sin conexión: reintentando', ZeroTone.bad),
       TunnelPhase.rejected => (
         switch (_tunnel?.rejectedBy) {
-          TunnelClose.token => 'el QR Soporte caducó: escanéalo otra vez',
-          TunnelClose.scope => 'el QR Soporte es de otro soporte: escanéalo otra vez',
-          TunnelClose.term => 'otro iPhone ya ocupa este puesto en el VPS',
-          _ => 'el partido está cerrado en el VPS',
+          TunnelClose.token => 'este acceso caducó: prepara otra vez la transmisión, o escanea otro QR Soporte',
+          TunnelClose.scope => 'este acceso es de otro servidor: prepara otra vez la transmisión, o escanea otro QR Soporte',
+          TunnelClose.term => 'otro iPhone ya ocupa este puesto',
+          _ => 'ya cerró este partido',
         },
         ZeroTone.bad,
       ),

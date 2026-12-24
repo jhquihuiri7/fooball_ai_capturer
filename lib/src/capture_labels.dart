@@ -19,6 +19,7 @@ import 'package:football_ai_capture/src/capture_session.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/generated/rig_api.g.dart';
+import 'package:football_ai_capture/src/preflight.dart';
 import 'package:football_ai_capture/src/stream_url.dart';
 import 'package:football_ai_capture/src/tunnel/relay_channel.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
@@ -56,6 +57,17 @@ CaptureReading channelReading(RelayChannel channel) => CaptureReading(
     RelayHealth.live => ZeroTone.ok,
     RelayHealth.failing => ZeroTone.bad,
     RelayHealth.waiting || RelayHealth.connecting => ZeroTone.neutral,
+  },
+);
+
+/// Una fila de la lista previa (A-04).
+CaptureReading preflightReading(PreflightCheck check) => CaptureReading(
+  check.label,
+  check.text,
+  tone: switch (check.state) {
+    CheckState.ok => ZeroTone.ok,
+    CheckState.note => ZeroTone.neutral,
+    CheckState.bad => ZeroTone.bad,
   },
 );
 
@@ -509,7 +521,7 @@ class CaptureReadout {
       return const <CaptureReading>[];
     }
     final bool hot = applied.thermalState.index >= ThermalState.serious.index;
-    final (String diskText, ZeroTone diskTone) = _diskReading(applied.freeDiskBytes);
+    final (String diskText, ZeroTone diskTone) = diskReading(applied.freeDiskBytes);
     return <CaptureReading>[
       CaptureReading(
         'Temperatura',
@@ -573,7 +585,7 @@ class CaptureReadout {
 
   /// La fila «Disco libre»: con la 4K encendida, si llega al final del partido (va a
   /// 45 Mbit/s, ~39 GB con descanso); sin ella, para cuánta copia del programa queda.
-  (String, ZeroTone) _diskReading(int freeBytes) {
+  (String, ZeroTone) diskReading(int freeBytes) {
     final String free = '${(freeBytes / 1e9).toStringAsFixed(1)} GB';
     if (freeBytes < programCopyFloorBytes) {
       return ('$free · copia local parada, la emisión sigue', ZeroTone.bad);

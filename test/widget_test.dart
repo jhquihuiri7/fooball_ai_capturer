@@ -823,9 +823,14 @@ void main() {
       expect(find.text('EMISIÓN'), findsNothing, reason: 'en la arquitectura B no hay pod');
       expect(find.text('APAGADO'), findsOneWidget);
       expect(buttonWith(tester, 'EMITIR').onPressed, isNotNull);
+      // A-04: la lista previa, solo mientras no se emite.
+      expect(find.text('ANTES DE EMITIR'), findsOneWidget);
+      expect(find.text('Espacio'), findsOneWidget);
+      expect(find.text('MEDIR'), findsNothing, reason: 'sin servidor no hay subida que medir');
 
       await tester.tap(find.text('EMITIR'));
       await tester.pump();
+      expect(find.text('ANTES DE EMITIR'), findsNothing);
       expect(rig.startCalls, 1);
       expect(api.peerCommands, contains(RigCommand.record));
 
