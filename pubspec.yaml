@@ -78,6 +78,13 @@ flutter:
     - assets/brand/
     - assets/brand/google.png
     - assets/panel/
+    # Las licencias de lo que Zero lleva de otros (lib/src/about/third_party.dart).
+    - assets/licencias/
+    - assets/fonts/OFL-Archivo.txt
+    - assets/fonts/OFL-BarlowCondensed.txt
+    - assets/fonts/OFL-IBMPlex.txt
+    - assets/fonts/OFL-Inter.txt
+    - ios/ZeroKit/Frameworks/licenses/libsrt-1.5.7-MPL-2.0.txt
 
   # Sin `google_fonts` a propósito: la app arranca en una cancha sin red, y una fuente
   # que no descarga es una pantalla ilegible. Los .ttf viajan dentro del binario.

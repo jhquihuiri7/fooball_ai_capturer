@@ -12,6 +12,21 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · IOS-136 — términos, privacidad y licencias desde la app · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Antes de que la use alguien de fuera, la app tenía que enseñar tres cosas que no enseñaba:
+
+- **Los términos y la política de privacidad,** desde la entrada y desde la cuenta. Apple lo exige. Los enlaces salen cuando
+  la web esté publicada: es una línea, `ZERO_WEB_HOST` (`docs/CUENTAS.md`).
+- **Las licencias de lo que lleva de otros:** los paquetes, las letras, el SRT y las fotos con las que aprendió el detector.
+  Una letra o un paquete de Swift nuevo sin su licencia hace fallar las pruebas.
+- Y de paso, **qué versión es,** para que quien pida ayuda pueda decirlo.
+
+**Comprobado:** `dart` (874 pruebas), `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone.
+
+**Siguiente paso:** publicar la web con la lista de autores de las fotos, `creditos.csv`. Está en el bucket del
+entrenamiento, no en git.
+
 ## 2026-12-24 · D-03 en la app — PARAR quita del aire antes de cortar · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Con la tarjeta de espera del servidor (PR #17 y #18 de `football-ai`), el directo ya no se muere solo cuando deja de llegar

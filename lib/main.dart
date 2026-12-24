@@ -14,9 +14,11 @@
 /// (`CaptureSession.canRecord`).
 library;
 
+import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
+import 'package:football_ai_capture/src/about/third_party.dart';
 import 'package:football_ai_capture/src/account/firebase_account_service.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
@@ -74,6 +76,7 @@ const String _benchParams = String.fromEnvironment('BENCH_PARAMS', defaultValue:
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(thirdPartyLicenses);
   // El splash nativo va a pantalla completa y deja la barra de estado oculta. Aquí se
   // devuelve: la hora y la batería del móvil son información de campo, y el diseño
   // cuenta con ella. Iconos claros, porque el fondo es oscuro siempre.
