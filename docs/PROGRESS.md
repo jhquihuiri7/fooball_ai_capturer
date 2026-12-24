@@ -12,6 +12,22 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · D-01, segunda parte — juntar los dos iPhone en una sola tarjeta · 🚧 @ESTADOJUN@; falta en los iPhone
+
+Con dos iPhone, una transmisión llevaba a la pantalla técnica: Aware, alta, QR de alta, emparejar sin cable…
+
+- **Ahora pregunta tres cosas en orden:** de qué lado va este, juntarlos y abrir la cámara. Los dos bloques de lado están
+  dibujados como van en el soporte, con la parte de arriba de los dos iPhone en el centro.
+- **Un botón hace las dos cosas que hacían falta:** el secreto que comparten (acercándolos, o con un QR si el iPhone no
+  tiene UWB) y el emparejado de iOS. Si falta solo una, pide solo esa.
+- **Lo técnico sigue en «Más opciones»:** el enlace, la lente, quién dirige y los emparejados por separado.
+- La pantalla del lado de siempre, sin transmisión de la nube, no cambia.
+
+**Comprobado:** @COMPROBADOJUN@
+
+**Siguiente paso:** con los dos iPhone, juntarlos con esta pantalla y medir cuánto se tarda. Los 15 cm de «acercarlos»
+siguen sin medir.
+
 ## 2026-12-24 · D-01, primera parte — calibrar desde el iPhone · 🚧 @ESTADOCAL@; falta en los iPhone
 
 Hasta ahora hacía falta el Mac, o abrir el mando web en otro aparato.

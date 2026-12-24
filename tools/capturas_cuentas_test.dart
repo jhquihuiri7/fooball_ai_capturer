@@ -21,6 +21,7 @@ import 'package:football_ai_capture/src/cloud/people_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/event_page.dart';
+import 'package:football_ai_capture/src/generated/capture_api.g.dart' show CameraRole;
 import 'package:football_ai_capture/src/graphics/brand_skin.dart';
 import 'package:football_ai_capture/src/graphics/gala_brand.dart';
 import 'package:football_ai_capture/src/preflight.dart';
@@ -180,6 +181,13 @@ void main() {
     'repuesto': () => transmision(<Broadcast>[partido(BroadcastState.live, server: BroadcastServer.replacing)]),
     'camara-uno': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready)),
     'camara-dos': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready, cameras: 2)),
+    'camara-dos-juntos': () => RolePage(
+      api: FakeCaptureApi()
+        ..rigSecret = true
+        ..pairedPeer = 'iPhone de Alex'
+        ..pairRequests.add(CameraRole.left),
+      broadcast: partido(BroadcastState.ready, cameras: 2),
+    ),
     'previa-bien': () => camara(
       'EMITIR',
       'Antes de emitir',
