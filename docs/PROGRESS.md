@@ -22,7 +22,7 @@ desde el maestro y por internet no abre hasta NUBE-08.
 
 **Siguiente paso:** Alexander la pasa; con lo que falle se corrige antes de fusionar nada.
 
-## 2026-12-23 · Subir a TestFlight desde GitHub · 🚧 ensayado en GitHub con una firma de mentira; falta la primera subida de verdad
+## 2026-12-23 · Subir a TestFlight desde GitHub · ✅ subida la 1.0.0 (101); falta instalarla en los iPhone
 
 La pidió Jhonatan, para no depender del Mac de Alexander. No tiene tarjeta en el plan. La guía:
 `docs/TESTFLIGHT.md`.
@@ -34,9 +34,12 @@ La pidió Jhonatan, para no depender del Mac de Alexander. No tiene tarjeta en e
   en un secreto. Avisa si al perfil le falta Wi-Fi Aware o Sign in with Apple.
 - `comprobar.yml` compila ahora en release, que es lo que se sube: `app` pasa de 7,5 a 11,5 min.
 
-**Comprobado en el Mac de GitHub** (Xcode 26.6): archiva en release sin firmar; el llavero admite el
-certificado, y Runner queda con firma manual y su perfil sin tocar los paquetes de Swift. **Sin probar:**
-firmar y subir con las claves de verdad.
+**Comprobado:** la primera subida de verdad, con la etiqueta `testflight-1` en `feat/testflight-github`
+(3fbc37f). Apple la aceptó sin errores. Tardó 11 min desde la aprobación, 7 de ellos en compilar y firmar.
+El registro no enseña ninguna clave. **Sin probar:** abrirla en un iPhone.
+
+**Aviso de Apple:** desde abril de 2027 exige el SDK de iOS 27, que viene en Xcode 27. Aquí se usa la 26.6,
+y el piloto cae en esas fechas: hay que subir de Xcode antes.
 
 **Queda fuera:** el detector no va dentro de la app, así que en un iPhone nuevo la cámara no sigue el juego.
 

@@ -8,15 +8,9 @@ número (por ejemplo, B3), una captura y la hora, y pásaselas a Jhonatan.
 ## Antes de empezar
 
 - **No borres Zero de ningún iPhone.** Actualiza encima: el detector y la calibración viven dentro.
-- **Instalar:** por TestFlight si ya está puesto (`docs/TESTFLIGHT.md`). Si no, desde el Mac, con el
-  `GoogleService-Info.plist` que te pase Jhonatan:
-
-  ```bash
-  git fetch && git checkout feat/testflight-github && git pull --ff-only
-  python3 tools/configurar_cuentas.py ~/Downloads/GoogleService-Info.plist
-  flutter build ipa --release --build-number 24   # o uno mayor que el último de TestFlight
-  ```
-
+- **Instalar:** abre TestFlight y actualiza Zero a la **1.0.0 (101)**. Es lo que se prueba aquí. Si algo
+  falla y necesitas transmitir, en TestFlight → Zero → *Compilaciones anteriores* puedes volver a la 23,
+  que caduca el 8 de febrero de 2027.
 - **Pon en privado el directo de YouTube del VPS.** El VPS emite en cuanto llega el programa, también en
   un ensayo.
 - Los dos iPhone con internet, el VPS encendido y el QR Soporte de `/pair` recién abierto: caduca a las
@@ -27,7 +21,7 @@ En esta lista, el **principal** es el 17 (IZQUIERDA, «Este móvil dirige») y e
 ## A. Bienvenida y cuenta · un iPhone
 
 - **A1.** Abre Zero → Sale la bienvenida: cuatro escenas que se mueven sin tirones. «Empezar» lleva a
-  «Entra a Zero». Si no sale el inicio de sesión, faltó `configurar_cuentas.py`.
+  «Entra a Zero».
 - **A2.** «Crear cuenta», con tu correo y 8 caracteres o más → Entras a «¿Qué vas a transmitir?» y llega
   un correo en español para confirmar la dirección. Mira en no deseados.
 - **A3.** Toca la persona, arriba a la derecha → Sale tu correo y «Entras con: Correo y contraseña».
