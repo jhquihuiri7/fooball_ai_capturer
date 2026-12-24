@@ -12,6 +12,26 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Es de la versión comercial. La app habla por primera vez con Zero Nube, la de ensayo.
+
+- **El inicio dice qué falta para emitir:** entrar con una cuenta, o una organización. Sin cuenta solo se graba en el
+  iPhone.
+- **Tu organización:** se entra con el enlace de una invitación, se crea la propia si Zero dio permiso y, con varias,
+  se elige con cuál se transmite. Si falta confirmar el correo, lo manda otra vez.
+- **Sin internet** abre con la última organización que se eligió. Otra persona en el mismo iPhone no la ve.
+- **Borrar la cuenta** borra antes lo de la nube. Si la nube no puede, por ejemplo porque es el único dueño, no se
+  borra nada.
+- El QR Soporte sigue valiendo sin cuenta: es el respaldo.
+
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone ni contra la nube de ensayo.
+
+**Queda fuera:** que el dueño invite a su gente desde la app. Hoy solo se puede por la API.
+
+**Siguiente paso:** A-02, la pantalla de canales.
+
 ## 2026-12-24 · IOS-135 — EMITIR también pone al aire · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 El relé del VPS va a arrancar en espera (NUBE-21): el programa llega, y no sale a YouTube hasta que alguien lo
