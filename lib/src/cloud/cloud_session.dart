@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:football_ai_capture/src/account/account_service.dart';
+import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 
 /// La última organización elegida y de quién es: la app abre con ella aunque no haya internet.
@@ -39,12 +40,16 @@ class CloudSession extends ChangeNotifier {
 
   String? _uid;
   Org? _org;
+  BroadcastDesk? _desk;
   List<Org>? _orgs;
   CloudFailure? _failure;
   bool _disposed = false;
 
   /// La organización con la que se trabaja.
   Org? get org => _org;
+
+  /// La transmisión en marcha de [org].
+  BroadcastDesk? get desk => _desk;
 
   /// Todas las suyas. Vacía hasta que conteste la nube.
   List<Org> get orgs => _orgs ?? const <Org>[];
@@ -61,13 +66,12 @@ class CloudSession extends ChangeNotifier {
     final String? uid = account.user.value?.id;
     if (uid == _uid) return;
     _uid = uid;
-    _org = null;
     _orgs = null;
-    _changed();
+    _set(null);
     if (uid == null) return _save(null, null);
     final Org? saved = await _saved(uid);
     if (uid != _uid) return;
-    _org = saved;
+    _set(saved);
     await refresh();
   }
 
@@ -112,9 +116,17 @@ class CloudSession extends ChangeNotifier {
   }
 
   void _use(Org? org) {
-    _org = org;
-    _changed();
+    _set(org);
     unawaited(_save(_uid, org));
+  }
+
+  void _set(Org? org) {
+    _org = org;
+    if (org?.id != _desk?.org.id) {
+      _desk?.dispose();
+      _desk = org == null ? null : BroadcastDesk(cloud, org);
+    }
+    _changed();
   }
 
   Future<void> _save(String? uid, Org? org) async {
@@ -153,6 +165,7 @@ class CloudSession extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     account.user.removeListener(_userChanged);
+    _desk?.dispose();
     super.dispose();
   }
 }

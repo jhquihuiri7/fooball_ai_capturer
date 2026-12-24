@@ -13,16 +13,22 @@ class FakeZeroCloud implements ZeroCloud {
   CloudFailure? fail;
   final List<String> calls = <String>[];
 
+  /// Lo que falla solo al pedir algo, por su primera palabra en [calls].
+  final Map<String, CloudFailure> failOn = <String, CloudFailure>{};
+
+  /// Lo que falla se hace igual: se perdió la respuesta, no la pregunta.
+  bool lost = false;
+
   /// Con uno puesto, la respuesta se decide al pedirla y no llega hasta que se complete.
   Completer<void>? gate;
 
   Future<T> _do<T>(String call, T Function() answer) async {
     calls.add(call);
-    final CloudFailure? failure = fail;
-    final T result = answer();
+    final CloudFailure? failure = fail ?? failOn[call.split(' ').first];
+    final T? result = failure == null || lost ? answer() : null;
     await gate?.future;
     if (failure != null) throw failure;
-    return result;
+    return result as T;
   }
 
   @override
@@ -59,6 +65,50 @@ class FakeZeroCloud implements ZeroCloud {
       );
     },
   );
+  /// Las transmisiones de la nube. Mirarlas no se apunta en [calls]: la app lo hace sola.
+  List<Broadcast> matches = <Broadcast>[];
+
+  Future<T> _look<T>(T Function() answer) async {
+    if (fail case final CloudFailure failure) throw failure;
+    final T result = answer();
+    await gate?.future;
+    return result;
+  }
+
+  /// Pone la transmisión [id] en otro estado, como hace la nube.
+  Broadcast move(String id, BroadcastState state) {
+    final int i = matches.indexWhere((Broadcast b) => b.id == id);
+    if (i < 0) throw const CloudFailure('not_found', 'No existe, o no tienes acceso.');
+    return matches[i] = Broadcast(id: id, plan: matches[i].plan, state: state);
+  }
+
+  @override
+  Future<List<Broadcast>> broadcasts(String org) => _look(() => List<Broadcast>.of(matches));
+  @override
+  Future<Broadcast> broadcast(String org, String broadcast) =>
+      _look(() => matches.firstWhere((Broadcast b) => b.id == broadcast));
+  @override
+  Future<Broadcast> createBroadcast(String org, BroadcastPlan plan) => _do('transmisión ${plan.toJson()}', () {
+    final Broadcast made = Broadcast(id: 't${matches.length + 1}', plan: plan, state: BroadcastState.draft);
+    matches = <Broadcast>[made, ...matches];
+    return made;
+  });
+  @override
+  Future<Broadcast> prepare(String org, String broadcast) =>
+      _do('preparar $broadcast', () => move(broadcast, BroadcastState.preparing));
+  @override
+  Future<String> access(String org, String broadcast) => _do('acceso $broadcast', () => accessText);
+  String accessText = '{}';
+  @override
+  Future<Broadcast> finish(String org, String broadcast) =>
+      _do('terminar $broadcast', () => move(broadcast, BroadcastState.ending));
+  @override
+  Future<void> deleteBroadcast(String org, String broadcast) =>
+      _do('borrar $broadcast', () => matches.removeWhere((Broadcast b) => b.id == broadcast));
+  @override
+  Future<CloudUsage> usage(String org) =>
+      _look(() => const CloudUsage(matches: 1, matchesPerMonth: 4, hoursPerMatch: 3));
+
   @override
   Future<ProbeResult> tryChannel(String org, String channel) => _do('probar $org/$channel', () => probe);
   @override

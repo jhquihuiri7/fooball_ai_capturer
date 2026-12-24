@@ -8,10 +8,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:football_ai_capture/src/cloud/broadcast.dart';
 import 'package:football_ai_capture/src/cloud/channel.dart';
 import 'package:football_ai_capture/src/cloud/cloud_failure.dart';
 import 'package:football_ai_capture/src/constants.dart';
 
+export 'package:football_ai_capture/src/cloud/broadcast.dart';
 export 'package:football_ai_capture/src/cloud/channel.dart';
 export 'package:football_ai_capture/src/cloud/cloud_failure.dart';
 
@@ -65,6 +67,27 @@ abstract interface class ZeroCloud {
   Future<ProbeResult> tryChannel(String org, String channel);
 
   Future<void> disconnectChannel(String org, String channel);
+
+  /// Las transmisiones de la organización, la más nueva primero.
+  Future<List<Broadcast>> broadcasts(String org);
+
+  Future<Broadcast> createBroadcast(String org, BroadcastPlan plan);
+
+  /// Enciende su servidor. Repetirlo no enciende otro.
+  Future<Broadcast> prepare(String org, String broadcast);
+
+  Future<Broadcast> broadcast(String org, String broadcast);
+
+  /// El acceso a su servidor: el mismo JSON que lleva el QR Soporte, para guardarlo tal cual.
+  Future<String> access(String org, String broadcast);
+
+  /// Termina el partido, o cancela lo que se estaba preparando.
+  Future<Broadcast> finish(String org, String broadcast);
+
+  /// Solo un borrador.
+  Future<void> deleteBroadcast(String org, String broadcast);
+
+  Future<CloudUsage> usage(String org);
 }
 
 /// El permiso de la sesión; con [fresh], uno recién hecho. Lanza [CloudFailure].
@@ -117,6 +140,38 @@ class HttpZeroCloud implements ZeroCloud {
 
   @override
   Future<void> disconnectChannel(String org, String channel) => _ask('DELETE', '/v1/orgs/$org/channels/$channel');
+
+  static String _of(String org, [String? broadcast]) =>
+      '/v1/orgs/$org/broadcasts${broadcast == null ? '' : '/$broadcast'}';
+
+  @override
+  Future<List<Broadcast>> broadcasts(String org) => _list(_of(org), Broadcast.fromJson);
+
+  @override
+  Future<Broadcast> createBroadcast(String org, BroadcastPlan plan) async =>
+      Broadcast.fromJson(await _ask('POST', _of(org), plan.toJson()));
+
+  @override
+  Future<Broadcast> prepare(String org, String broadcast) async =>
+      Broadcast.fromJson(await _ask('POST', '${_of(org, broadcast)}/prepare'));
+
+  @override
+  Future<Broadcast> broadcast(String org, String broadcast) async =>
+      Broadcast.fromJson(await _ask('GET', _of(org, broadcast)));
+
+  @override
+  Future<String> access(String org, String broadcast) async =>
+      jsonEncode(await _ask('GET', '${_of(org, broadcast)}/access'));
+
+  @override
+  Future<Broadcast> finish(String org, String broadcast) async =>
+      Broadcast.fromJson(await _ask('POST', '${_of(org, broadcast)}/finish'));
+
+  @override
+  Future<void> deleteBroadcast(String org, String broadcast) => _ask('DELETE', _of(org, broadcast));
+
+  @override
+  Future<CloudUsage> usage(String org) async => CloudUsage.fromJson(await _ask('GET', '/v1/orgs/$org/usage'));
 
   Future<List<T>> _list<T>(String path, T Function(Object?) read) async => switch (await _ask('GET', path)) {
     final List<Object?> found => found.map(read).toList(),
