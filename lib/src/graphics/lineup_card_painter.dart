@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
 import '../generated/overlay_spec.g.dart';
+import 'brand_skin.dart';
 import 'gala_brand.dart';
 import 'py_round.dart';
 
@@ -103,7 +104,7 @@ Color _fijo(String clave) => Color(OverlaySpec.lineupColorsArgb[clave]!);
 Paint _paint() => Paint()..isAntiAlias = false;
 
 /// El color de la tarjeta de cada lado: el de su barra en el marcador.
-Color lineupColour(bool home) => Color(OverlaySpec.colorsArgb[home ? 'home' : 'away']!);
+Color lineupColour(bool home) => GalaBrand.side(home).fill;
 
 class LineupCardPainter extends CustomPainter {
   LineupCardPainter(this.team, this.colour, {this.crest});
@@ -140,6 +141,10 @@ class _Card {
   late final int alto;
   final Color tinta = GalaBrand.token('azul-profundo');
   final Color blanco = GalaBrand.token('blanco');
+
+  /// Lo que se escribe sobre el color del equipo, y con él sobre oscuro.
+  late final Color encima = BrandSkin.ink(<Color>[colour]);
+  late final Color letraEquipo = BrandSkin.forText(colour);
 
   int px(double v) => pyRound(v * s);
 
@@ -207,7 +212,7 @@ class _Card {
         Paint()..color = _fijo('row_fill'));
     final double sesgo = h / 2 * GalaBrand.inclinacion;
     c.drawPath(GalaBrand.skewed(x + sesgo, y, h, h), Paint()..color = colour);
-    _text('$number', _font(size, tinta, peso: 800), Offset(x + sesgo + h / 2, y + h / 2));
+    _text('$number', _font(size, encima, peso: 800), Offset(x + sesgo + h / 2, y + h / 2));
     final double nombreX = x + h + 2 * sesgo;
     final TextStyle estilo = _font(size, blanco);
     _text(_fit(text.toUpperCase(), estilo, x + w - nombreX - px(16)), estilo,
@@ -249,7 +254,7 @@ class _Card {
     if (team.substitutes.isEmpty) return;
     final int y = px(_l('subs_y').toDouble());
     final int tituloSize = px(_l('subs_title_size').toDouble());
-    _text(OverlaySpec.lineupTexts['subs_title']!, _font(tituloSize, GalaBrand.token('teal-electrico')),
+    _text(OverlaySpec.lineupTexts['subs_title']!, _font(tituloSize, GalaBrand.skin.principalTexto),
         Offset(mx, y.toDouble()),
         centred: false);
     final TextStyle estilo = _font(px(_l('subs_size').toDouble()), GalaBrand.token('gris-claro'), peso: 600);
@@ -292,12 +297,12 @@ class _Card {
   void _pitch() {
     final Offset baseIzq = _project(0, 1), baseDer = _project(1, 1);
     final double slab = _bottom + px(_g('slab_h'));
-    // El canto: arriba el azul del filete del marcador, y se funde con el fondo.
+    // El canto: arriba el color del filete del marcador, y se funde con el fondo.
     c.drawPath(
       Path()
         ..addPolygon(<Offset>[baseIzq, baseDer, Offset(baseDer.dx, slab), Offset(baseIzq.dx, slab)],
             true),
-      GalaBrand.fill(_fijo('slab'),
+      GalaBrand.fill(GalaBrand.skin.acento,
           bottom: _fijo('background'), box: Rect.fromLTRB(baseIzq.dx, _bottom, baseDer.dx, slab)),
     );
     final int franjas = _g('pitch_stripes').toInt();
@@ -311,7 +316,7 @@ class _Card {
     // dos rayas se cruzan no se oscurece el doble.
     c.save();
     c.clipPath(_quad(0, 1, 0, 1));
-    final Color chalk = _fijo('chalk');
+    final Color chalk = GalaBrand.skin.principalTexto;
     c.saveLayer(null, _paint()..color = chalk.withAlpha(_g('line_alpha').toInt()));
     final Paint tiza = _paint()
       ..color = chalk.withAlpha(255)
@@ -347,7 +352,7 @@ class _Card {
     final List<(double, double)> huecos = slotPositions(team.lines);
     final int n = math.min(huecos.length, team.starters.length);
     final int labelSize = px(_g('label_text_size'));
-    final Color keeper = _fijo('keeper_shirt');
+    final Color keeper = GalaBrand.skin.portero;
     for (int i = 0; i < n; i++) {
       final (double u, double t) = huecos[i];
       final LineupEntry jugador = team.starters[i];
@@ -377,7 +382,7 @@ class _Card {
       final double ly = y0 + h + px(_g('label_gap')) * escala;
       _pill(Rect.fromLTRB(p.dx - lw / 2, ly, p.dx + lw / 2, ly + lh), tinta);
       c.drawOval(Rect.fromLTRB(p.dx - lw / 2, ly, p.dx - lw / 2 + lh, ly + lh), _paint()..color = colour);
-      _text('${jugador.number}', _font(labelSize, tinta), Offset(p.dx - lw / 2 + lh / 2, ly + lh / 2));
+      _text('${jugador.number}', _font(labelSize, encima), Offset(p.dx - lw / 2 + lh / 2, ly + lh / 2));
       final TextStyle estilo = _font(labelSize, blanco);
       _text(_fit(jugador.name.toUpperCase(), estilo, lw - lh - px(12)), estilo,
           Offset(p.dx + lh / 2, ly + lh / 2));
@@ -404,9 +409,9 @@ class _Card {
     final double altoEscudo = cr * 2 * OverlaySpec.crest['box_h']! / OverlaySpec.crest['box_w']!;
     final Rect escudo =
         Rect.fromLTRB(ccx - cr, ccy - altoEscudo / 2, ccx + cr, ccy + altoEscudo / 2);
-    if (GalaBrand.paintTeamCrest(c, escudo, colour, crest)) {
+    if (GalaBrand.paintTeamCrest(c, escudo, letraEquipo, crest)) {
       _text(GalaBrand.crestInitials(team.name),
-          _font(px(_l('crest_initials_size').toDouble()), colour, peso: 800),
+          _font(px(_l('crest_initials_size').toDouble()), letraEquipo, peso: 800),
           GalaBrand.crestInitialsCenter(escudo));
     }
   }
@@ -424,7 +429,7 @@ class _Card {
     final double ry0 = y0 + ch + px(_g('role_gap'));
     final double rw = px(_g('role_w')).toDouble(), rh = px(_g('role_h')).toDouble();
     _pill(Rect.fromLTRB(cx - rw / 2, ry0, cx + rw / 2, ry0 + rh), colour);
-    _text(OverlaySpec.lineupTexts['role']!, _font(px(_g('role_text_size')), tinta),
+    _text(OverlaySpec.lineupTexts['role']!, _font(px(_g('role_text_size')), encima),
         Offset(cx, ry0 + rh / 2));
   }
 }

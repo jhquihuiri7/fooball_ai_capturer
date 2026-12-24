@@ -208,8 +208,8 @@ void paintGoalBanner(Canvas c, int width, GoalBanner banner, {ui.Image? crest}) 
     c.saveLayer(zona, Paint()..color = Color.fromRGBO(0, 0, 0, banner.fade));
   }
 
-  final Color teal = GalaBrand.token('teal-electrico'), azul = GalaBrand.token('azul-deportivo');
-  final Color equipo = Color(OverlaySpec.colorsArgb[banner.home ? 'home' : 'away']!);
+  final Color teal = GalaBrand.skin.principal, azul = GalaBrand.skin.acento;
+  final SideColours lado = GalaBrand.side(banner.home);
   Path inclinada(Rect r) {
     final double sesgo = r.height / 2 * GalaBrand.inclinacion;
     return GalaBrand.skewed(r.left + sesgo, r.top, r.width - 2 * sesgo, r.height);
@@ -237,7 +237,7 @@ void paintGoalBanner(Canvas c, int width, GoalBanner banner, {ui.Image? crest}) 
   c.drawPath(
     banda,
     banner.home
-        ? GalaBrand.fill(teal, bottom: GalaBrand.token('verde-oceano'), box: altoBanda)
+        ? GalaBrand.fill(teal, bottom: GalaBrand.skin.principal2, box: altoBanda)
         : GalaBrand.fill(GalaBrand.token('blanco'), bottom: GalaBrand.token('gris-tinte'), box: altoBanda),
   );
   c.drawPath(bandaEquipo, Paint()..color = GalaBrand.token('azul-profundo').withAlpha(_g('team_alpha')));
@@ -247,11 +247,11 @@ void paintGoalBanner(Canvas c, int width, GoalBanner banner, {ui.Image? crest}) 
     GalaBrand.skewed(te.left + tsesgo, te.bottom - filete, te.width - 2 * tsesgo, filete, centerY: te.center.dy),
     Paint()..color = azul,
   );
-  final bool generico = GalaBrand.paintTeamCrest(c, escudo, equipo, crest);
+  final bool generico = GalaBrand.paintTeamCrest(c, escudo, lado.text, crest);
 
   // ¡GOL!, que cae a su tamaño desde su centro.
   final TextPainter gol = TextPainter(
-    text: TextSpan(text: OverlaySpec.goalText, style: l.font('goal', color: GalaBrand.token('azul-profundo'))),
+    text: TextSpan(text: OverlaySpec.goalText, style: l.font('goal', color: lado.ink)),
     textDirection: TextDirection.ltr,
   )..layout();
   c.save();
@@ -271,10 +271,10 @@ void paintGoalBanner(Canvas c, int width, GoalBanner banner, {ui.Image? crest}) 
   }
 
   if (generico) {
-    texto(GalaBrand.crestInitials(banner.name), 'crest', equipo, GalaBrand.crestInitialsCenter(escudo), centred: true);
+    texto(GalaBrand.crestInitials(banner.name), 'crest', lado.text, GalaBrand.crestInitialsCenter(escudo), centred: true);
   }
   texto(l.visibleName, 'name', GalaBrand.token('blanco'), Offset(l.boxes['name']!.left, te.center.dy));
-  texto(banner.scoreText, 'score', teal, Offset(l.boxes['score']!.left, te.center.dy));
+  texto(banner.scoreText, 'score', GalaBrand.skin.principalTexto, Offset(l.boxes['score']!.left, te.center.dy));
 
   if (banner.fade < 1) {
     c.restore();

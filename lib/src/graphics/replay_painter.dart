@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/rendering.dart';
 
 import '../generated/overlay_spec.g.dart';
+import 'brand_skin.dart';
 import 'gala_brand.dart';
 import 'py_round.dart';
 
@@ -264,10 +265,9 @@ void _paintStinger(
   final Rect alto = Rect.fromLTRB(0, 0, 1, height.toDouble());
   final Path? cuerpo = bandas['body'], azul = bandas['blue'], teal = bandas['teal'];
   if (cuerpo != null) c.drawPath(cuerpo, Paint()..color = GalaBrand.token('azul-profundo'));
-  if (azul != null) c.drawPath(azul, Paint()..color = GalaBrand.token('azul-deportivo'));
-  if (teal != null) {
-    c.drawPath(teal, GalaBrand.fill(GalaBrand.token('teal-electrico'), bottom: GalaBrand.token('verde-oceano'), box: alto));
-  }
+  final BrandSkin marca = GalaBrand.skin;
+  if (azul != null) c.drawPath(azul, Paint()..color = marca.acento);
+  if (teal != null) c.drawPath(teal, GalaBrand.fill(marca.principal, bottom: marca.principal2, box: alto));
   if (st.chipAlpha <= 0) {
     return;
   }
@@ -324,8 +324,7 @@ void _paintStinger(
     final double rw = l.r('rule_w'), rh = l.r('rule_h'), ry = l.r('rule_y');
     c.drawPath(
       GalaBrand.skewed(cx - rw / 2, ry, rw, rh),
-      GalaBrand.fill(GalaBrand.token('teal-electrico'),
-          bottom: GalaBrand.token('verde-oceano'), box: Rect.fromLTRB(0, ry, 1, ry + rh)),
+      GalaBrand.fill(marca.principal, bottom: marca.principal2, box: Rect.fromLTRB(0, ry, 1, ry + rh)),
     );
   }
   if (st.chipAlpha < 1) {
@@ -352,12 +351,12 @@ void _paintBug(Canvas c, ReplayLayout l) {
     l.s,
   );
   final Rect alto = Rect.fromLTRB(0, barra.top, 1, barra.bottom);
-  c.drawPath(pico, GalaBrand.fill(GalaBrand.token('teal-electrico'), bottom: GalaBrand.token('azul-deportivo'), box: alto));
+  c.drawPath(pico, GalaBrand.fill(GalaBrand.skin.principal, bottom: GalaBrand.skin.acento, box: alto));
   c.drawPath(cuerpo, GalaBrand.fill(GalaBrand.token('azul-marino'), bottom: GalaBrand.token('azul-profundo'), box: alto));
   final double filete = l.px(OverlaySpec.scoreboard['body_edge_h']!.toDouble()).toDouble();
   c.drawPath(
     GalaBrand.skewed(barra.left + sesgo, barra.bottom - filete, barra.width - 2 * sesgo, filete, centerY: barra.center.dy),
-    Paint()..color = GalaBrand.token('azul-deportivo'),
+    Paint()..color = GalaBrand.skin.acento,
   );
   final TextPainter tp = TextPainter(
     text: TextSpan(text: OverlaySpec.replayTitle, style: l.font('bug', color: GalaBrand.token('blanco'))),

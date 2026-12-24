@@ -13,8 +13,21 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../generated/overlay_spec.g.dart';
+import 'brand_skin.dart';
+
+/// Los colores de un equipo: el relleno, el mismo para escribir sobre oscuro, y la tinta de lo
+/// que va encima.
+typedef SideColours = ({Color fill, Color text, Color ink});
 
 abstract final class GalaBrand {
+  /// Los colores de quien transmite (A-05). Un programa, una marca: se pone antes de salir.
+  static BrandSkin skin = BrandSkin.gala;
+
+  /// El local lleva el principal de la organización; el visitante, blanco.
+  static SideColours side(bool home) => home
+      ? (fill: skin.principal, text: skin.principalTexto, ink: skin.sobrePrincipal)
+      : (fill: token('blanco'), text: token('blanco'), ink: token('azul-profundo'));
+
   /// Un token de la paleta por su nombre en el sistema («teal-electrico»…).
   static Color token(String nombre) => Color(OverlaySpec.brandArgb[nombre]!);
 

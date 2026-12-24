@@ -12,6 +12,21 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-05, primera parte — el gráfico con los colores de cada organización · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+El video de un cliente saldría con los colores de Gala Sports. Ahora el gráfico entero se pinta con siete papeles
+(`GalaBrand.skin`), que salen de uno o dos colores de la organización (`BrandSkin.derive`).
+
+- **Lo que no se vería se aclara,** y encima de su color se escribe en blanco o en azul oscuro, lo que mejor se lea. Un
+  azul marino queda más claro, no gris.
+- **La cuenta es la de Python,** número a número: 13 marcas en `brand.json`, y 20.000 colores al azar comparados una vez.
+- **Gala Sports sigue igual,** y es lo que sale mientras nadie ponga otra marca.
+- En otra marca no queda ni un píxel de los colores de Gala Sports: lo comprueba una prueba en las once piezas.
+
+**Comprobado:** `dart` (809 pruebas), `zerokit` y `app` en verde en GitHub. Los 20 dibujos de Gala Sports siguen siendo los de Python, y los ocho de otra marca difieren como mucho en un 2,23 % de los píxeles. **Sin probar** en un iPhone.
+
+**Queda fuera:** el logo, que sigue siendo el de Gala Sports. Es la parte siguiente.
+
 ## 2026-12-24 · A-06 — volver al aire si la app se cierra · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Si Zero falla, se apaga el iPhone o alguien lo cierra a mitad de una emisión, al abrirlo otra vez pregunta «Volver al
