@@ -85,6 +85,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Festival');
     await tocar(tester, 'Preparar');
     expect(cloud.calls.first, 'transmisión {title: Festival, kind: show, cameras: 1, channels: []}');
+    // Listo, para que no siga preguntando al acabar la prueba.
+    cloud.move('t1', BroadcastState.ready);
+    await tester.pump(cloudPollInterval);
   });
 
   testWidgets('si este iPhone ya tiene el acceso, no lo pide otra vez', (WidgetTester tester) async {
