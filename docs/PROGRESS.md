@@ -12,6 +12,23 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · IOS-131 — el detector a 1×, y 1× de partida con dos móviles · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Jhonatan trabaja a 1×: a 0,5× cose bien, pero el resultado no gusta. La franja que mira el detector
+eran siempre las 1152 filas centrales, 43° a 0,5× y **24° a 1×**, y una cancha pide de 28 a 36.
+
+- `BandFromRig.swift`: la franja va del horizonte al borde de abajo. Si no cabe a media escala, las filas
+  del fondo entran a ×0,5 y las cercanas, apretadas (mosaico). Con la ultra sigue siendo la de siempre.
+- `PlumbLine.swift`: la inclinación la mide el móvil al montar, con CoreMotion (~0,7 s). Sin ella, o con
+  el móvil al revés de como dice su lado, la franja va centrada.
+- Con dos móviles se empieza a 1×. Los avisos dicen a cuántos grados ponerlos: unos 55° entre ellos.
+- Dorados y constantes de REF-74 (`fooball_ai_streaming`).
+
+**Comprobado:** dart, zerokit y app en verde en GitHub (561c6e1). **Sin probar en un iPhone:** la
+inclinación medida y el detector a 1×; el modelo no va todavía dentro de la app.
+
+**Siguiente paso:** IOS-132, nivelar el soporte.
+
 ## 2026-12-23 · P-02 — lista de pruebas de los PR #1 y #2 · ✅ escrita; falta pasarla con los dos iPhone
 
 `docs/PRUEBAS-PR-1-2.md`: 22 pruebas con lo que tiene que pasar en cada una, sacadas del código y de sus
