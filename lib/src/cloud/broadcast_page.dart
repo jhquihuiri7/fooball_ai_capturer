@@ -163,6 +163,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
       const LinearProgressIndicator(color: ZeroColors.accent, backgroundColor: ZeroColors.surface),
       const SizedBox(height: 20),
       const CloudText('Encendiendo tu servidor. Suele tardar unos dos minutos: mientras tanto, monta el trípode.'),
+      const SizedBox(height: 10),
     ] else if (broadcast.isReady) ...<Widget>[
       const CloudText('Tu servidor está listo. Abre la cámara y pulsa EMITIR cuando quieras salir al aire.'),
       const SizedBox(height: 20),
@@ -232,6 +233,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
             children: <Widget>[
               const ZeroSectionHeader('Con'),
               Row(
+                spacing: 10,
                 children: <Widget>[
                   for (final (int count, String label) in const <(int, String)>[(1, 'Un iPhone'), (2, 'Dos iPhone')])
                     ZeroPill(
