@@ -93,6 +93,20 @@ void main() {
     expect(nube.asked.last, 'GET /v1/orgs/a1/brand/logo Bearer permiso');
   });
 
+  test('manda los colores en su formato y el logo sin tocarlo', () async {
+    final Map<String, Object?> puesta = <String, Object?>{'primary': '#0a1f5c', 'accent': null, 'logo': null};
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(200, puesta), (200, puesta), (200, puesta)]);
+    final ZeroCloud cliente = nube.client();
+    expect((await cliente.setColours('a1', 0xFF0A1F5C, null)).primary, 0xFF0A1F5C);
+    await cliente.setLogo('a1', utf8.encode('PNG'));
+    await cliente.setLogo('a1', null);
+    expect(nube.asked, <String>[
+      'PUT /v1/orgs/a1/brand Bearer permiso {"primary":"#0a1f5c","accent":null}',
+      'PUT /v1/orgs/a1/brand/logo Bearer permiso PNG',
+      'DELETE /v1/orgs/a1/brand/logo Bearer permiso',
+    ]);
+  });
+
   for (final String code in <String>['session_required', 'email_not_verified']) {
     test('con $code prueba una vez más con un permiso nuevo', () async {
       final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[

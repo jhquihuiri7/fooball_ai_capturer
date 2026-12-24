@@ -12,6 +12,17 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-05, cuarta parte — elegir la imagen y guardar la marca · 🚧 @ESTADOIMA@; falta en los iPhone
+
+Lo que hay debajo de la pantalla, que va en la parte siguiente:
+
+- **El selector de fotos del sistema.** No pide permiso: la app solo recibe la que se elige.
+- **El logo se prepara solo:** se recorta lo transparente, lleva aire si es más apaisado que 2,5:1, y se reduce hasta 512
+  px y 256 KB, que es lo que admite Zero Nube.
+- Al guardar, este iPhone lo usa ya. Los demás lo ven la próxima vez que hablen con la nube.
+
+**Comprobado:** @COMPROBADOIMA@
+
 ## 2026-12-24 · A-05, tercera parte — cada organización emite con su marca · 🚧 @ESTADOMAR@; falta en los iPhone
 
 - **Los colores** llegan de Zero Nube con la organización. **El logo** se baja al elegirla y se queda en el iPhone: en la
