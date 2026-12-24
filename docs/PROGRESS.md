@@ -12,6 +12,21 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-06 — volver al aire si la app se cierra · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Si Zero falla, se apaga el iPhone o alguien lo cierra a mitad de una emisión, al abrirlo otra vez pregunta «Volver al
+aire». Con un toque abre la cámara como estaba y sale al aire sola en cuanto está lista.
+
+- **El marcador, el reloj y las alineaciones** ya se guardaban: siguen como estaban. Los canales tampoco hay que volver a
+  ponerlos: para el servidor es el mismo partido.
+- **El segundo iPhone** vuelve a la cámara, y el que dirige lo pone en marcha.
+- Vale también con el VPS de hoy y su QR Soporte. No necesita que la nube conteste.
+- No se ofrece si se pulsó PARAR, si pasaron más de cuatro horas o si en el iPhone ya está el acceso de otro partido.
+
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone: ahí es donde se ve cuánto tarda.
+
+**Siguiente paso:** en los iPhone, cerrar la app emitiendo, con uno y con dos, y medir cuánto tarda en volver a salir.
+
 ## 2026-12-24 · N-02 en la app — invitar a la gente · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Gente*, lo que hasta ahora solo se podía por la API:
