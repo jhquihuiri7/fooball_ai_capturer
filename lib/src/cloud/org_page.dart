@@ -10,6 +10,7 @@ import 'package:football_ai_capture/src/cloud/cloud_action.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
 import 'package:football_ai_capture/src/cloud/matches_page.dart';
+import 'package:football_ai_capture/src/cloud/people_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
@@ -94,6 +95,14 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
       'Baja la grabación, durante los siete días siguientes.',
       () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => MatchesPage(cloud: widget.session.cloud, org: org)),
+      ),
+    ),
+    const SizedBox(height: ZeroMetrics.cardGap),
+    CloudTile(
+      'Gente',
+      org.isOwner ? 'Invita a quien transmite contigo.' : 'Quién transmite contigo.',
+      () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PeoplePage(session: widget.session, org: org)),
       ),
     ),
     const SizedBox(height: ZeroMetrics.cardGap),

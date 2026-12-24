@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
@@ -72,6 +72,17 @@ FakeZeroCloud nubeConCanales(List<Broadcast> matches) => FakeZeroCloud(<Org>[Fak
         keySince: DateTime.now().subtract(Duration(days: days)),
       ),
   ];
+
+/// Lo que la app copia, según va pasando.
+List<String> portapapeles(WidgetTester tester) {
+  final List<String> copiados = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
+    if (call.method == 'Clipboard.setData') copiados.add((call.arguments as Map<Object?, Object?>)['text']! as String);
+    return null;
+  });
+  addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+  return copiados;
+}
 
 void lienzo(WidgetTester tester, Size size) {
   tester.view

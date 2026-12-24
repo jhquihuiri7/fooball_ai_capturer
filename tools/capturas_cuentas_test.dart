@@ -15,6 +15,7 @@ import 'package:football_ai_capture/src/cloud/channels_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
 import 'package:football_ai_capture/src/cloud/matches_page.dart';
 import 'package:football_ai_capture/src/cloud/org_page.dart';
+import 'package:football_ai_capture/src/cloud/people_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/event_page.dart';
@@ -117,6 +118,7 @@ void main() {
     'inicio': () => inicio(sesion(ana(), dos)),
     'organizacion': () => OrgPage(session: sesion(ana(), dos)),
     'invitacion': () => OrgPage(session: sesion(ana())),
+    'gente': () => PeoplePage(session: sesion(ana(), dos), org: FakeZeroCloud.liga),
     'canales': () => ChannelsPage(cloud: canales(), org: FakeZeroCloud.liga),
     'conectar': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga),
     'tiktok': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga, channel: canales().connected.last),
