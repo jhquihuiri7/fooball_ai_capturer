@@ -12,13 +12,14 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · P-04 — las pruebas de Dart ya no gastan un Mac · 🚧 @ESTADO@
+## 2026-12-24 · P-04 — las pruebas de Dart ya no gastan un Mac · ✅ en GitHub
 
 Con el repo público da igual. Con el repo privado, GitHub cobra el minuto de Mac a 0,062 USD y el de Linux a 0,006, y las
 pruebas de Dart no necesitan un Mac. Cada comprobación entera baja de unos 1,30 USD a unos 0,90. `tools/ci_flutter.sh` baja
 el mismo Flutter para la máquina que toque, y sigue comprobando su huella. Las de Swift y la compilación se quedan en el Mac.
 
-**Comprobado:** @COMPROBADO@
+**Comprobado:** en GitHub, las 874 pruebas de Dart pasan en Linux, igual que en el Mac, y tardan 3 minutos en vez de 6 y medio.
+Las de Swift y la compilación, también en verde.
 
 ## 2026-12-24 · P-02 — una sola lista de pruebas, para la versión 201 · 🚧 falta pasarla en los iPhone
 
