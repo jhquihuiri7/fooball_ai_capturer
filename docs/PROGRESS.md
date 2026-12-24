@@ -12,6 +12,19 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · C-03, segunda parte — conectar YouTube con un botón · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+El dueño toca «Conectar con YouTube», elige su canal en la página de Google y vuelve. No hay clave que copiar.
+
+- **Se dice qué permiso se da antes de darlo:** Google no tiene uno solo para directos.
+- **Un canal que pierde el permiso** lo avisa y se vuelve a conectar con un toque. Al operador se le dice que lo pida.
+- El botón solo sale si la nube tiene puesto lo de YouTube. La clave a mano sigue igual.
+
+**Comprobado:** `dart` (839 pruebas), `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone.
+
+**Siguiente paso:** la privacidad y el enlace de cada partido. En un iPhone, conectar un canal de verdad: antes hacen falta
+el cliente de Google y la página publicada (`docs/DESPLIEGUE.md` de `zero_nube`).
+
 ## 2026-12-24 · C-03, primera parte — la página de Google y lo que vuelve de ella · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Lo que hay debajo de «Conectar con YouTube» (ADR 0040 de `football-ai`). La pantalla va en la parte siguiente.

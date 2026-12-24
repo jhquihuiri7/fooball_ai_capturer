@@ -52,7 +52,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
   List<Channel>? _channels;
   CloudUsage? _usage;
 
-  /// Los que se marcaron. La primera vez, todos los que tienen la clave al día.
+  /// Los que se marcaron. La primera vez, todos los que hoy sirven.
   Set<String>? _chosen;
 
   @override
@@ -77,7 +77,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
     _usage = usage;
     _chosen ??= <String>{
       for (final Channel c in channels)
-        if (!c.isStale(now)) c.id,
+        if (c.isUsable(now)) c.id,
     };
   });
 
@@ -218,7 +218,11 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
               Row(
                 children: <Widget>[
                   ZeroPill(
-                    label: channel.isStale(now) ? '${channel.name} · clave de otro día' : channel.name,
+                    label: channel.lost
+                        ? '${channel.name} · hay que volver a conectarlo'
+                        : channel.isStale(now)
+                        ? '${channel.name} · clave de otro día'
+                        : channel.name,
                     selected: chosen.contains(channel.id),
                     onTap: busy
                         ? null
