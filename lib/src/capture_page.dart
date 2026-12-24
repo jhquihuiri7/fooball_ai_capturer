@@ -24,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:football_ai_capture/src/ads/ad_director.dart';
 import 'package:football_ai_capture/src/ads/ad_pack_downloader.dart';
+import 'package:football_ai_capture/src/calibration_card.dart';
 import 'package:football_ai_capture/src/capture_labels.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/capture_session.dart';
@@ -319,7 +320,8 @@ class _CapturePageState extends State<CapturePage> {
     unawaited(Future<void>.microtask(_session.prepare));
     final MasterHost? host = _host;
     if (host != null && _session.programMode) {
-      _tunnel = _openTunnel(host)..addListener(_onChanged);
+      final RigTunnel tunnel = _tunnel = _openTunnel(host)..addListener(_onChanged);
+      _session.beforeStop = tunnel.goOffAir;
     }
     if (host != null) {
       // Fuera del build: el padre hace setState al saberlo.
@@ -543,6 +545,13 @@ class _CapturePageState extends State<CapturePage> {
                   ] else if (_tunnel?.channels case final List<RelayChannel> channels when channels.isNotEmpty) ...<Widget>[
                     const SizedBox(height: ZeroMetrics.cardGap),
                     _ReadingCard(title: 'Canales', readings: channels.map(channelReading).toList()),
+                  ],
+                  if (_session.programMode &&
+                      !_session.recording &&
+                      !_session.singleCamera &&
+                      _session.isRigMaster) ...<Widget>[
+                    const SizedBox(height: ZeroMetrics.cardGap),
+                    CalibrationCard(linked: _session.linkState == LinkState.connected, lens: _session.zoom),
                   ],
                   const SizedBox(height: 10),
                   _SaveVideoRow(session: _session),

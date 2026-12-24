@@ -261,6 +261,10 @@ final class RigHostApiImpl: NSObject, RigHostApi {
         return ReplayHub.json(["oldest_rig_ms": s.oldestRigMs, "newest_rig_ms": s.newestRigMs])
     }
 
+    func calibration() throws -> String {
+        RigCalibrator.shared.summary
+    }
+
     // IOS-58: EMITIR en la arquitectura B. La pasada vive con la cámara y el enlace.
 
     func startProgram(resolution: ProgramResolution, zoom: Double) throws -> String {

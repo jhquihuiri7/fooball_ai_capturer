@@ -20,13 +20,14 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:football_ai_capture/src/capture_session.dart';
-import 'package:football_ai_capture/src/cloud/cloud_page.dart' show CloudTile;
+import 'package:football_ai_capture/src/cloud/cloud_page.dart';
 import 'package:football_ai_capture/src/cloud/org_on_air.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Broadcast;
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/generated/rig_api.g.dart';
+import 'package:football_ai_capture/src/join_phones_card.dart';
 import 'package:football_ai_capture/src/mando_page.dart';
 import 'package:football_ai_capture/src/panel_pairing.dart';
 import 'package:football_ai_capture/src/theme/zero_colors.dart';
@@ -394,6 +395,26 @@ class _RolePageState extends State<RolePage> {
     }
   }
 
+  PhonesJoin get _join => phonesJoin(enrolled: _enrolled, paired: _paired, mode: _linkMode);
+
+  /// Lo que falte, en orden: el secreto y después lo de iOS. Con los dos ya juntos, todo otra vez.
+  Future<void> _joinPhones() async {
+    final PhonesJoin before = _join;
+    if (before != PhonesJoin.half) {
+      final Future<bool> Function() how = _proximity
+          ? _api.pairByProximity
+          : _role == CameraRole.left
+          ? _api.showRigSecretQr
+          : _api.scanRigSecretQr;
+      await _enroll(how, _enrolledNote);
+      // Cancelar o fallar lo deja aquí: lo de iOS solo vale si los dos comparten el secreto.
+      if (!mounted || _enrollNote != _enrolledNote) return;
+    }
+    if (_linkMode == LinkMode.aware) await _pairWithoutCable();
+  }
+
+  static const String _enrolledNote = 'Los dos iPhone ya son del mismo soporte.';
+
   @override
   void dispose() {
     _server.dispose();
@@ -627,6 +648,9 @@ class _RolePageState extends State<RolePage> {
     if (!_rig) {
       return _buildOneCamera(context);
     }
+    if (widget.broadcast != null) {
+      return _buildTwoPhones(context);
+    }
     return Scaffold(
       // Los 34 px de abajo del diseño son el indicador de inicio del iPhone, no un
       // margen aparte: `minimum` deja el mayor de los dos en vez de sumarlos, y en un
@@ -705,96 +729,7 @@ class _RolePageState extends State<RolePage> {
                       ),
                       const SizedBox(height: ZeroMetrics.innerGap),
                     ],
-                    _StandaloneRow(
-                      value: _directs,
-                      onChanged: () => unawaited(_toggleDirects()),
-                      title: 'Este móvil dirige',
-                      subtitle: 'Al empezar un partido, este manda el soporte.',
-                      danger: false,
-                    ),
-                    const SizedBox(height: ZeroMetrics.innerGap),
-                    if (widget.broadcast == null) ...<Widget>[
-                      _StandaloneRow(
-                        value: _standalone,
-                        onChanged: () => setState(() => _standalone = !_standalone),
-                      ),
-                      const SizedBox(height: ZeroMetrics.innerGap),
-                    ],
-                    // IOS-58: el enlace decide qué hace EMITIR. Va junto a lo que la
-                    // arquitectura B necesita: emparejar sin cable y el VPS.
-                    _LinkCard(
-                      cloud: widget.broadcast != null,
-                      mode: _linkMode,
-                      onMode: (LinkMode m) => unawaited(_setLinkMode(m)),
-                      resolution: _resolution,
-                      onResolution: (ProgramResolution r) => unawaited(_setResolution(r)),
-                      zoom: _lensNow,
-                      zooms: _lenses,
-                      onZoom: (double z) => unawaited(_setLens(z)),
-                    ),
-                    // El alta va antes que el resto: sin ella los otros enlaces no abren. Con
-                    // el pod o con un solo móvil no hace falta.
-                    if (_linkMode != LinkMode.multipeer && _linkMode != LinkMode.single) ...<Widget>[
-                      const SizedBox(height: ZeroMetrics.innerGap),
-                      _EnrollCard(
-                        enrolled: _enrolled,
-                        note: _enrollNote,
-                        failed: _enrollFailed,
-                        proximity: _proximity,
-                        onNear: _enrolling
-                            ? null
-                            : () => unawaited(
-                                _enroll(_api.pairByProximity, 'Listo. Los dos iPhone ya son del mismo soporte.'),
-                              ),
-                        onShow: _enrolling
-                            ? null
-                            : () => unawaited(
-                                _enroll(_api.showRigSecretQr, 'Listo. El otro iPhone ya puede enlazar con este.'),
-                              ),
-                        onScan: _enrolling
-                            ? null
-                            : () => unawaited(
-                                _enroll(_api.scanRigSecretQr, 'Leído. En el otro iPhone pulsa «Ya lo escaneó».'),
-                              ),
-                      ),
-                    ],
-                    const SizedBox(height: ZeroMetrics.innerGap),
-                    // Una vez por soporte, con los dos móviles delante: el plan B si no
-                    // hay cable ni router (IOS-14).
-                    ZeroButton.secondary(
-                      label: _pairing ? 'Emparejando…' : 'Emparejar sin cable',
-                      onPressed: _pairing ? null : () => unawaited(_pairWithoutCable()),
-                    ),
-                    if (_pairingMissed) ...<Widget>[
-                      const SizedBox(height: 8),
-                      ZeroButton.secondary(
-                        label: 'Probar al revés',
-                        onPressed: _pairing ? null : () => unawaited(_pairWithoutCable(reversed: true)),
-                      ),
-                    ],
-                    if (_pairingNote == null && _paired != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          _paired!.isEmpty ? 'Este móvil no está emparejado con ninguno.' : 'Emparejado con $_paired.',
-                          textAlign: TextAlign.center,
-                          style: ZeroType.plex(size: 12, weight: FontWeight.w400, color: ZeroColors.inkTertiary),
-                        ),
-                      ),
-                    if (_pairingNote case final String note)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          note,
-                          textAlign: TextAlign.center,
-                          style: ZeroType.plex(
-                            size: 12,
-                            weight: FontWeight.w500,
-                            color: _pairingFailed ? ZeroColors.alarm : ZeroColors.inkTertiary,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
+                    ..._linkOptions(),
                     // El VPS, después del otro emparejado: se hace una vez por soporte y el
                     // QR se renueva cada 12 h (IOS-68).
                     const SizedBox(height: ZeroMetrics.innerGap),
@@ -843,6 +778,100 @@ class _RolePageState extends State<RolePage> {
       ),
     );
   }
+
+  /// Quién dirige, el enlace, la lente y los emparejados, cada cosa por su lado.
+  List<Widget> _linkOptions() => <Widget>[
+    _StandaloneRow(
+      value: _directs,
+      onChanged: () => unawaited(_toggleDirects()),
+      title: 'Este móvil dirige',
+      subtitle: 'Al empezar un partido, este manda el soporte.',
+      danger: false,
+    ),
+    const SizedBox(height: ZeroMetrics.innerGap),
+    if (widget.broadcast == null) ...<Widget>[
+      _StandaloneRow(
+        value: _standalone,
+        onChanged: () => setState(() => _standalone = !_standalone),
+      ),
+      const SizedBox(height: ZeroMetrics.innerGap),
+    ],
+    // IOS-58: el enlace decide qué hace EMITIR. Va junto a lo que la
+    // arquitectura B necesita: emparejar sin cable y el VPS.
+    _LinkCard(
+      cloud: widget.broadcast != null,
+      mode: _linkMode,
+      onMode: (LinkMode m) => unawaited(_setLinkMode(m)),
+      resolution: _resolution,
+      onResolution: (ProgramResolution r) => unawaited(_setResolution(r)),
+      zoom: _lensNow,
+      zooms: _lenses,
+      onZoom: (double z) => unawaited(_setLens(z)),
+    ),
+    // El alta va antes que el resto: sin ella los otros enlaces no abren. Con
+    // el pod o con un solo móvil no hace falta.
+    if (_linkMode != LinkMode.multipeer && _linkMode != LinkMode.single) ...<Widget>[
+      const SizedBox(height: ZeroMetrics.innerGap),
+      _EnrollCard(
+        enrolled: _enrolled,
+        note: _enrollNote,
+        failed: _enrollFailed,
+        proximity: _proximity,
+        onNear: _enrolling
+            ? null
+            : () => unawaited(
+                _enroll(_api.pairByProximity, 'Listo. Los dos iPhone ya son del mismo soporte.'),
+              ),
+        onShow: _enrolling
+            ? null
+            : () => unawaited(
+                _enroll(_api.showRigSecretQr, 'Listo. El otro iPhone ya puede enlazar con este.'),
+              ),
+        onScan: _enrolling
+            ? null
+            : () => unawaited(
+                _enroll(_api.scanRigSecretQr, 'Leído. En el otro iPhone pulsa «Ya lo escaneó».'),
+              ),
+      ),
+    ],
+    const SizedBox(height: ZeroMetrics.innerGap),
+    // Una vez por soporte, con los dos móviles delante: el plan B si no
+    // hay cable ni router (IOS-14).
+    ZeroButton.secondary(
+      label: _pairing ? 'Emparejando…' : 'Emparejar sin cable',
+      onPressed: _pairing ? null : () => unawaited(_pairWithoutCable()),
+    ),
+    if (_pairingMissed) ...<Widget>[
+      const SizedBox(height: 8),
+      ZeroButton.secondary(
+        label: 'Probar al revés',
+        onPressed: _pairing ? null : () => unawaited(_pairWithoutCable(reversed: true)),
+      ),
+    ],
+    if (_pairingNote == null && _paired != null)
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          _paired!.isEmpty ? 'Este móvil no está emparejado con ninguno.' : 'Emparejado con $_paired.',
+          textAlign: TextAlign.center,
+          style: ZeroType.plex(size: 12, weight: FontWeight.w400, color: ZeroColors.inkTertiary),
+        ),
+      ),
+    if (_pairingNote case final String note)
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          note,
+          textAlign: TextAlign.center,
+          style: ZeroType.plex(
+            size: 12,
+            weight: FontWeight.w500,
+            color: _pairingFailed ? ZeroColors.alarm : ZeroColors.inkTertiary,
+            height: 1.4,
+          ),
+        ),
+      ),
+  ];
 }
 
 extension on _RolePageState {
@@ -857,6 +886,59 @@ extension on _RolePageState {
       onUnpair: () => unawaited(_unpairVps()),
     ),
   };
+
+  /// La de una transmisión con dos iPhone (D-01): el lado, juntarlos y abrir la cámara. Lo que solo
+  /// toca quien sabe, plegado.
+  Widget _buildTwoPhones(BuildContext context) => CloudPage(
+    title: 'Los dos iPhone',
+    children: <Widget>[
+      const CloudText('¿De qué lado va este? Así quedan en el soporte, vistos desde atrás: la parte de arriba de los '
+          'dos, en el centro, y a unos 55° entre ellos.'),
+      const SizedBox(height: 18),
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final (CameraRole side, String label) in const <(CameraRole, String)>[
+              (CameraRole.left, 'IZQUIERDA'),
+              (CameraRole.right, 'DERECHA'),
+            ]) ...<Widget>[
+              if (side == CameraRole.right) const SizedBox(width: 12),
+              Expanded(
+                child: _SideBlock(
+                  label: label,
+                  note: (side == _role) == _directs ? 'TRANSMITE' : 'ACOMPAÑA',
+                  selected: _role == side,
+                  onTap: () => unawaited(_setRole(side)),
+                  top: side == CameraRole.left ? Alignment.centerRight : Alignment.centerLeft,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(height: 18),
+      JoinPhonesCard(
+        state: _join,
+        proximity: _proximity,
+        peer: _linkMode == LinkMode.aware ? _paired ?? '' : '',
+        busy: _enrolling || _pairing,
+        problem: _enrollFailed ? _enrollNote : _pairingMissed ? _pairingNote : null,
+        onJoin: () => unawaited(_joinPhones()),
+        onReverse: _pairingMissed ? () => unawaited(_pairWithoutCable(reversed: true)) : null,
+      ),
+      const SizedBox(height: ZeroMetrics.innerGap),
+      _accessCard(),
+      const SizedBox(height: 18),
+      ZeroButton.primary(
+        label: 'Abrir cámara ${_role == CameraRole.left ? 'izquierda' : 'derecha'}',
+        height: ZeroMetrics.primaryHeight,
+        onPressed: _open,
+      ),
+      const SizedBox(height: 10),
+      _MoreOptions(children: _linkOptions()),
+    ],
+  );
 
   /// La pantalla del espectáculo (ADR 0031): una cámara, sin lado ni pareja. Solo la calidad y
   /// el VPS, que es a donde sale el programa.
@@ -1063,12 +1145,16 @@ class _SideBlock extends StatelessWidget {
     required this.note,
     required this.selected,
     required this.onTap,
+    this.top,
   });
 
   final String label;
   final String note;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Dibuja el bloque como un iPhone tumbado, con su parte de arriba en este borde.
+  final Alignment? top;
 
   @override
   Widget build(BuildContext context) {
@@ -1098,32 +1184,47 @@ class _SideBlock extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 96),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: Stack(
+            alignment: Alignment.center,
             children: <Widget>[
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: ZeroType.plex(
-                  size: 15,
-                  weight: FontWeight.w700,
-                  color: ink,
-                  letterSpacing: 0.9,
-                  height: 1.0,
-                ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: ZeroType.plex(
+                      size: 15,
+                      weight: FontWeight.w700,
+                      color: ink,
+                      letterSpacing: 0.9,
+                      height: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    note,
+                    textAlign: TextAlign.center,
+                    style: ZeroType.data(
+                      size: 11,
+                      weight: FontWeight.w400,
+                      color: noteInk,
+                      letterSpacing: 1.1,
+                      height: 1.0,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 9),
-              Text(
-                note,
-                textAlign: TextAlign.center,
-                style: ZeroType.data(
-                  size: 11,
-                  weight: FontWeight.w400,
-                  color: noteInk,
-                  letterSpacing: 1.1,
-                  height: 1.0,
+              // La isla, que es lo que se ve desde atrás del soporte.
+              if (top case final Alignment top)
+                Align(
+                  alignment: top,
+                  child: Container(
+                    width: 7,
+                    height: 26,
+                    decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(4)),
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -1409,7 +1510,7 @@ class _LinkCard extends StatelessWidget {
 /// Lo que hay que hacer con el soporte de dos y una lente que no es la ultra (ADR 0035, enmienda
 /// del 2026-11-04): con la principal y los móviles a ±40° las dos no se tocan.
 const String rigLensNote = 'La misma lente en los dos iPhone. A 1×, ponlos a unos 55° entre ellos '
-    '(entre 50° y 60°) para que sus imágenes se solapen, y calibra el cosido desde el mando.';
+    '(entre 50° y 60°) para que sus imágenes se solapen, y calíbralas al abrir la cámara.';
 
 /// La lente de «Una cámara» (ADR 0035, lo pidió Alexander: quería el zoom de la cámara, no un
 /// recorte) y, desde la enmienda del 2026-11-04, también la del soporte de dos. Las mismas
@@ -1705,4 +1806,30 @@ class _Switch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// «Más opciones»: plegadas hasta que se piden.
+class _MoreOptions extends StatefulWidget {
+  const _MoreOptions({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<_MoreOptions> createState() => _MoreOptionsState();
+}
+
+class _MoreOptionsState extends State<_MoreOptions> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      ZeroButton.secondary(
+        label: _open ? 'Menos opciones' : 'Más opciones',
+        onPressed: () => setState(() => _open = !_open),
+      ),
+      if (_open) ...<Widget>[const SizedBox(height: ZeroMetrics.innerGap), ...widget.children],
+    ],
+  );
 }

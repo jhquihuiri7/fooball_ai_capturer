@@ -69,7 +69,7 @@ public enum RigLensWarning {
             avisos.append("los dos móviles llevan lentes distintas (\(own.label) y \(peer.label)): pon la misma en los dos")
         }
         if !own.isUltraWide, !calibrated {
-            avisos.append("sin calibrar con la lente \(own.label): calibra el cosido desde el mando con esta lente")
+            avisos.append("sin calibrar con la lente \(own.label): calibra las dos cámaras con esta lente")
         }
         if let consejo = gapAdvice(rig: rig, lens: own) { avisos.append(consejo) }
         return avisos

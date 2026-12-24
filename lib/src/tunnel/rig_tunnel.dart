@@ -115,9 +115,13 @@ class RigTunnel extends ChangeNotifier {
 
   bool _wasEmitting = false;
 
-  /// EMITIR ya se pulsó y el relé aún no lo ha aplicado.
-  bool _wantsOnAir = false;
+  /// Lo que el relé aún no ha aplicado: `start`, `stop` o nada. Se repite hasta que conteste: con la
+  /// tarjeta de espera (NUBE-18), un `stop` perdido la dejaría al aire.
+  String? _relayOrder;
   bool _askingRelay = false;
+
+  /// [goOffAir] ya pidió el `stop` de este PARAR.
+  bool _offAirFirst = false;
   int _sinceRefresh = 0;
 
   VpsTunnel? get tunnel => _tunnel;
@@ -200,17 +204,36 @@ class RigTunnel extends ChangeNotifier {
     final bool emite = emitting?.call() ?? false;
     if (emite != _wasEmitting) {
       _wasEmitting = emite;
-      // Solo el que dirige: un esclavo que toma el relevo no puede volver a poner al aire lo
-      // que el operador había quitado.
-      _wantsOnAir = emite && host.engine != null;
-      if (!emite && (host.engine?.canStream ?? false)) {
-        unawaited(_askRelay('stop'));
+      if (emite) {
+        // Solo el que dirige: un esclavo que toma el relevo no puede volver a poner al aire lo
+        // que el operador había quitado.
+        _relayOrder = host.engine == null ? null : 'start';
+      } else if (!_offAirFirst) {
+        _relayOrder = 'stop';
       }
+      _offAirFirst = false;
     }
-    // Al pulsar EMITIR puede no haber túnel aún: sale en cuanto el VPS diga que tiene relé. Con
-    // un VPS que no lo dice, que emite solo, no se manda nada.
-    if (_wantsOnAir && !_askingRelay && (host.engine?.canStream ?? false)) {
-      unawaited(_askRelay('start'));
+    // Puede no haber túnel aún: sale en cuanto el VPS diga que tiene relé. Con un VPS que no lo
+    // dice, que emite solo, no se manda nada.
+    if (_relayOrder case final String order when !_askingRelay && (host.engine?.canStream ?? false)) {
+      unawaited(_askRelay(order));
+    }
+  }
+
+  /// PARAR: primero fuera del aire y después se corta el programa. Al revés, lo último que vería el
+  /// público es la tarjeta de espera. Sin internet no espera: la orden saldrá cuando vuelva.
+  Future<void> goOffAir() async {
+    if (host.engine == null) {
+      return;
+    }
+    _offAirFirst = true;
+    _relayOrder = 'stop';
+    if (_askingRelay || !host.engine!.canStream) {
+      return;
+    }
+    await _askRelay('stop').timeout(offAirWait, onTimeout: () {});
+    if (_relayOrder == null) {
+      await Future<void>.delayed(offAirSettle);
     }
   }
 
@@ -222,12 +245,11 @@ class RigTunnel extends ChangeNotifier {
     _askingRelay = true;
     try {
       await t.relay(action);
-      if (action == 'start') {
-        _wantsOnAir = false;
+      if (_relayOrder == action) {
+        _relayOrder = null;
       }
     } on Exception {
-      // Sin respuesta o con un problema: `start` se repite en el siguiente tic, que es de un
-      // segundo. Un `stop` perdido no enseña nada, porque el programa ya no llega.
+      // Sin respuesta o con un problema: se repite en el siguiente tic, que es de un segundo.
     } finally {
       _askingRelay = false;
     }

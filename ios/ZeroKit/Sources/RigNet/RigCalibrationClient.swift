@@ -74,17 +74,17 @@ public enum RigCalibrationError: Error, Equatable, CustomStringConvertible {
     public var description: String {
         switch self {
         case .qrExpired:
-            return "el QR Soporte no vale o caducó: escanéalo otra vez en los dos móviles"
+            return "el acceso al servidor no vale o caducó: vuelve a entrar en la transmisión, o escanea otra vez el QR Soporte"
         case .noInternet:
-            return "sin internet o sin respuesta del VPS"
+            return "sin internet, o el servidor no contesta"
         case .missingPeer:
-            return "el otro móvil no subió sus fotos: mira que tenga internet"
+            return "el otro iPhone no subió sus fotos: mira que tenga internet"
         case let .peerFailed(motivo):
-            return "el otro móvil no pudo subir sus fotos: \(motivo)"
+            return "el otro iPhone no pudo subir sus fotos: \(motivo)"
         case let .notCalibrated(motivo):
             return "no se pudo calibrar: \(motivo). Apunta a algo lejano y con detalle, sin nadie cerca"
         case let .server(codigo, detalle):
-            return "el VPS contestó \(codigo): \(detalle)"
+            return "el servidor contestó \(codigo): \(detalle)"
         }
     }
 }
