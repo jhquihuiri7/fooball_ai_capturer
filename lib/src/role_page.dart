@@ -1409,7 +1409,7 @@ class _LinkCard extends StatelessWidget {
 /// Lo que hay que hacer con el soporte de dos y una lente que no es la ultra (ADR 0035, enmienda
 /// del 2026-11-04): con la principal y los móviles a ±40° las dos no se tocan.
 const String rigLensNote = 'La misma lente en los dos iPhone. A 1×, ponlos a unos 55° entre ellos '
-    '(entre 50° y 60°) para que sus imágenes se solapen, y calibra el cosido desde el mando.';
+    '(entre 50° y 60°) para que sus imágenes se solapen, y calíbralas al abrir la cámara.';
 
 /// La lente de «Una cámara» (ADR 0035, lo pidió Alexander: quería el zoom de la cámara, no un
 /// recorte) y, desde la enmienda del 2026-11-04, también la del soporte de dos. Las mismas

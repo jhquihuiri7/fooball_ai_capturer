@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
+import 'package:football_ai_capture/src/calibration_card.dart';
 import 'package:football_ai_capture/src/capture_labels.dart';
 import 'package:football_ai_capture/src/cloud/brand_page.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
@@ -34,6 +35,7 @@ import '../test/account/fake_account_service.dart';
 import '../test/cloud/fake_zero_cloud.dart';
 import '../test/cloud/match_fixture.dart';
 import '../test/fake_capture_api.dart';
+import '../test/fake_rig_api.dart';
 import '../test/zero_fonts.dart';
 
 FakeAccountService ana() => FakeAccountService(signedIn: FakeAccountService.ana);
@@ -105,6 +107,16 @@ Widget camara(String boton, String titulo, List<CaptureReading> filas) => Scaffo
           ),
         ),
       ],
+    ),
+  ),
+);
+
+/// La tarjeta de las dos cámaras, con lo que contaría el nativo.
+Widget calibrar(String estado) => Scaffold(
+  body: SafeArea(
+    child: ListView(
+      padding: const EdgeInsets.all(ZeroMetrics.gutter),
+      children: <Widget>[CalibrationCard(linked: true, lens: 1, api: FakeRigApi()..calibrationState = estado)],
     ),
   ),
 );
@@ -183,6 +195,15 @@ void main() {
         ('youtube', 'en espera'),
         ('facebook', 'no responde'),
       ]),
+    ),
+    'calibrar': () => calibrar('{}'),
+    'calibrando': () => calibrar('{"state":"solving"}'),
+    'calibrada': () => calibrar(
+      '{"state":"done","detail":"cosido nuevo aplicado (67 puntos, error 0.12°, inclinado 15°)","saved_ms":1}',
+    ),
+    'calibrar-fallo': () => calibrar(
+      '{"state":"failed","detail":"no se pudo calibrar: 13 puntos en común y hacen falta 30. '
+      'Apunta a algo lejano y con detalle, sin nadie cerca"}',
     ),
     'al-aire': () => camara('PARAR', 'Canales', <CaptureReading>[
       ...rele(<(String, String)>[

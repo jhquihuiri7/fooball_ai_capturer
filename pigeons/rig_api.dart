@@ -260,6 +260,11 @@ abstract class RigHostApi {
   /// Lo que guarda el anillo del programa, en JSON: `{"oldest_rig_ms", "newest_rig_ms"}`, o
   /// `{}` sin programa.
   String replayBuffer();
+
+  /// Cómo están calibradas las dos cámaras (D-01), sin montar el encuadre: `{"state", "detail"}`
+  /// como en `CameraFraming.calibration`, más `saved_ms`, de cuándo es la que se usa con la lente
+  /// abierta. Sin `saved_ms`, nunca se calibró con ella.
+  String calibration();
 }
 
 @FlutterApi()
