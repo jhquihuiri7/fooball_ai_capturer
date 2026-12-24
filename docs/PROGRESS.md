@@ -12,6 +12,17 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · C-03, primera parte — la página de Google y lo que vuelve de ella · 🚧 @ESTADOSES@; falta en los iPhone
+
+Lo que hay debajo de «Conectar con YouTube» (ADR 0040 de `football-ai`). La pantalla va en la parte siguiente.
+
+- **La página va en una sesión del navegador del sistema** (`ASWebAuthenticationSession`): Google no la deja en una vista
+  propia, y comparte la de Safari, así que casi nunca hay que escribir la contraseña.
+- **El permiso no llega al iPhone.** Vuelve un código de un solo uso, que la app entrega a la nube y no guarda ni apunta.
+- Cerrar la página o decir que no, no es un error.
+
+**Comprobado:** @COMPROBADOSES@
+
 ## 2026-12-24 · A-05, sexta parte — la pantalla de la marca · 🚧 @ESTADOPAN@; falta en los iPhone
 
 En *Tu organización → Marca*, el dueño elige cómo sale su partido:

@@ -851,6 +851,10 @@ protocol CaptureHostApi {
   /// El selector de fotos del sistema, para el logo de la organización (A-05). Un PNG de hasta 1024 px
   /// de lado, o vacío si no se eligió ninguna. No pide permiso: la app solo recibe la elegida.
   func pickImage() async throws -> FlutterStandardTypedData
+  /// La página donde una plataforma pide permiso para usar un canal (C-03), en una sesión del
+  /// navegador del sistema, que comparte la de Safari. Devuelve la dirección con la que vuelve, que
+  /// empieza por [scheme], o vacía si se cierra. Falla (`sign_in`) si no se puede abrir.
+  func openSignIn(url: String, scheme: String) async throws -> String
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   func hasRigSecret() throws -> Bool
   /// Enseña el QR de alta con un secreto nuevo (IOS-97). `true` si el operador confirmó que
@@ -1351,6 +1355,27 @@ class CaptureHostApiSetup {
       }
     } else {
       pickImageChannel.setMessageHandler(nil)
+    }
+    /// La página donde una plataforma pide permiso para usar un canal (C-03), en una sesión del
+    /// navegador del sistema, que comparte la de Safari. Devuelve la dirección con la que vuelve, que
+    /// empieza por [scheme], o vacía si se cierra. Falla (`sign_in`) si no se puede abrir.
+    let openSignInChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.openSignIn\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openSignInChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let urlArg = args[0] as! String
+        let schemeArg = args[1] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.openSignIn(url: urlArg, scheme: schemeArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      openSignInChannel.setMessageHandler(nil)
     }
     /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
     let hasRigSecretChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.hasRigSecret\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
