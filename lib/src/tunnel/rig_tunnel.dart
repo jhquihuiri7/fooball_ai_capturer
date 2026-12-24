@@ -48,6 +48,7 @@ class RigTunnel extends ChangeNotifier {
     this.onReplica,
     this.telemetry,
     this.detecting,
+    this.emitting,
     this.adPacks,
     this.connect,
     this.retryUnit = const Duration(seconds: 1),
@@ -80,6 +81,10 @@ class RigTunnel extends ChangeNotifier {
 
   /// Si la IA está detectando.
   final bool Function()? detecting;
+
+  /// Si este móvil está EMITIENDO el programa. Al empezar lo pone al aire en las plataformas y
+  /// al parar lo quita (NUBE-21): quien pulsa EMITIR no tiene que ir además a «Salida al aire».
+  final bool Function()? emitting;
   final AdPackDownloader? adPacks;
   final TunnelConnect? connect;
   final Duration retryUnit;
@@ -103,6 +108,12 @@ class RigTunnel extends ChangeNotifier {
   int? _linkDownSinceMs;
   int? _masterLostSinceMs;
   bool _toldLost = false;
+
+  bool _wasEmitting = false;
+
+  /// EMITIR ya se pulsó y el relé aún no lo ha aplicado.
+  bool _wantsOnAir = false;
+  bool _askingRelay = false;
   int _sinceRefresh = 0;
 
   VpsTunnel? get tunnel => _tunnel;
@@ -165,6 +176,46 @@ class RigTunnel extends ChangeNotifier {
         unawaited(_open(quiere));
       }
       notifyListeners();
+    }
+    _followEmitting();
+  }
+
+  /// Una orden por cada EMITIR y por cada PARAR. Si entre medias alguien lo quita del aire desde
+  /// un mando, se queda quitado: no se vuelve a pedir.
+  void _followEmitting() {
+    final bool emite = emitting?.call() ?? false;
+    if (emite != _wasEmitting) {
+      _wasEmitting = emite;
+      // Solo el que dirige: un esclavo que toma el relevo no puede volver a poner al aire lo
+      // que el operador había quitado.
+      _wantsOnAir = emite && host.engine != null;
+      if (!emite && (host.engine?.canStream ?? false)) {
+        unawaited(_askRelay('stop'));
+      }
+    }
+    // Al pulsar EMITIR puede no haber túnel aún: sale en cuanto el VPS diga que tiene relé. Con
+    // un VPS que no lo dice, que emite solo, no se manda nada.
+    if (_wantsOnAir && !_askingRelay && (host.engine?.canStream ?? false)) {
+      unawaited(_askRelay('start'));
+    }
+  }
+
+  Future<void> _askRelay(String action) async {
+    final VpsTunnel? t = _tunnel;
+    if (t == null) {
+      return;
+    }
+    _askingRelay = true;
+    try {
+      await t.relay(action);
+      if (action == 'start') {
+        _wantsOnAir = false;
+      }
+    } on Exception {
+      // Sin respuesta o con un problema: `start` se repite en el siguiente tic, que es de un
+      // segundo. Un `stop` perdido no enseña nada, porque el programa ya no llega.
+    } finally {
+      _askingRelay = false;
     }
   }
 
@@ -258,6 +309,7 @@ class RigTunnel extends ChangeNotifier {
     switch (type) {
       case 'relay_state':
         host.engine?.setRelay(streaming: data['streaming']! as bool, canStream: data['can_stream']! as bool);
+        _followEmitting();
       case 'ads_changed':
         unawaited(_ads(data));
       case 'master_status':

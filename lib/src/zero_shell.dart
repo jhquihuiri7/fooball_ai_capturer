@@ -131,7 +131,7 @@ class _ZeroShellState extends State<ZeroShell> {
       return;
     }
     _board?.dispose();
-    _board = engine == null ? null : MasterBoard(engine);
+    _board = engine == null ? null : MasterBoard(engine, relay: () => _host?.api?.relay);
     if (mounted) {
       setState(() {});
     }

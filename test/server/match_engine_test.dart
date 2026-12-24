@@ -164,13 +164,12 @@ void main() {
     expect(marcas, 1);
   });
 
-  test('emitir sin túnel es 409; con túnel emite y para', () {
-    expect(_error(() => m.apply('stream/start', <String, Object?>{})).status, 409);
-    m.canStream = true;
-    m.apply('stream/start', <String, Object?>{});
-    expect(m.streaming, isTrue);
-    m.apply('stream/stop', <String, Object?>{});
-    expect(m.streaming, isFalse);
+  test('emitir no es del motor: lo aplica el relé del VPS, y aquí se cuenta', () {
+    expect(_error(() => m.apply('stream/start', <String, Object?>{})).status, 404);
+    final int antes = m.rev;
+    m.setRelay(streaming: true, canStream: true);
+    m.setRelay(streaming: true, canStream: true);
+    expect((m.streaming, m.canStream, m.rev), (true, true, antes + 1));
     expect(_error(() => m.apply('match/lo-que-sea', <String, Object?>{})).status, 404);
   });
 

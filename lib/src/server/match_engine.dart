@@ -718,13 +718,6 @@ class MatchEngine {
             throw OrderError(404, 'el maestro no tiene bufer de repeticion');
           }
           marca();
-        case 'stream/start':
-          if (!canStream) {
-            throw OrderError(409, 'sin tunel al rele: no se puede emitir');
-          }
-          streaming = true;
-        case 'stream/stop':
-          streaming = false;
         default:
           throw OrderError(404, 'orden desconocida: $name');
       }

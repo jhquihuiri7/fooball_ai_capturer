@@ -12,6 +12,24 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · IOS-135 — EMITIR también pone al aire · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+El relé del VPS va a arrancar en espera (NUBE-21): el programa llega, y no sale a YouTube hasta que alguien lo
+pone al aire. La app ya tenía el botón «Emitir» en *Salida al aire*, pero en el propio maestro **no llegaba al
+VPS**: solo cambiaba su texto. Desde un mando sí llegaba.
+
+- **EMITIR pone al aire y PARAR lo quita,** con una sola orden cada vez. Si aún no hay conexión con el VPS, sale en
+  cuanto la haya. Si alguien lo quita desde un mando, se queda quitado.
+- **El botón de *Salida al aire* en el maestro** manda la orden por el túnel, espera la respuesta y dice el motivo si
+  el relé no puede.
+- **Con el VPS de hoy no cambia nada:** no dice que tenga relé, así que la app no le manda nada y sigue emitiendo
+  solo.
+- Un esclavo que toma el relevo no vuelve a poner al aire lo que el operador había quitado.
+
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub. **Sin probar en un iPhone** ni con el VPS nuevo.
+
+**Orden para estrenarlo:** primero esta versión en los dos iPhone, y después redesplegar el VPS.
+
 ## 2026-12-24 · IOS-134 — el detector va dentro de la app · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Es de la versión comercial (D-02 del encargo de Jhonatan): un detector que se pueda vender, y que no haya que
@@ -28,7 +46,8 @@ copiar por cable.
   cable de mentira podía entregar un mensaje antes de avisar de que estaba conectado. El de verdad no puede.
 
 **Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y el modelo está dentro de la app compilada.
-**Sin probar en un iPhone:** si sigue bien el juego, a cuántas veces por segundo corre y cuánto calienta. Los pesos no cambian la red que se midió en octubre.
+**Sin probar en un iPhone:** si sigue bien el juego, a cuántas veces por segundo corre y cuánto calienta. Los
+pesos no cambian la red que se midió en octubre.
 
 **Queda fuera:** la lista de autores de las fotos, que tiene que poder verse desde la app antes del piloto.
 
