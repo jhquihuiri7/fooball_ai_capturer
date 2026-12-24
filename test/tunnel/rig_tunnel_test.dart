@@ -142,6 +142,58 @@ void main() {
       expect((await p.next('relay_command')).data['action'], 'stop');
     });
 
+    test('un PARAR sin respuesta se repite: si no, la tarjeta de espera seguiría al aire', () async {
+      final RigTunnel t = abre();
+      await host.becomeMaster('m_1');
+      final HubPeer p = await hub.welcome();
+      p.send('relay_state', rele(alAire: true));
+      await p.next('state');
+      emite = true;
+      t.update();
+      p.respond((await p.next('relay_command')).id, 200, rele(alAire: true));
+      await Future<void>.delayed(tunnelTelemetryInterval * 1.5);
+      emite = false;
+      t.update();
+      for (final int status in <int>[503, 200]) {
+        final TunnelMessage orden = await p.next('relay_command');
+        expect(orden.data['action'], 'stop');
+        p.respond(orden.id, status, rele(alAire: false));
+      }
+    });
+
+    test('PARAR lo quita antes de cortar el programa, y no lo pide otra vez', () async {
+      final RigTunnel t = abre();
+      await host.becomeMaster('m_1');
+      final HubPeer p = await hub.welcome();
+      p.send('relay_state', rele(alAire: true));
+      await p.next('state');
+      emite = true;
+      t.update();
+      p.respond((await p.next('relay_command')).id, 200, rele(alAire: true));
+      await Future<void>.delayed(tunnelTelemetryInterval * 1.5);
+
+      final Future<void> fuera = t.goOffAir();
+      final TunnelMessage orden = await p.next('relay_command');
+      expect(orden.data['action'], 'stop');
+      p.respond(orden.id, 200, rele(alAire: false));
+      await fuera;
+      emite = false;
+      t.update();
+      // Lo siguiente que pide es el EMITIR de después.
+      emite = true;
+      t.update();
+      expect((await p.next('relay_command')).data['action'], 'start');
+    });
+
+    test('sin internet, PARAR no espera: la orden sale cuando vuelve', () async {
+      final RigTunnel t = abre();
+      await host.becomeMaster('m_1');
+      await t.goOffAir().timeout(const Duration(milliseconds: 200));
+      final HubPeer p = await hub.welcome();
+      p.send('relay_state', rele(alAire: true));
+      expect((await p.next('relay_command')).data['action'], 'stop');
+    });
+
     test('dice cómo va cada canal, y sin el VPS no enseña un «Al aire» viejo', () async {
       final RigTunnel t = abre();
       Future<void> hasta(bool Function() listo) async {

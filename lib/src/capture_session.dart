@@ -179,6 +179,9 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
   /// El servidor del mando, si esta pantalla lo levanta al dirigir (IOS-62).
   final MasterHost? masterHost;
 
+  /// Lo que hay que hacer al pulsar PARAR antes de cortar el programa: quitarlo del aire.
+  Future<void> Function()? beforeStop;
+
   /// La pizarra del maestro que guarda el esclavo (IOS-82).
   final ReplicaStore? replicaStore;
 
@@ -799,6 +802,7 @@ class CaptureSession extends ChangeNotifier implements CaptureFlutterApi {
     try {
       if (recording) {
         if (programMode) {
+          await beforeStop?.call();
           await _stopProgram();
         }
         await _api.stop();

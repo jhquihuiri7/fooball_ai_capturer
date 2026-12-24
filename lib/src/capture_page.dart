@@ -320,7 +320,8 @@ class _CapturePageState extends State<CapturePage> {
     unawaited(Future<void>.microtask(_session.prepare));
     final MasterHost? host = _host;
     if (host != null && _session.programMode) {
-      _tunnel = _openTunnel(host)..addListener(_onChanged);
+      final RigTunnel tunnel = _tunnel = _openTunnel(host)..addListener(_onChanged);
+      _session.beforeStop = tunnel.goOffAir;
     }
     if (host != null) {
       // Fuera del build: el padre hace setState al saberlo.
