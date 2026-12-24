@@ -55,7 +55,11 @@ void lienzo(WidgetTester tester, Size size) {
 
 /// Un toque, sin esperar a que se quede quieto: mientras se prepara hay una barra que no para.
 Future<void> tocar(WidgetTester tester, String texto) async {
+  // Tras escribir, la página vuelve sola al campo, y mientras se mueve no atiende toques.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 200));
   await tester.ensureVisible(find.text(texto));
+  await tester.pump();
   await tester.tap(find.text(texto));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
