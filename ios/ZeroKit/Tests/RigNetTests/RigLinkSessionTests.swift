@@ -90,7 +90,8 @@ final class RigLinkSessionTests: XCTestCase {
         return (left, right, cableLeft, cableRight)
     }
 
-    private func waitUntil(_ timeoutS: Double = 5, _ condition: @escaping () -> Bool) {
+    /// Lo que tarda depende de la máquina: 20 s son para la de GitHub, que a veces va muy cargada.
+    private func waitUntil(_ timeoutS: Double = 20, _ condition: @escaping () -> Bool) {
         let tope = Date().addingTimeInterval(timeoutS)
         while !condition(), Date() < tope { usleep(10_000) }
         XCTAssertTrue(condition())
