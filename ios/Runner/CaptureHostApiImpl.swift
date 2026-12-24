@@ -608,6 +608,12 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
         }
         s.start()
         program = s
+        // IOS-132: el maestro nivela el soporte con su acelerómetro. Tarda menos de un segundo, y la
+        // geometría entra en vivo: no se espera para empezar a emitir.
+        if let nw, nw.session.isMaster, let pares = calibPairs {
+            let propio: CameraSide = lado == .left ? .left : .right
+            Task.detached(priority: .userInitiated) { await RigLeveler.levelInstalled(side: propio, pairs: pares) }
+        }
         return ""
     }
 

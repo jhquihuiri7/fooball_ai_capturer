@@ -120,6 +120,42 @@ final class DirectorServiceTests: XCTestCase {
         XCTAssertEqual(director.cyclesIngested, Int(k - 1))
     }
 
+    func testConOtraGeometriaSigueLoQueMandoElOperador() throws {
+        // Calibrar o nivelar con el programa en marcha (IOS-132): el director pasa al soporte nuevo
+        // y no se pierde ni el modo, ni la IA apagada, ni el color, ni la lente que quedaba.
+        func loop(_ rig: RigModel) throws -> DirectorLoop {
+            try DirectorLoop(
+                rig: rig, canvas: CylindricalCanvas.fit(rig, pitchLimitsRad: (-0.5, 0.1)),
+                width: 1280, height: 720, plan: ShotPlan.at(), frameDurationMs: 1000.0 / 30
+            )
+        }
+        let antes = try soporte()
+        let director = DirectorService(loop: try loop(antes))
+        let color = ColorGains(left: [1.1, 1, 0.9], right: [1, 1, 1])
+        director.setMode(.fixedWide)
+        director.setAI(enabled: false)
+        director.setGains(color)
+        director.setSingleLens(.left)
+        _ = try director.tick(targetRigMs: 33)
+
+        let abajo = CameraPose(pitchRad: -20 * .pi / 180).matrix().transposed.applied(to: Vec3(0, 1, 0))
+        let nuevo = try loop(antes.leveled(by: .left, down: abajo))
+        director.replace(loop: nuevo)
+        XCTAssertEqual(nuevo.mode, .fixedWide)
+        XCTAssertFalse(nuevo.aiEnabled)
+        XCTAssertEqual(nuevo.singleLens, .left)
+        let (vista, historia) = try director.tick(targetRigMs: 67)
+        XCTAssertEqual(vista.sides, [.left])
+        XCTAssertEqual(vista.gains, color)
+        XCTAssertEqual(historia.map(\.targetRigMs), [33, 67], "las vistas de antes siguen en el mensaje")
+
+        // Y con las dos lentes otra vez, manda el soporte nuevo.
+        director.setSingleLens(nil)
+        director.setMode(.auto)
+        XCTAssertNil(nuevo.singleLens)
+        XCTAssertEqual(nuevo.mode, .auto)
+    }
+
     func testSoloUnaCamaraSigueDirigiendoYPlanoAbiertoSeQuedaQuieto() throws {
         let rig = try soporte()
         let loop = try DirectorLoop(

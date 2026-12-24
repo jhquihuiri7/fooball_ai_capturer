@@ -11,7 +11,7 @@ import Foundation
 import RigCore
 
 public final class DirectorService {
-    private let loop: DirectorLoop
+    private var loop: DirectorLoop
     private let pairer = DetectionPairer<[PlayerDetection]>()
     private let lock = NSLock()
     private let history = ViewHistory()
@@ -78,6 +78,17 @@ public final class DirectorService {
     public func setSingleLens(_ side: CameraSide?) {
         lock.lock(); defer { lock.unlock() }
         try? loop.setSingleLens(soloSide ?? side)
+    }
+
+    /// Otra geometría con el programa en marcha (calibrar o nivelar, IOS-132): el director empieza de
+    /// nuevo con ella, y conserva lo que mandó el operador y la lente que quedaba.
+    public func replace(loop nuevo: DirectorLoop) {
+        lock.lock(); defer { lock.unlock() }
+        nuevo.mode = loop.mode
+        nuevo.aiEnabled = loop.aiEnabled
+        nuevo.gains = loop.gains
+        if let lado = loop.singleLens { try? nuevo.setSingleLens(lado) }
+        loop = nuevo
     }
 
     public func markSituation() {

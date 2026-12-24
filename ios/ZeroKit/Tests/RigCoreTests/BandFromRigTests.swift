@@ -97,6 +97,22 @@ final class BandFromRigTests: XCTestCase {
         XCTAssertEqual(try BandGeometry.measured(intrinsics: lente(70), side: .left, down: alCielo), unaX)
     }
 
+    /// Con el programa en marcha solo se cambia de geometría si el soporte se movió de verdad
+    /// (IOS-132). Los grados son los de la referencia para el mismo soporte.
+    func testCuantoGiraElSoporteAlNivelarlo() throws {
+        let camara = RigCamera(intrinsics: try lente(70), pose: CameraPose(yawRad: -0.4, pitchRad: -0.14))
+        let rig = RigModel(left: camara, right: camara.con(yawRad: 0.4))
+        func nivelado(_ grados: Double) throws -> RigModel {
+            let abajo = CameraPose(pitchRad: grados * Self.gradosARad).matrix().transposed.applied(to: Vec3(0, 1, 0))
+            return try rig.leveled(by: .left, down: abajo)
+        }
+        XCTAssertEqual(rig.tiltChangeRad(to: rig), 0, accuracy: 1e-6)
+        XCTAssertEqual(rig.tiltChangeRad(to: try nivelado(-18)) / Self.gradosARad, 10.0056, accuracy: 1e-3)
+        let baile = rig.tiltChangeRad(to: try nivelado(-8.3)) / Self.gradosARad
+        XCTAssertEqual(baile, 0.2790, accuracy: 1e-3)
+        XCTAssertLessThan(baile, RigConstants.rigLevelMinDeg, "lo que baila un móvil quieto no cambia nada")
+    }
+
     func testNivelarUnMovilAlRevesFalla() throws {
         let camara = RigCamera(intrinsics: try lente(70), pose: CameraPose(yawRad: -0.4, pitchRad: -0.14))
         let rig = RigModel(left: camara, right: camara.con(yawRad: 0.4))

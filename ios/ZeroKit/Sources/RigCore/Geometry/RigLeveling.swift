@@ -27,6 +27,15 @@ extension CameraMount {
 }
 
 extension RigModel {
+    /// Cuánto giran las cámaras al pasar a `other`, en rad: la mayor de las dos. Es lo que decide si
+    /// merece la pena cambiar de geometría con el programa en marcha.
+    public func tiltChangeRad(to other: RigModel) -> Double {
+        CameraSide.allCases.map { side in
+            let r = rotation(side).transposed.multiplied(by: other.rotation(side))
+            return acos(min(1, max(-1, (r[0, 0] + r[1, 1] + r[2, 2] - 1) / 2)))
+        }.max() ?? 0
+    }
+
     /// El mismo soporte, girado entero para que la vertical medida por el móvil de `side` sea su
     /// eje Y. Las dos cámaras giran juntas, así que el cosido no cambia, y el yaw se recentra.
     ///
