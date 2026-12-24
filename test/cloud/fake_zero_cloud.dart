@@ -76,10 +76,10 @@ class FakeZeroCloud implements ZeroCloud {
   }
 
   /// Pone la transmisión [id] en otro estado, como hace la nube.
-  Broadcast move(String id, BroadcastState state) {
+  Broadcast move(String id, BroadcastState state, [BroadcastServer server = BroadcastServer.ok]) {
     final int i = matches.indexWhere((Broadcast b) => b.id == id);
     if (i < 0) throw const CloudFailure('not_found', 'No existe, o no tienes acceso.');
-    return matches[i] = Broadcast(id: id, plan: matches[i].plan, state: state);
+    return matches[i] = Broadcast(id: id, plan: matches[i].plan, state: state, server: server);
   }
 
   @override
@@ -99,6 +99,9 @@ class FakeZeroCloud implements ZeroCloud {
   @override
   Future<String> access(String org, String broadcast) => _do('acceso $broadcast', () => accessText);
   String accessText = '{}';
+  @override
+  Future<Broadcast> replaceServer(String org, String broadcast) =>
+      _do('repuesto $broadcast', () => move(broadcast, BroadcastState.live, BroadcastServer.replacing));
   @override
   Future<Broadcast> finish(String org, String broadcast) =>
       _do('terminar $broadcast', () => move(broadcast, BroadcastState.ending));

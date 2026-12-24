@@ -60,6 +60,22 @@ void main() {
     con((FakeAsync async, BroadcastDesk desk, _) => expect(desk.current?.id, 'viva'), cloud: cloud);
   });
 
+  test('un servidor de repuesto se espera igual, y el partido sigue siendo el mismo', () {
+    final FakeZeroCloud cloud = FakeZeroCloud()
+      ..matches = <Broadcast>[
+        const Broadcast(id: 'viva', plan: plan, state: BroadcastState.live, server: BroadcastServer.silent),
+      ];
+    con((FakeAsync async, BroadcastDesk desk, _) {
+      expect(async.pendingTimers, isEmpty, reason: 'callado, pero nadie pidió otro');
+      desk.replaceServer('viva');
+      async.elapse(cloudPollInterval * 2);
+      expect(desk.current?.isWaiting, isTrue);
+      cloud.move('viva', BroadcastState.live);
+      async.elapse(cloudPollInterval);
+      expect((desk.current?.id, desk.current?.isWaiting), ('viva', false));
+    }, cloud: cloud);
+  });
+
   test('si la nube no quiere, lo dice y no deja el borrador', () {
     con((FakeAsync async, BroadcastDesk desk, FakeZeroCloud cloud) {
       cloud.failOn['preparar'] = const CloudFailure('month_used', 'Este mes ya se usaron los 4 partidos.');

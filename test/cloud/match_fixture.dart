@@ -22,10 +22,11 @@ String accesoBueno() {
 }
 
 /// La transmisión a la que da acceso [accesoBueno].
-Broadcast partido(BroadcastState state, {int cameras = 1}) => Broadcast(
+Broadcast partido(BroadcastState state, {int cameras = 1, BroadcastServer server = BroadcastServer.ok}) => Broadcast(
   id: 'rig-01',
   plan: BroadcastPlan(title: 'Final', kind: EventKind.football, cameras: cameras, channels: const <String>['y1']),
   state: state,
+  server: server,
 );
 
 /// Con YouTube al día y un TikTok con la clave de ayer.

@@ -81,6 +81,9 @@ abstract interface class ZeroCloud {
   /// El acceso a su servidor: el mismo JSON que lleva el QR Soporte, para guardarlo tal cual.
   Future<String> access(String org, String broadcast);
 
+  /// Otro servidor en lugar del que dejó de contestar. El acceso que ya tienen los iPhone sigue valiendo.
+  Future<Broadcast> replaceServer(String org, String broadcast);
+
   /// Termina el partido, o cancela lo que se estaba preparando.
   Future<Broadcast> finish(String org, String broadcast);
 
@@ -162,6 +165,10 @@ class HttpZeroCloud implements ZeroCloud {
   @override
   Future<String> access(String org, String broadcast) async =>
       jsonEncode(await _ask('GET', '${_of(org, broadcast)}/access'));
+
+  @override
+  Future<Broadcast> replaceServer(String org, String broadcast) async =>
+      Broadcast.fromJson(await _ask('POST', '${_of(org, broadcast)}/replace'));
 
   @override
   Future<Broadcast> finish(String org, String broadcast) async =>

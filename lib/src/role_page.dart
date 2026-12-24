@@ -48,12 +48,16 @@ class RolePage extends StatefulWidget {
     this.clockS,
     this.eventKind = EventKind.football,
     this.broadcast,
+    this.replaceServer,
     super.key,
   });
 
   /// La transmisión de la nube, con su acceso ya guardado en este iPhone (A-03). Con ella sobran el
   /// servidor del pod y el QR Soporte, y el enlace lo decide cuántos iPhone lleva.
   final Broadcast? broadcast;
+
+  /// Pide otro servidor para [broadcast] si el suyo deja de contestar.
+  final Future<void> Function()? replaceServer;
 
   /// Lo que se va a transmitir (ADR 0031): el fútbol enseña todo; los demás, una cámara.
   final EventKind eventKind;
@@ -506,6 +510,7 @@ class _RolePageState extends State<RolePage> {
                 resolution: _resolution,
                 zoom: _lensNow,
                 eventKind: widget.eventKind,
+                replaceServer: widget.replaceServer,
               )
             // El espectáculo (ADR 0031): «Una cámara (sin pareja)», que dirige.
             : ZeroShell(
@@ -515,6 +520,7 @@ class _RolePageState extends State<RolePage> {
                 resolution: _resolution,
                 zoom: _zoom,
                 eventKind: widget.eventKind,
+                replaceServer: widget.replaceServer,
               ),
       ),
     );

@@ -21,6 +21,17 @@ enum BroadcastState {
   final String label;
 }
 
+/// Cómo está el servidor de una que ya lo tiene. Lo cuenta la nube: el reloj de un iPhone puede ir mal.
+enum BroadcastServer {
+  ok,
+
+  /// Lleva más de dos minutos sin contestar.
+  silent,
+
+  /// Se está encendiendo otro en su lugar.
+  replacing,
+}
+
 /// Lo que se elige antes de prepararla.
 class BroadcastPlan {
   const BroadcastPlan({required this.title, required this.kind, required this.cameras, required this.channels});
@@ -43,7 +54,12 @@ class BroadcastPlan {
 }
 
 class Broadcast {
-  const Broadcast({required this.id, required this.plan, required this.state});
+  const Broadcast({
+    required this.id,
+    required this.plan,
+    required this.state,
+    this.server = BroadcastServer.ok,
+  });
 
   factory Broadcast.fromJson(Object? json) {
     if (json case {
@@ -63,6 +79,7 @@ class Broadcast {
         ),
         // Con uno que esta versión no conoce no se puede hacer nada.
         state: BroadcastState.values.asNameMap()[state] ?? BroadcastState.ended,
+        server: BroadcastServer.values.asNameMap()[json['server']] ?? BroadcastServer.ok,
       );
     }
     throw const CloudFailure.unexpected();
@@ -71,12 +88,16 @@ class Broadcast {
   final String id;
   final BroadcastPlan plan;
   final BroadcastState state;
+  final BroadcastServer server;
 
   /// Ya tiene servidor: se puede abrir la cámara y emitir.
   bool get isReady => state == BroadcastState.ready || state == BroadcastState.live;
 
   /// Ocupa el hueco de la organización: hasta que termine no se prepara otra.
   bool get isRunning => isReady || state == BroadcastState.preparing;
+
+  /// Hay un servidor encendiéndose: el primero, o uno de repuesto.
+  bool get isWaiting => state == BroadcastState.preparing || (isReady && server == BroadcastServer.replacing);
 }
 
 /// Lo que lleva gastado la organización este mes.

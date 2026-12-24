@@ -27,6 +27,7 @@ import 'package:football_ai_capture/src/ads/ad_pack_downloader.dart';
 import 'package:football_ai_capture/src/capture_labels.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/capture_session.dart';
+import 'package:football_ai_capture/src/cloud/server_lost_card.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
@@ -73,8 +74,12 @@ class CapturePage extends StatefulWidget {
     this.zoom = singleDefaultZoom,
     this.autoEmitir,
     this.eventKind = EventKind.football,
+    this.replaceServer,
     super.key,
   });
+
+  /// Con una transmisión de la nube, pide otro servidor (ver `ServerLostCard`).
+  final Future<void> Function()? replaceServer;
 
   final CameraRole role;
 
@@ -476,6 +481,11 @@ class _CapturePageState extends State<CapturePage> {
                     _Preview(readout: r),
                   const SizedBox(height: 16),
                   _RecordButton(session: _session),
+                  if (widget.replaceServer case final Future<void> Function() replace
+                      when _tunnel?.serverLost ?? false) ...<Widget>[
+                    const SizedBox(height: ZeroMetrics.cardGap),
+                    ServerLostCard(replace: replace),
+                  ],
                   // Pegado al botón: antes de pulsarlo, si está todo; después, cómo sale por cada canal.
                   if (_session.programMode && !_session.recording) ...<Widget>[
                     const SizedBox(height: ZeroMetrics.cardGap),

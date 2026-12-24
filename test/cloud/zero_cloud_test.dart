@@ -153,6 +153,7 @@ void main() {
       (200, partido('preparing')),
       (200, partido('ready')),
       (200, <String, Object?>{'v': 1, 'rig_id': 't1'}),
+      (200, <String, Object?>{...partido('live'), 'server': 'replacing'}),
       (200, partido('ending')),
       (204, ''),
       (200, <Object?>[partido('algo-nuevo'), partido('live')..remove('kind')]),
@@ -165,6 +166,8 @@ void main() {
     expect((await cliente.prepare('a1', 't1')).isRunning, isTrue);
     expect((await cliente.broadcast('a1', 't1')).isReady, isTrue);
     expect(await cliente.access('a1', 't1'), '{"v":1,"rig_id":"t1"}');
+    final Broadcast otro = await cliente.replaceServer('a1', 't1');
+    expect((otro.isReady, otro.server, otro.isWaiting), (true, BroadcastServer.replacing, true));
     expect((await cliente.finish('a1', 't1')).isRunning, isFalse);
     await cliente.deleteBroadcast('a1', 't1');
     final List<Broadcast> todas = await cliente.broadcasts('a1');
@@ -177,6 +180,7 @@ void main() {
       'POST /v1/orgs/a1/broadcasts/t1/prepare Bearer permiso',
       'GET /v1/orgs/a1/broadcasts/t1 Bearer permiso',
       'GET /v1/orgs/a1/broadcasts/t1/access Bearer permiso',
+      'POST /v1/orgs/a1/broadcasts/t1/replace Bearer permiso',
       'POST /v1/orgs/a1/broadcasts/t1/finish Bearer permiso',
       'DELETE /v1/orgs/a1/broadcasts/t1 Bearer permiso',
       'GET /v1/orgs/a1/broadcasts Bearer permiso',
