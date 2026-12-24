@@ -569,6 +569,10 @@ const int maxPort = 65535;
 /// contesta, se entra a transmitir sin cuenta. La cuenta nunca puede dejar sin partido.
 const Duration accountOpenTimeout = Duration(seconds: 4);
 
+/// Lo que se espera una respuesta de Zero Nube, entera. Si lleva rato sin uso tarda unos segundos
+/// en despertar, y en la cancha internet va lento.
+const Duration cloudRequestTimeout = Duration(seconds: 15);
+
 /// Caracteres mínimos de una contraseña nueva. Firebase acepta 6; se pide algo más.
 const int accountPasswordMinChars = 8;
 

@@ -54,7 +54,7 @@ class AccountFailure implements Exception {
   String toString() => 'AccountFailure(${kind.name})';
 }
 
-/// Todos los métodos lanzan [AccountFailure], y ninguna otra cosa.
+/// Todos los métodos lanzan [AccountFailure], y ninguna otra cosa por su cuenta.
 abstract interface class AccountService {
   /// Quién está dentro; `null` si nadie. La sesión sobrevive a cerrar la app y no pide red.
   ValueListenable<AccountUser?> get user;
@@ -69,7 +69,14 @@ abstract interface class AccountService {
   Future<void> signInWithApple();
   Future<void> signOut();
 
+  /// El permiso con el que Zero Nube sabe quién llama. Se renueva solo; con [fresh], ahora.
+  Future<String> idToken({bool fresh = false});
+
+  /// Manda otra vez el correo para confirmar la dirección.
+  Future<void> sendEmailVerification();
+
   /// Borra la cuenta para siempre, tras volver a comprobar quién es. [password] solo hace
-  /// falta con [AccountProvider.password].
-  Future<void> delete({String? password});
+  /// falta con [AccountProvider.password]. [before] va entre lo uno y lo otro: si falla, la cuenta
+  /// se queda como estaba y se lanza lo que él lance.
+  Future<void> delete({String? password, Future<void> Function()? before});
 }

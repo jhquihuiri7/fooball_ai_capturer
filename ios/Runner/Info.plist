@@ -117,6 +117,8 @@
 		<string>$(ZERO_FIREBASE_SENDER_ID)</string>
 		<key>googleClientId</key>
 		<string>$(ZERO_GOOGLE_CLIENT_ID)</string>
+		<key>cloudHost</key>
+		<string>$(ZERO_NUBE_HOST)</string>
 	</dict>
 	<key>WiFiAwareServices</key>
 	<dict>
