@@ -212,6 +212,16 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
         FlutterStandardTypedData(bytes: await ImagePicker.present() ?? Data())
     }
 
+    /// Lo que devuelve lleva un código de un solo uso: va a la nube y no se apunta en ningún sitio.
+    func openSignIn(url: String, scheme: String) async throws -> String {
+        do {
+            guard let page = URL(string: url), page.scheme == "https" else { throw SignInSession.NotOpened() }
+            return try await SignInSession.open(page, scheme: scheme)?.absoluteString ?? ""
+        } catch {
+            throw PigeonError(code: "sign_in", message: "No se pudo abrir la página.", details: nil)
+        }
+    }
+
     func clearVpsPairing() throws {
         try VpsPairingKeychain.access.clear()
     }

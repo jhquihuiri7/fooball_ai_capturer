@@ -12,6 +12,56 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · C-04 — Facebook con un botón · 🚧 @ESTADOFAC@; falta en los iPhone
+
+- **Por el mismo camino que YouTube.** La persona marca en Facebook qué páginas puede usar Zero, y cada una queda como un
+  canal.
+- Se dice qué permisos pide y que hacen falta 60 días de cuenta y 100 seguidores.
+- **Una página solo transmite para todos:** con otra opción se avisa antes de preparar.
+- Al quitar una página se dice dónde retirar el permiso del todo: en Facebook es de la persona, no de la página.
+
+**Comprobado:** @COMPROBADOFAC@
+
+**Siguiente paso:** en un iPhone, conectar una página de verdad. Antes hace falta la app de Meta (`docs/DESPLIEGUE.md` de
+`zero_nube`).
+
+## 2026-12-24 · C-03, tercera parte — quién lo ve y el enlace de cada partido · 🚧 @ESTADOENL@; falta en los iPhone
+
+- **Antes de preparar se dice qué va a hacer Zero** en los canales conectados con su cuenta: crear el directo, con ese
+  título. Y se elige quién lo ve: todos, quien tenga el enlace o solo tú.
+- **En cuanto se prepara hay enlace** para compartir, uno por canal. Sigue ahí mientras el partido está en marcha.
+- Preparar espera hasta 50 s: la nube crea antes los directos.
+- Un canal que perdió el permiso no sale marcado, y lo dice.
+
+**Comprobado:** @COMPROBADOENL@ De punta a punta contra el código de `zero_nube`, con YouTube de mentira: conectar, preparar,
+perder el permiso, volver a conectar y preparar otra vez.
+
+**Siguiente paso:** Facebook (C-04).
+
+## 2026-12-24 · C-03, segunda parte — conectar YouTube con un botón · 🚧 @ESTADOBOT@; falta en los iPhone
+
+El dueño toca «Conectar con YouTube», elige su canal en la página de Google y vuelve. No hay clave que copiar.
+
+- **Se dice qué permiso se da antes de darlo:** Google no tiene uno solo para directos.
+- **Un canal que pierde el permiso** lo avisa y se vuelve a conectar con un toque. Al operador se le dice que lo pida.
+- El botón solo sale si la nube tiene puesto lo de YouTube. La clave a mano sigue igual.
+
+**Comprobado:** @COMPROBADOBOT@
+
+**Siguiente paso:** la privacidad y el enlace de cada partido. En un iPhone, conectar un canal de verdad: antes hacen falta
+el cliente de Google y la página publicada (`docs/DESPLIEGUE.md` de `zero_nube`).
+
+## 2026-12-24 · C-03, primera parte — la página de Google y lo que vuelve de ella · 🚧 @ESTADOSES@; falta en los iPhone
+
+Lo que hay debajo de «Conectar con YouTube» (ADR 0040 de `football-ai`). La pantalla va en la parte siguiente.
+
+- **La página va en una sesión del navegador del sistema** (`ASWebAuthenticationSession`): Google no la deja en una vista
+  propia, y comparte la de Safari, así que casi nunca hay que escribir la contraseña.
+- **El permiso no llega al iPhone.** Vuelve un código de un solo uso, que la app entrega a la nube y no guarda ni apunta.
+- Cerrar la página o decir que no, no es un error.
+
+**Comprobado:** @COMPROBADOSES@
+
 ## 2026-12-24 · A-05, sexta parte — la pantalla de la marca · 🚧 @ESTADOPAN@; falta en los iPhone
 
 En *Tu organización → Marca*, el dueño elige cómo sale su partido:

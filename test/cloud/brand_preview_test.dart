@@ -19,13 +19,15 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: Center(child: BrandPreview(skin: skin, logo: null, name: 'Liga Barrial'))),
       );
-      // Los logos se abren fuera del reloj de la prueba.
-      await tester.runAsync(() async => (await GalaBrand.house(), await GalaBrand.zeroMark()));
-      await tester.pump();
-      await tester.pump();
-      return tester.widget<CustomPaint>(
-        find.byWidgetPredicate((Widget w) => w is CustomPaint && w.painter is ScoreboardPainter),
+      final Finder grafico = find.byWidgetPredicate(
+        (Widget w) => w is CustomPaint && w.painter is ScoreboardPainter,
       );
+      // Los logos se abren fuera del reloj de la prueba, y cada paso espera al anterior.
+      for (int i = 0; i < 100 && grafico.evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
+      return tester.widget<CustomPaint>(grafico);
     }
 
     final BrandSkin rojo = BrandSkin.derive(const Color(0xFFE3141F));

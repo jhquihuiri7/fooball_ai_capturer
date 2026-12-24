@@ -1,12 +1,14 @@
-/// Conectar un canal, o cambiar su clave, con los pasos de cada plataforma (A-02 y C-05).
+/// Conectar un canal, con su cuenta o con su clave, y cambiar la clave (A-02, C-03 y C-05).
 library;
 
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/login_page.dart' show AccountField, AccountMessage;
+import 'package:football_ai_capture/src/cloud/account_link.dart';
 import 'package:football_ai_capture/src/cloud/cloud_action.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
+import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 
@@ -33,14 +35,47 @@ const Map<ChannelPlatform, String> channelGuide = <ChannelPlatform, String>{
       'Copia de tu plataforma la dirección del servidor, que empieza por rtmp:// o rtmps://, y la clave.',
 };
 
+/// Qué pasa al conectarlo con su cuenta, y qué permiso se da. Lo segundo lo piden YouTube y Meta, y el nombre
+/// del permiso de YouTube es el que enseña Google.
+const Map<ChannelPlatform, (String, String)> accountGuide = <ChannelPlatform, (String, String)>{
+  ChannelPlatform.youtube: (
+    'Se abre la página de Google: elige la cuenta de tu canal y acepta. No hay claves que copiar, y en cada partido '
+        'Zero crea el directo con su título y te da el enlace para compartirlo.',
+    'Google lo llama «Administrar tu cuenta de YouTube»: no tiene un permiso más pequeño para los directos. Zero solo '
+        'crea, mira y borra los directos de tus partidos, y el permiso no llega a este iPhone.\n\n'
+        'Al conectarlo aceptas los Términos del Servicio de YouTube: youtube.com/t/terms',
+  ),
+  ChannelPlatform.facebook: (
+    'Se abre la página de Facebook: elige qué páginas puede usar Zero y acepta. Cada una queda como un canal. No hay '
+        'claves que copiar, y en cada partido Zero crea el directo con su título.',
+    'Facebook pide permiso para ver qué páginas tienes, leer lo que publican y publicar en ellas. Zero solo crea y '
+        'termina los directos de tus partidos: no publica nada más ni toca tu perfil, y el permiso no llega a este '
+        'iPhone.\n\n'
+        'Facebook deja transmitir si tu cuenta tiene 60 días y tu página, 100 seguidores.',
+  ),
+};
+
 class ChannelForm extends StatefulWidget {
-  const ChannelForm({required this.cloud, required this.org, this.channel, super.key});
+  const ChannelForm({
+    required this.cloud,
+    required this.org,
+    this.channel,
+    this.accounts = const <ChannelPlatform>{},
+    this.openSignIn,
+    super.key,
+  });
 
   final ZeroCloud cloud;
   final Org org;
 
   /// El que cambia de clave; `null` para conectar uno nuevo.
   final Channel? channel;
+
+  /// Las que se pueden conectar con su cuenta.
+  final Set<ChannelPlatform> accounts;
+
+  /// La página de la plataforma. Sin él, la del sistema.
+  final OpenSignIn? openSignIn;
 
   @override
   State<ChannelForm> createState() => _ChannelFormState();
@@ -52,6 +87,9 @@ class _ChannelFormState extends State<ChannelForm> with CloudAction<ChannelForm>
   final TextEditingController _url = TextEditingController();
   final TextEditingController _key = TextEditingController();
   bool _hidden = true;
+
+  /// Prefirió pegar la clave.
+  bool _byHand = false;
 
   @override
   void dispose() {
@@ -90,9 +128,39 @@ class _ChannelFormState extends State<ChannelForm> with CloudAction<ChannelForm>
     if (saved != null && mounted) Navigator.of(context).pop(saved);
   }
 
+  Future<void> _link() async {
+    final OpenSignIn open = widget.openSignIn ?? CaptureHostApi().openSignIn;
+    final List<Channel>? made = await ask(() => linkAccount(widget.cloud, widget.org.id, _platform, open));
+    if (made case [final Channel first, ...] when mounted) Navigator.of(context).pop(first);
+  }
+
+  List<Widget> _byAccount((String, String) guide) => <Widget>[
+    CloudText(guide.$1),
+    if (failure case final CloudFailure problem) ...<Widget>[
+      const SizedBox(height: 14),
+      AccountMessage(problem.message, bad: true),
+    ],
+    const SizedBox(height: 20),
+    ZeroButton.primary(
+      label: busy ? 'Un momento…' : 'Conectar con ${_platform.label}',
+      onPressed: busy ? null : _link,
+      height: ZeroMetrics.primaryHeight,
+    ),
+    const SizedBox(height: 10),
+    ZeroButton.secondary(
+      label: 'Prefiero pegar la clave',
+      onPressed: busy ? null : () => setState(() => _byHand = true),
+    ),
+    const SizedBox(height: 20),
+    CloudText(guide.$2),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final Channel? channel = widget.channel;
+    final (String, String)? account = channel == null && !_byHand && widget.accounts.contains(_platform)
+        ? accountGuide[_platform]
+        : null;
     return CloudPage(
       title: channel == null ? 'Conectar un canal' : channel.name,
       children: <Widget>[
@@ -112,44 +180,48 @@ class _ChannelFormState extends State<ChannelForm> with CloudAction<ChannelForm>
           ),
           const SizedBox(height: 20),
         ],
-        CloudText(channelGuide[_platform]!),
-        const SizedBox(height: 20),
-        if (channel == null) ...<Widget>[
-          AccountField(key: const Key('nombre'), controller: _name, label: 'Nombre', enabled: !busy),
-          const SizedBox(height: 10),
-        ],
-        if (_platform.asksUrl) ...<Widget>[
-          AccountField(
-            key: const Key('direccion'),
-            controller: _url,
-            label: 'URL del servidor',
-            enabled: !busy,
-            keyboardType: TextInputType.url,
-          ),
-          const SizedBox(height: 10),
-        ],
-        AccountField(
-          key: const Key('clave'),
-          controller: _key,
-          label: 'Clave',
-          enabled: !busy,
-          obscure: _hidden,
-          onToggleObscure: () => setState(() => _hidden = !_hidden),
-          onSubmitted: _save,
-        ),
-        if (failure case final CloudFailure problem) ...<Widget>[
-          const SizedBox(height: 14),
-          AccountMessage(problem.message, bad: true),
-        ],
-        const SizedBox(height: 18),
-        ZeroButton.primary(
-          label: busy ? 'Un momento…' : 'Guardar y probar',
-          onPressed: busy ? null : _save,
-          height: ZeroMetrics.primaryHeight,
-        ),
-        const SizedBox(height: 14),
-        const CloudText('La clave se guarda cifrada en Zero y no vuelve a este iPhone.'),
+        ...account == null ? _byKey(channel) : _byAccount(account),
       ],
     );
   }
+
+  List<Widget> _byKey(Channel? channel) => <Widget>[
+    CloudText(channelGuide[_platform]!),
+    const SizedBox(height: 20),
+    if (channel == null) ...<Widget>[
+      AccountField(key: const Key('nombre'), controller: _name, label: 'Nombre', enabled: !busy),
+      const SizedBox(height: 10),
+    ],
+    if (_platform.asksUrl) ...<Widget>[
+      AccountField(
+        key: const Key('direccion'),
+        controller: _url,
+        label: 'URL del servidor',
+        enabled: !busy,
+        keyboardType: TextInputType.url,
+      ),
+      const SizedBox(height: 10),
+    ],
+    AccountField(
+      key: const Key('clave'),
+      controller: _key,
+      label: 'Clave',
+      enabled: !busy,
+      obscure: _hidden,
+      onToggleObscure: () => setState(() => _hidden = !_hidden),
+      onSubmitted: _save,
+    ),
+    if (failure case final CloudFailure problem) ...<Widget>[
+      const SizedBox(height: 14),
+      AccountMessage(problem.message, bad: true),
+    ],
+    const SizedBox(height: 18),
+    ZeroButton.primary(
+      label: busy ? 'Un momento…' : 'Guardar y probar',
+      onPressed: busy ? null : _save,
+      height: ZeroMetrics.primaryHeight,
+    ),
+    const SizedBox(height: 14),
+    const CloudText('La clave se guarda cifrada en Zero y no vuelve a este iPhone.'),
+  ];
 }

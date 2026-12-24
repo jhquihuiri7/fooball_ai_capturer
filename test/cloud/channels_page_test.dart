@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart';
+import 'package:football_ai_capture/src/cloud/channels_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -176,5 +177,139 @@ void main() {
     await guardar(tester);
     expect(cloud.calls.first, 'cambiar b2/t1 {key: stream-2, url: rtmp://push.ejemplo/stage}');
     expect(find.text('t1.ejemplo · clave de hoy'), findsOneWidget);
+  });
+
+  group('con su cuenta', () {
+    Channel conCuenta({bool lost = false}) => Channel(
+      id: 'c1',
+      platform: ChannelPlatform.youtube,
+      name: lost ? 'YouTube' : 'Liga en vivo',
+      host: '',
+      keySince: DateTime.now(),
+      byAccount: true,
+      lost: lost,
+    );
+
+    /// La pantalla sola, con la página de Google de mentira: vuelve con lo que diga [vuelta].
+    Future<FakeZeroCloud> abrir(
+      WidgetTester tester, {
+      Org org = FakeZeroCloud.liga,
+      List<Channel> canales = const <Channel>[],
+      String vuelta = 'zero-canal://vuelta?state=e1&code=c0d1g0',
+    }) async {
+      final FakeZeroCloud cloud = FakeZeroCloud(<Org>[org])
+        ..connected = canales.toList()
+        ..accounts = <ChannelPlatform>{ChannelPlatform.youtube}
+        ..linked = <Channel>[conCuenta()];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ChannelsPage(cloud: cloud, org: org, openSignIn: (_, _) async => vuelta),
+        ),
+      );
+      await tester.pumpAndSettle();
+      cloud.calls.clear();
+      return cloud;
+    }
+
+    testWidgets('se conecta con un botón y dice qué permiso se da', (WidgetTester tester) async {
+      final FakeZeroCloud cloud = await abrir(tester);
+      await tester.tap(find.text('Conectar un canal'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clave'), findsNothing);
+      expect(find.textContaining('Administrar tu cuenta de YouTube'), findsOneWidget);
+      expect(find.textContaining('youtube.com/t/terms'), findsOneWidget);
+      await tester.tap(find.text('Conectar con YouTube'));
+      await tester.pumpAndSettle();
+      expect(cloud.calls, <String>['pedir-permiso a1 youtube', 'vuelta a1 e1 c0d1g0', 'canales a1', 'probar a1/c1']);
+      expect(find.text('Liga en vivo'), findsOneWidget);
+      expect(find.text('CONECTADO'), findsOneWidget);
+      expect(find.text('Cambiar clave'), findsNothing);
+    });
+
+    testWidgets('se puede dejar a medias, o pegar la clave como siempre', (WidgetTester tester) async {
+      final FakeZeroCloud cloud = await abrir(tester, vuelta: '');
+      await tester.tap(find.text('Conectar un canal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Conectar con YouTube'));
+      await tester.pumpAndSettle();
+      expect(find.text('Conectar con YouTube'), findsOneWidget, reason: 'sigue ahí, sin ningún error');
+      expect(cloud.calls, <String>['pedir-permiso a1 youtube']);
+      await tester.tap(find.text('Prefiero pegar la clave'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('studio.youtube.com'), findsOneWidget);
+      expect(find.byKey(const Key('clave')), findsOneWidget);
+    });
+
+    testWidgets('de Facebook quedan todas las páginas que se marcaron', (WidgetTester tester) async {
+      final FakeZeroCloud cloud = await abrir(tester);
+      Channel pagina(String id, String name) => Channel(
+        id: id,
+        platform: ChannelPlatform.facebook,
+        name: name,
+        host: '',
+        keySince: DateTime.now(),
+        byAccount: true,
+      );
+      cloud
+        ..accounts = ChannelPlatform.values.toSet()
+        ..linked = <Channel>[pagina('p1', 'Liga Barrial'), pagina('p2', 'Copa Norte')];
+      // Los botones salen con lo que diga la nube la próxima vez que se cargue.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ChannelsPage(
+            cloud: cloud,
+            org: FakeZeroCloud.liga,
+            openSignIn: (_, _) async => 'zero-canal://vuelta?state=e1&code=c0d1g0',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Conectar un canal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Facebook'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('100 seguidores'), findsOneWidget);
+      await tester.tap(find.text('Conectar con Facebook'));
+      await tester.pumpAndSettle();
+      expect(find.text('Liga Barrial'), findsOneWidget);
+      expect(find.text('Copa Norte'), findsOneWidget);
+      await tester.ensureVisible(find.text('Quitar').first);
+      await tester.tap(find.text('Quitar').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Integraciones comerciales'), findsOneWidget);
+    });
+
+    testWidgets('TikTok no se conecta con su cuenta', (WidgetTester tester) async {
+      await abrir(tester);
+      await tester.tap(find.text('Conectar un canal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('TikTok'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('clave')), findsOneWidget);
+    });
+
+    testWidgets('el que perdió el permiso se vuelve a conectar, y es el mismo', (WidgetTester tester) async {
+      final FakeZeroCloud cloud = await abrir(tester, canales: <Channel>[conCuenta(lost: true)]);
+      expect(find.text('YouTube pide que lo vuelvas a conectar.'), findsOneWidget);
+      expect(find.text('Probar'), findsNothing);
+      await tester.tap(find.text('Volver a conectar'));
+      await tester.pumpAndSettle();
+      expect(cloud.calls, <String>['pedir-permiso a1 youtube', 'vuelta a1 e1 c0d1g0', 'canales a1']);
+      expect(find.text('Conectado con su cuenta'), findsOneWidget);
+    });
+
+    testWidgets('al operador se le dice a quién pedírselo', (WidgetTester tester) async {
+      await abrir(tester, org: FakeZeroCloud.club, canales: <Channel>[conCuenta(lost: true)]);
+      expect(find.text('YouTube pide que un dueño lo vuelva a conectar.'), findsOneWidget);
+      expect(find.text('Volver a conectar'), findsNothing);
+    });
+
+    testWidgets('quitarlo dice que el permiso se retira', (WidgetTester tester) async {
+      await abrir(tester, canales: <Channel>[conCuenta()]);
+      await tester.tap(find.text('Quitar'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('lo retira en YouTube. Tus videos siguen allí.'), findsOneWidget);
+    });
   });
 }

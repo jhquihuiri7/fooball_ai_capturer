@@ -431,6 +431,12 @@ abstract class CaptureHostApi {
   @async
   Uint8List pickImage();
 
+  /// La página donde una plataforma pide permiso para usar un canal (C-03), en una sesión del
+  /// navegador del sistema, que comparte la de Safari. Devuelve la dirección con la que vuelve, que
+  /// empieza por [scheme], o vacía si se cierra. Falla (`sign_in`) si no se puede abrir.
+  @async
+  String openSignIn(String url, String scheme);
+
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   bool hasRigSecret();
 

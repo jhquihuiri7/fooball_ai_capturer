@@ -54,11 +54,27 @@ FakeZeroCloud canales() => FakeZeroCloud()
         keySince: DateTime.now().subtract(Duration(days: days)),
       ),
   ];
+
+/// Uno conectado con su cuenta y otro que perdió el permiso.
+List<Channel> conCuenta() => <Channel>[
+  for (final (String name, bool lost) in <(String, bool)>[('Liga en vivo', false), ('YouTube', true)])
+    Channel(
+      id: name,
+      platform: ChannelPlatform.youtube,
+      name: name,
+      host: '',
+      keySince: DateTime.now(),
+      byAccount: true,
+      lost: lost,
+    ),
+];
+
 /// La de la captura en curso: mientras prepara, pregunta cada poco y hay que cerrarla.
 BroadcastDesk? mesa;
 
-Widget transmision(List<Broadcast> matches) {
+Widget transmision(List<Broadcast> matches, [List<Channel>? channels]) {
   final FakeZeroCloud cloud = nubeConCanales(matches);
+  if (channels != null) cloud.connected = channels;
   final BroadcastDesk desk = mesa = BroadcastDesk(cloud, FakeZeroCloud.liga);
   return BroadcastPage(
     cloud: cloud,
@@ -127,10 +143,25 @@ void main() {
       org: FakeZeroCloud.liga.withBrand(const OrgBrand(primary: 0xFF0A1F5C, accent: 0xFFFFC400)),
     ),
     'canales': () => ChannelsPage(cloud: canales(), org: FakeZeroCloud.liga),
+    'canales-cuenta': () => ChannelsPage(cloud: canales()..connected = conCuenta(), org: FakeZeroCloud.liga),
+    'conectar-cuenta': () => ChannelForm(
+      cloud: canales(),
+      org: FakeZeroCloud.liga,
+      accounts: const <ChannelPlatform>{ChannelPlatform.youtube},
+    ),
     'conectar': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga),
     'tiktok': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga, channel: canales().connected.last),
     'transmision': () => transmision(<Broadcast>[]),
     'preparando': () => transmision(<Broadcast>[partido(BroadcastState.preparing)]),
+    'compartir': () => transmision(<Broadcast>[
+      Broadcast(
+        id: 'rig-01',
+        plan: partido(BroadcastState.ready).plan,
+        state: BroadcastState.ready,
+        links: const <String, String>{'y1': 'https://y.ejemplo/1'},
+      ),
+    ]),
+    'transmision-cuenta': () => transmision(<Broadcast>[], conCuenta()),
     'lista': () => transmision(<Broadcast>[partido(BroadcastState.ready)]),
     'partidos': () => MatchesPage(cloud: nubeConCanales(partidosHechos()), org: FakeZeroCloud.liga),
     'callado': () => transmision(<Broadcast>[partido(BroadcastState.live, server: BroadcastServer.silent)]),

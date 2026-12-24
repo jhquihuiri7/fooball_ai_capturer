@@ -174,6 +174,44 @@ void main() {
     expect('$solo', isNot(contains('k1')));
   });
 
+  test('conectar un canal con su cuenta, y saber si perdió el permiso', () async {
+    const Map<String, Object?> canal = <String, Object?>{
+      'id': 'c1',
+      'platform': 'youtube',
+      'name': 'Liga',
+      'host': '',
+      'changed_at': '2026-12-24T04:00:00Z',
+      'by_account': true,
+      'lost': false,
+    };
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+      (200, <String, Object?>{
+        'platforms': <String>['youtube', 'una-nueva'],
+      }),
+      (200, <String, Object?>{'url': 'https://plataforma.ejemplo/permiso?state=e1'}),
+      (200, <Object?>[canal]),
+      (200, <Object?>[<String, Object?>{...canal, 'lost': true}]),
+      (409, problema('connect_expired')),
+    ]);
+    final ZeroCloud cliente = nube.client();
+    expect(await cliente.accountPlatforms('a1'), <ChannelPlatform>{ChannelPlatform.youtube});
+    expect(
+      await cliente.startAccount('a1', ChannelPlatform.youtube),
+      'https://plataforma.ejemplo/permiso?state=e1',
+    );
+    final Channel nuevo = (await cliente.finishAccount('a1', 'e1', '4/0A')).single;
+    final DateTime hoy = DateTime.now();
+    expect((nuevo.byAccount, nuevo.lost, nuevo.isUsable(hoy)), (true, false, true));
+    final Channel perdido = (await cliente.channels('a1')).single;
+    expect((perdido.byAccount, perdido.lost, perdido.isUsable(hoy)), (true, true, false));
+    await expectLater(cliente.finishAccount('a1', 'e1', '4/0A'), falla('connect_expired', 'La frase de la nube.'));
+    expect(nube.asked.take(3), <String>[
+      'GET /v1/orgs/a1/channels/accounts Bearer permiso',
+      'POST /v1/orgs/a1/channels/accounts Bearer permiso {"platform":"youtube"}',
+      'POST /v1/orgs/a1/channels/accounts/finish Bearer permiso {"state":"e1","code":"4/0A"}',
+    ]);
+  });
+
   test('una transmisión, de principio a fin', () async {
     Map<String, Object?> partido(String state) => <String, Object?>{
       'id': 't1',
@@ -185,7 +223,11 @@ void main() {
     };
     final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
       (201, partido('draft')),
-      (200, partido('preparing')),
+      (200, <String, Object?>{
+        ...partido('preparing'),
+        'privacy': 'unlisted',
+        'links': <String, Object?>{'c1': 'https://y.ejemplo/1', 'c2': null},
+      }),
       (200, partido('ready')),
       (200, <String, Object?>{'v': 1, 'rig_id': 't1'}),
       (200, <String, Object?>{...partido('live'), 'server': 'replacing'}),
@@ -204,8 +246,11 @@ void main() {
     const List<String> uno = <String>['c1'];
     const BroadcastPlan plan = BroadcastPlan(title: ' Final ', kind: EventKind.volleyball, cameras: 2, channels: uno);
     expect((await cliente.createBroadcast('a1', plan)).plan.kind, EventKind.volleyball);
-    expect((await cliente.prepare('a1', 't1')).isRunning, isTrue);
-    expect((await cliente.broadcast('a1', 't1')).isReady, isTrue);
+    final Broadcast pedida = await cliente.prepare('a1', 't1');
+    expect((pedida.isRunning, pedida.plan.privacy), (true, BroadcastPrivacy.unlisted));
+    expect(pedida.links, <String, String>{'c1': 'https://y.ejemplo/1'});
+    final Broadcast lista = await cliente.broadcast('a1', 't1');
+    expect((lista.isReady, lista.plan.privacy, lista.links.isEmpty), (true, BroadcastPrivacy.public, true));
     expect(await cliente.access('a1', 't1'), '{"v":1,"rig_id":"t1"}');
     final Broadcast otro = await cliente.replaceServer('a1', 't1');
     expect((otro.isReady, otro.server, otro.isWaiting), (true, BroadcastServer.replacing, true));
