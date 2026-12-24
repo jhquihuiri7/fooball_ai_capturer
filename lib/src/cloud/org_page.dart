@@ -1,9 +1,11 @@
-/// Tu organización: entrar con una invitación, crear la tuya y elegir con cuál trabajas.
+/// Tu organización: sus canales, entrar con una invitación, crear la tuya y elegir con cuál
+/// trabajas.
 library;
 
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/login_page.dart' show AccountField, AccountMessage;
+import 'package:football_ai_capture/src/cloud/channels_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_action.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
@@ -77,6 +79,14 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
 
   List<Widget> _hub(Org org) => <Widget>[
     CloudText('Tu papel: ${org.role.toLowerCase()}.'),
+    const SizedBox(height: ZeroMetrics.cardGap),
+    CloudTile(
+      'Canales',
+      'YouTube, Facebook, TikTok: a dónde sale tu partido.',
+      () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ChannelsPage(cloud: widget.session.cloud, org: org)),
+      ),
+    ),
     const SizedBox(height: ZeroMetrics.cardGap),
     if (widget.session.orgs.length > 1)
       ZeroCard(

@@ -105,3 +105,29 @@ class CloudTile extends StatelessWidget {
     );
   }
 }
+
+/// Pregunta antes de algo que no se puede deshacer.
+Future<bool> confirmCloud(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required String yes,
+  String no = 'Cancelar',
+}) async {
+  final bool? sure = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext dialog) => AlertDialog(
+      title: Text(title),
+      content: Text(text),
+      actions: <Widget>[
+        TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(no)),
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(true),
+          style: TextButton.styleFrom(foregroundColor: ZeroColors.alarm),
+          child: Text(yes),
+        ),
+      ],
+    ),
+  );
+  return sure ?? false;
+}

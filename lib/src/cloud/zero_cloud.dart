@@ -8,7 +8,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:football_ai_capture/src/cloud/channel.dart';
+import 'package:football_ai_capture/src/cloud/cloud_failure.dart';
 import 'package:football_ai_capture/src/constants.dart';
+
+export 'package:football_ai_capture/src/cloud/channel.dart';
+export 'package:football_ai_capture/src/cloud/cloud_failure.dart';
 
 /// Un cliente de Zero: un club, una liga.
 class Org {
@@ -34,27 +39,6 @@ class Org {
   Map<String, Object?> toJson() => <String, Object?>{'id': id, 'name': name, 'role': isOwner ? 'owner' : 'operator'};
 }
 
-class CloudFailure implements Exception {
-  const CloudFailure(this.code, this.message);
-
-  const CloudFailure.offline()
-    : this('offline', 'No hay conexión con Zero. Revisa internet y vuelve a intentarlo.');
-
-  const CloudFailure.signedOut() : this('session_required', 'Inicia sesión para continuar.');
-
-  const CloudFailure.unexpected()
-    : this('unexpected', 'Zero no contestó bien. Prueba otra vez en unos minutos.');
-
-  /// Para que decida la app.
-  final String code;
-
-  /// Para quien la usa.
-  final String message;
-
-  @override
-  String toString() => 'CloudFailure($code)';
-}
-
 /// Todos los métodos lanzan [CloudFailure], y ninguna otra cosa.
 abstract interface class ZeroCloud {
   /// Las organizaciones de quien entró.
@@ -68,6 +52,14 @@ abstract interface class ZeroCloud {
 
   /// Borra lo que la nube guarda de quien llama. Va antes de borrar la cuenta.
   Future<void> forgetMe();
+
+  /// Los canales de la organización [org]. Los conecta y los quita el dueño.
+  Future<List<Channel>> channels(String org);
+
+  /// Saluda a la plataforma con la clave guardada, sin abrir ningún directo.
+  Future<ProbeResult> tryChannel(String org, String channel);
+
+  Future<void> disconnectChannel(String org, String channel);
 }
 
 /// El permiso de la sesión; con [fresh], uno recién hecho. Lanza [CloudFailure].
@@ -84,10 +76,7 @@ class HttpZeroCloud implements ZeroCloud {
   static const Set<String> _worthFreshToken = <String>{'session_required', 'email_not_verified'};
 
   @override
-  Future<List<Org>> orgs() async => switch (await _ask('GET', '/v1/orgs')) {
-    final List<Object?> found => found.map(Org.fromJson).toList(),
-    _ => throw const CloudFailure.unexpected(),
-  };
+  Future<List<Org>> orgs() => _list('/v1/orgs', Org.fromJson);
 
   @override
   Future<Org> acceptInvitation(String link) async =>
@@ -99,6 +88,21 @@ class HttpZeroCloud implements ZeroCloud {
 
   @override
   Future<void> forgetMe() => _ask('DELETE', '/v1/me');
+
+  @override
+  Future<List<Channel>> channels(String org) => _list('/v1/orgs/$org/channels', Channel.fromJson);
+
+  @override
+  Future<ProbeResult> tryChannel(String org, String channel) async =>
+      ProbeResult.fromJson(await _ask('POST', '/v1/orgs/$org/channels/$channel/probe'));
+
+  @override
+  Future<void> disconnectChannel(String org, String channel) => _ask('DELETE', '/v1/orgs/$org/channels/$channel');
+
+  Future<List<T>> _list<T>(String path, T Function(Object?) read) async => switch (await _ask('GET', path)) {
+    final List<Object?> found => found.map(read).toList(),
+    _ => throw const CloudFailure.unexpected(),
+  };
 
   Future<Object?> _ask(String method, String path, [Map<String, Object?>? body]) async {
     try {
