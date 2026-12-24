@@ -22,7 +22,7 @@ BANCO=${1:?el banco: decoder-bench, model-bench, director-bench, metal-bench…}
 DEVICE=${2:-8FBBECC4-5239-59C4-BE22-5EEFB5958863}   # el iPhone 17
 APP=com.logicielapplab.zero
 RAIZ=$(cd "$(dirname "$0")/.." && pwd)
-FLUTTER=${FLUTTER:-/Users/alexander/flutter_3.44.8/bin/flutter}
+FLUTTER=${FLUTTER:-/Users/alexander/flutter_3.47.9/bin/flutter}
 ESPERA_S=${ESPERA_S:-600}
 SALIDA=${SALIDA:-"$RAIZ/bench/$BANCO-$(date +%Y%m%d-%H%M)"}
 mkdir -p "$SALIDA"

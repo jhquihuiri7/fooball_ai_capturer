@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+23
 
 environment:
-  sdk: ^3.12.2
+  sdk: ^3.13.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -46,8 +46,7 @@ dependencies:
 
   # Las cuentas: correo y contraseña, Google y Apple, en el proyecto de Firebase `zero101`.
   # Apple va con el diálogo nativo dentro de firebase_auth; Google necesita su propio paquete.
-  # No subas a firebase_auth 7 con este Flutter: su SDK de iOS pide una dependencia que
-  # google_sign_in_ios solo admite desde la 6.4, que necesita Flutter 3.47.
+  # firebase_auth 7 pide google_sign_in_ios 6.4 o posterior: hay que subir los dos a la vez.
   firebase_core: ^4.15.1
   firebase_auth: ^6.7.1
   google_sign_in: ^7.2.0
