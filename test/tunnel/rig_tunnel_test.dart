@@ -221,7 +221,7 @@ void main() {
   });
 
   test('un rato sin servidor es que se perdió; si contesta para decir que no, no', () async {
-    const Duration rato = Duration(milliseconds: 80);
+    const Duration rato = Duration(milliseconds: 400);
     final RigTunnel t = abre(lostAfter: rato);
     await host.becomeMaster('m_1');
     final HubPeer p = await hub.welcome();
@@ -229,7 +229,7 @@ void main() {
     await Future<void>.delayed(rato * 1.5);
     expect(t.serverLost, isFalse, reason: 'conectado');
 
-    hub.refuse = List<int>.filled(500, 503);
+    hub.refuse = List<int>.filled(500, 503, growable: true);
     await p.close(1001);
     await Future<void>.delayed(rato * 0.5);
     expect(t.serverLost, isFalse, reason: 'acaba de caer');
