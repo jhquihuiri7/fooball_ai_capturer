@@ -1,16 +1,18 @@
-# Pruebas de los PR #1 y #2 en los dos iPhone
+# Pruebas de la versión 1.0.0 (201) en los dos iPhone
 
-Para Alexander. Se prueba la rama `feat/testflight-github`, que ya lleva los dos PR.
+Para Alexander. Esta versión lleva **todos los PR abiertos de la app**, así que se prueba una vez y vale para todos. Una
+hora en casa y, otro día, la cancha: `docs/PRUEBA-1X.md`.
 
 Cada línea es una prueba: lo que haces → lo que tiene que pasar. **Apunta solo las que fallen**, con su
 número (por ejemplo, B3), una captura y la hora, y pásaselas a Jhonatan.
 
 ## Antes de empezar
 
-- **No borres Zero de ningún iPhone.** Actualiza encima: el detector y la calibración viven dentro.
-- **Instalar:** abre TestFlight y actualiza Zero a la **1.0.0 (101)**. Es lo que se prueba aquí. Si algo
-  falla y necesitas transmitir, en TestFlight → Zero → *Compilaciones anteriores* puedes volver a la 23,
-  que caduca el 8 de febrero de 2027.
+- **No borres Zero de ningún iPhone.** Actualiza encima: la calibración y el emparejado viven dentro.
+- **Instalar:** abre TestFlight y actualiza Zero a la **1.0.0 (201)**, encima de la que haya. Si algo falla y
+  necesitas transmitir, en TestFlight → Zero → *Compilaciones anteriores* puedes volver a la 101, o a la 23, que caduca
+  el 8 de febrero de 2027.
+- Si ya habías empezado con la 101, no repitas lo que salió bien en **A** y **B**.
 - **Pon en privado el directo de YouTube del VPS.** El VPS emite en cuanto llega el programa, también en
   un ensayo.
 - Los dos iPhone con internet, el VPS encendido y el QR Soporte de `/pair` recién abierto: caduca a las
@@ -35,6 +37,9 @@ En esta lista, el **principal** es el 17 (IZQUIERDA, «Este móvil dirige») y e
   Esa cuenta ya no entra.
 - **A10.** «Continuar sin cuenta» → Llegas a «¿Qué vas a transmitir?». Cierra y abre: no vuelve a pedir
   cuenta.
+- **A11.** Toca la persona, arriba a la derecha, y abajo del todo «Términos, privacidad y licencias» → Dice **Versión 1.0.0
+  (201)**. En «Licencias» sale una lista larga, y se abre cualquiera. Los términos y la privacidad todavía no salen: es lo
+  esperado.
 
 ## B. Dar de alta los dos iPhone · los dos en la mano
 
@@ -54,14 +59,17 @@ En los dos: Fútbol, su lado y «Enlace y emisión» → **Aware**.
 ## C. Transmitir con los dos · en el soporte
 
 - **C1.** En el principal, «Escanear QR Soporte». «Abrir cámara» en los dos → Llegan a **LISTA**, con
-  Enlace conectado y, en Soporte, «VPS: conectado». Puede tardar 3 minutos: no toques nada.
-- **C2.** Mira el otro, que nunca escaneó el QR Soporte → También dice «VPS: conectado».
+  Enlace conectado y, en Soporte, «Servidor: conectado». Puede tardar 3 minutos: no toques nada.
+- **C2.** Mira el otro, que nunca escaneó el QR Soporte → También dice «Servidor: conectado».
+- **C2b.** En el principal, la tarjeta **Antes de emitir** → Internet, Batería, Espacio y Servidor, cada una con su
+  punto de color. Apunta lo que dice de la subida y compáralo con un test de velocidad en la misma red.
 - **C3.** Pulsa **EMITIR** mientras el otro dice «AJUSTANDO FASE» → El otro pasa a EMITIENDO. Con
   **PARAR** se paran los dos.
-- **C4.** EMITIR 10 minutos seguidos → Llega a YouTube, y en Programa la fila Detector sube en los dos.
+- **C4.** EMITIR 10 minutos seguidos → Llega a YouTube, y en Programa la fila Detector sube en los dos. Ese detector
+  es nuevo y va dentro de la app: fíjate en si los iPhone se calientan más que antes.
 - **C5.** Emitiendo, cierra Zero en el principal → En unos segundos, el otro avisa: «No responde ni por el
-  enlace ni por internet…». **No toma el mando: es lo esperado.** Abre Zero en el principal, «Abrir
-  cámara» y EMITIR → Vuelve al aire.
+  enlace ni por internet…». **No toma el mando: es lo esperado.** Abre Zero en el principal → Pregunta «Zero se cerró
+  mientras transmitías». «Volver al aire» → Vuelve sola, con el marcador como estaba.
 - **C6.** Si hay un tercer iPhone con Zero: Fútbol, «Solo mando, sin cámara», y escanea el **QR MANDO** del
   principal. Quítale la Wi-Fi y suma un gol → El marcador cambia en el principal.
 
@@ -71,5 +79,9 @@ En los dos: Fútbol, su lado y «Enlace y emisión» → **Aware**.
 
 ## Para cerrar
 
-Con A, B, C y D bien, Jhonatan decide si se fusionan, en orden: #1, #2 y #3. Mientras tanto, no uses esta
-versión en un partido de verdad.
+Con A, B, C y D bien, y la cancha después, Jhonatan decide si se fusionan los PR. Mientras tanto, no uses esta versión en
+un partido de verdad.
+
+**Lo que esta versión lleva y todavía no se puede probar,** porque falta encender la parte de internet: canales de YouTube
+y Facebook, transmitir sin QR, la marca de cada liga, juntar los dos iPhone con un solo botón e invitar a gente. Las
+pantallas están; al usarlas dirán qué falta.
