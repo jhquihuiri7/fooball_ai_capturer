@@ -240,6 +240,46 @@ void main() {
       expect(find.byKey(const Key('clave')), findsOneWidget);
     });
 
+    testWidgets('de Facebook quedan todas las páginas que se marcaron', (WidgetTester tester) async {
+      final FakeZeroCloud cloud = await abrir(tester);
+      Channel pagina(String id, String name) => Channel(
+        id: id,
+        platform: ChannelPlatform.facebook,
+        name: name,
+        host: '',
+        keySince: DateTime.now(),
+        byAccount: true,
+      );
+      cloud
+        ..accounts = ChannelPlatform.values.toSet()
+        ..linked = <Channel>[pagina('p1', 'Liga Barrial'), pagina('p2', 'Copa Norte')];
+      // Los botones salen con lo que diga la nube la próxima vez que se cargue.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ChannelsPage(
+            cloud: cloud,
+            org: FakeZeroCloud.liga,
+            openSignIn: (_, _) async => 'zero-canal://vuelta?state=e1&code=c0d1g0',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Conectar un canal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Facebook'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('100 seguidores'), findsOneWidget);
+      await tester.tap(find.text('Conectar con Facebook'));
+      await tester.pumpAndSettle();
+      expect(find.text('Liga Barrial'), findsOneWidget);
+      expect(find.text('Copa Norte'), findsOneWidget);
+      await tester.ensureVisible(find.text('Quitar').first);
+      await tester.tap(find.text('Quitar').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Integraciones comerciales'), findsOneWidget);
+    });
+
     testWidgets('TikTok no se conecta con su cuenta', (WidgetTester tester) async {
       await abrir(tester);
       await tester.tap(find.text('Conectar un canal'));
