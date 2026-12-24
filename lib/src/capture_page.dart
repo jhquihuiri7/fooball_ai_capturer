@@ -196,6 +196,7 @@ class _CapturePageState extends State<CapturePage> {
       onReplica: _session.onReplica,
       telemetry: _tunnelTelemetry,
       detecting: () => (_session.program?.detectorRuns ?? 0) > 0,
+      emitting: () => _session.recording && _session.programMode,
       adPacks: _adPacks,
     );
   }

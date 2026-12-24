@@ -31,6 +31,7 @@ void main() {
   RigTunnel? tunnel;
   bool esclavo = false;
   bool enlace = true;
+  bool emite = false;
   StateReplica? pizarra;
   final List<String> llegadas = <String>[];
 
@@ -39,6 +40,7 @@ void main() {
     hub = await FakeHub.start();
     esclavo = false;
     enlace = true;
+    emite = false;
     pizarra = null;
     llegadas.clear();
     host = MasterHost(
@@ -72,6 +74,7 @@ void main() {
     replica: () => pizarra,
     onReplica: llegadas.add,
     telemetry: () => <String, Object?>{'battery_pct': 80},
+    emitting: () => emite,
     connect: (_, Map<String, String> h) => WebSocket.connect('${hub.url}', headers: h),
     retryUnit: const Duration(milliseconds: 5),
   );
@@ -106,6 +109,49 @@ void main() {
     // Un gol puesto en la LAN llega solo al VPS.
     host.engine!.apply('match/goal', <String, Object?>{'team': 'away', 'delta': 1, 'expect': 0});
     expect(((await p.next('state')).data['away']! as Map<String, Object?>)['goals'], 1);
+  });
+
+  group('EMITIR y la salida al aire (NUBE-21)', () {
+    Map<String, Object?> rele({required bool alAire}) =>
+        <String, Object?>{'streaming': alAire, 'can_stream': true, 'destinations': <Object?>[]};
+
+    test('EMITIR lo pone al aire en cuanto el VPS dice que tiene relé, y PARAR lo quita', () async {
+      final RigTunnel t = abre();
+      await host.becomeMaster('m_1');
+      final HubPeer p = await hub.welcome();
+      emite = true;
+      t.update();
+      p.send('relay_state', rele(alAire: false));
+      TunnelMessage orden = await p.next('relay_command');
+      expect(orden.data['action'], 'start');
+
+      // Si el VPS no puede, se repite solo.
+      p.respond(orden.id, 503, <String, Object?>{'status': 503, 'detail': 'el relé no corre'});
+      orden = await p.next('relay_command');
+      expect(orden.data['action'], 'start');
+      p
+        ..send('relay_state', rele(alAire: true))
+        ..respond(orden.id, 200, rele(alAire: true))
+        // Alguien lo quita desde un mando: así se queda. Lo siguiente es el PARAR.
+        ..send('relay_state', rele(alAire: false));
+      await Future<void>.delayed(tunnelTelemetryInterval * 1.5);
+      emite = false;
+      t.update();
+      expect((await p.next('relay_command')).data['action'], 'stop');
+    });
+
+    test('un esclavo que toma el relevo no vuelve a poner al aire lo que se quitó', () async {
+      final RigTunnel t = abre();
+      emite = true; // el esclavo también graba su parte
+      t.update();
+      await host.becomeMaster('m_1');
+      final HubPeer p = await hub.welcome();
+      p.send('relay_state', rele(alAire: false));
+      await Future<void>.delayed(tunnelTelemetryInterval * 1.5);
+      emite = false;
+      t.update();
+      expect((await p.next('relay_command')).data['action'], 'stop');
+    });
   });
 
   test('con el túnel, el QR Mando lleva también la dirección del VPS; sin él, no', () async {

@@ -1,12 +1,14 @@
 /// La pestaña Partido del maestro (IOS-87): la misma pantalla, sobre el partido del motor.
 library;
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/master_board.dart';
 import 'package:football_ai_capture/src/match_state.dart';
+import 'package:football_ai_capture/src/server/api_server.dart';
 import 'package:football_ai_capture/src/server/match_engine.dart';
 
 class _Reloj implements MatchTimeSource {
@@ -26,12 +28,14 @@ void main() {
   late MatchEngine m;
   late MasterBoard b;
   late int avisos;
+  RelayCommand? rele;
 
   setUp(() {
     dir = Directory.systemTemp.createTempSync('ios87');
     reloj = _Reloj();
     m = MatchEngine.open(file: File('${dir.path}/match.json'), time: reloj, random: Random(1));
-    b = MasterBoard(m);
+    rele = null;
+    b = MasterBoard(m, relay: () => rele);
     avisos = 0;
     b.addListener(() => avisos++);
   });
@@ -64,10 +68,39 @@ void main() {
     b.setFormation('4-3-3');
     expect(b.message, contains('no tiene alineacion'));
     b.toggleStreaming();
-    expect(b.message, contains('sin tunel'));
+    expect(b.message, contains('sin túnel'));
     expect(b.canStream, isFalse);
     b.addGoal(MatchTeam.home, 1);
     expect(b.message, isNull, reason: 'la siguiente que va bien lo borra');
+  });
+
+  test('salir al aire va al relé del VPS, y se cuenta lo que conteste', () async {
+    final List<String> pedidas = <String>[];
+    final Completer<void> vuelta = Completer<void>();
+    rele = (String accion) {
+      pedidas.add(accion);
+      return vuelta.future;
+    };
+    b
+      ..toggleStreaming()
+      ..toggleStreaming(); // mientras va y vuelve, otro toque no pide nada
+    expect(pedidas, <String>['start']);
+    expect(b.busy, isTrue);
+    expect(b.streaming, isFalse, reason: 'lo dice el VPS, no el botón');
+    m.setRelay(streaming: true, canStream: true);
+    vuelta.complete();
+    await pumpEventQueue();
+    expect((b.busy, b.streaming, b.message), (false, true, null));
+
+    rele = (String accion) async => throw OrderError(503, 'el relé no corre');
+    b.toggleStreaming();
+    await pumpEventQueue();
+    expect(b.message, 'el relé no corre');
+    rele = (_) async => throw TimeoutException('tarde');
+    b.toggleStreaming();
+    await pumpEventQueue();
+    expect(b.message, contains('no contestó a tiempo'));
+    expect(b.busy, isFalse);
   });
 
   test('la alineación guardada se ve, se recoloca y sale al aire', () {

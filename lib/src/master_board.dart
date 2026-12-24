@@ -5,26 +5,36 @@
 /// `expect`, pero sin red ni token. Así la pantalla del maestro, el panel local y los
 /// mandos nunca enseñan dos partidos distintos. Lo que el motor rechaza queda en
 /// [message], con sus palabras.
+///
+/// Salir al aire es lo único que no hace el motor: el relé está en el VPS, y la orden va por
+/// el túnel, igual que la de un mando de la LAN (NUBE-21).
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/match_board.dart';
 import 'package:football_ai_capture/src/match_state.dart';
+import 'package:football_ai_capture/src/server/api_server.dart';
 import 'package:football_ai_capture/src/server/lineups.dart';
 import 'package:football_ai_capture/src/server/match_engine.dart';
 
 class MasterBoard extends ChangeNotifier implements MatchBoard {
-  MasterBoard(this.engine) {
+  MasterBoard(this.engine, {this.relay}) {
     _sub = engine.changes.listen((_) => _changed());
     _changed();
   }
 
   final MatchEngine engine;
+
+  /// La orden al relé por el túnel; null, o que devuelva null, si no hay túnel.
+  final RelayCommand? Function()? relay;
   late final StreamSubscription<void> _sub;
+  bool _asking = false;
+  bool _disposed = false;
   MatchTeam _lineupTeam = MatchTeam.home;
   String? _message;
   Timer? _ticker;
@@ -91,9 +101,9 @@ class MasterBoard extends ChangeNotifier implements MatchBoard {
     return engine.streaming ? 'emitiendo desde este móvil' : 'preparado en este móvil';
   }
 
-  /// Las órdenes se aplican en el acto: nunca hay una en camino.
+  /// Las del motor se aplican en el acto. La que tarda es la del relé, que va al VPS y vuelve.
   @override
-  bool get busy => false;
+  bool get busy => _asking;
 
   @override
   bool get confirmsDestructive => true;
@@ -132,7 +142,33 @@ class MasterBoard extends ChangeNotifier implements MatchBoard {
   });
 
   @override
-  void toggleStreaming() => _order(engine.streaming ? 'stream/stop' : 'stream/start', const <String, Object?>{});
+  void toggleStreaming() => unawaited(_askRelay(engine.streaming ? 'stop' : 'start'));
+
+  /// `streaming` no se toca aquí: lo cambia el `relay_state` que manda el VPS al aplicarlo.
+  Future<void> _askRelay(String action) async {
+    if (_asking) {
+      return;
+    }
+    _asking = true;
+    notifyListeners();
+    try {
+      final RelayCommand? tunel = relay?.call();
+      if (tunel == null) {
+        throw OrderError(HttpStatus.serviceUnavailable, 'sin túnel al relé: no se puede emitir');
+      }
+      await tunel(action);
+      _message = null;
+    } on OrderError catch (error) {
+      _message = error.message;
+    } on TimeoutException {
+      _message = 'el relé no contestó a tiempo: mira si está al aire antes de repetir';
+    } finally {
+      _asking = false;
+    }
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
 
   /// Qué alineación se mira: es de esta pantalla, no del partido.
   @override
@@ -174,6 +210,7 @@ class MasterBoard extends ChangeNotifier implements MatchBoard {
 
   @override
   void dispose() {
+    _disposed = true;
     _ticker?.cancel();
     unawaited(_sub.cancel());
     super.dispose();
