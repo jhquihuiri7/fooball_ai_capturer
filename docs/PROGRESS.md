@@ -12,6 +12,26 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-03 — nueva transmisión, y el acceso sin QR · 🚧 @ESTADOA03@; falta en los iPhone
+
+Con una organización, el inicio lleva a preparar la transmisión: título, canales y uno o dos iPhone.
+
+- **«Preparar» enciende el servidor** y la pantalla espera a que conteste. «Abrir la cámara» guarda el acceso en el
+  iPhone, igual que el QR Soporte, y va a la cámara con lo justo: con un iPhone, la calidad; con dos, el lado y el
+  enlace. EMITIR es el de siempre.
+- **Si la app se cierra o la preparó otra persona,** el inicio enseña la que está en marcha y vuelve a ella.
+- **«Terminar el partido»** apaga el servidor y borra el acceso de ese iPhone.
+- **El QR Soporte sigue,** en «Solo grabar, o usar un QR Soporte» y para quien no tiene cuenta.
+- **El segundo iPhone usa siempre el acceso del principal** y lo devuelve al cerrar la cámara. Antes se quedaba con el
+  suyo si caducaba más tarde, y al tomar el relevo podía publicar en el servidor de otro partido (hallazgo del ADR
+  0038).
+- La privacidad no se pregunta todavía: con una clave, la pone cada plataforma. Llega con C-03 y C-04.
+
+**Comprobado:** @COMPROBADOA03@ **Sin probar** en un iPhone ni con un servidor de verdad: la nube de ensayo todavía no
+enciende ninguno (N-04).
+
+**Siguiente paso:** A-04, la lista previa y el estado de cada canal.
+
 ## 2026-12-24 · A-02 y C-05 — los canales · 🚧 @ESTADOA02@; falta en los iPhone
 
 En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
@@ -25,8 +45,6 @@ En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
 
 **Comprobado:** @COMPROBADOA02@ **Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad.
 Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
-
-**Siguiente paso:** A-03, crear la transmisión y recibir el acceso sin QR.
 
 ## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 @ESTADOA01@; falta en los iPhone
 

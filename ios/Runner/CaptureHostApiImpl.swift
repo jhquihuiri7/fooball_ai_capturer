@@ -186,22 +186,23 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
     // MARK: - Emparejado con el VPS por el QR Soporte (IOS-68, ADR 0022 §3)
 
     func loadVpsPairing() throws -> String {
-        try KeychainText.vpsPairing.read() ?? ""
+        // Sin enlace abierto no hay principal: lo que prestó en otra captura ya no vale (A-03).
+        if link == nil { try VpsPairingKeychain.access.giveBack() }
+        return try VpsPairingKeychain.access.current() ?? ""
     }
 
     /// Solo entra en el Keychain un QR Soporte que se lee: el error dice qué campo falla,
     /// nunca su valor. La caducidad del `rig_key` la mira Dart al escanear.
     func saveVpsPairing(pairing: String) throws {
         do {
-            _ = try VpsPairing.parse(pairing)
-        } catch {
+            try VpsPairingKeychain.access.save(pairing)
+        } catch let error as VpsPairingError {
             throw PigeonError(code: "vps_pairing", message: "\(error)", details: nil)
         }
-        try KeychainText.vpsPairing.write(pairing.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     func clearVpsPairing() throws {
-        try KeychainText.vpsPairing.delete()
+        try VpsPairingKeychain.access.clear()
     }
 
     // MARK: - El alta del otro móvil por QR (IOS-97, ADR 0023 §3)
@@ -316,6 +317,7 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
     func startLink(role: CameraRole, prefersMaster: Bool, mode: LinkMode) throws {
         stopProgramRun()
         link?.stop()
+        try? VpsPairingKeychain.access.giveBack()
         let link: PeerLinking
         // El entorno de los bancos (RIG_LINK_MULTIPEER, RIG_LINK_INTERFACE) manda; sin él,
         // lo elegido en la pantalla.
@@ -377,14 +379,12 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
                     NSLog("[enlace] la geometría %@ del otro móvil no vale: %@", nombre, "\(error)")
                 }
             }
-            // IOS-97: el maestro le pasa su QR Soporte del VPS, sellado, al enlazar.
-            nw.session.localCredentials = { try? KeychainText.vpsPairing.read() }
+            // IOS-97: el maestro le pasa su QR Soporte del VPS, sellado, al enlazar. Manda siempre el
+            // suyo: el de este móvil puede ser de otro partido (A-03).
+            nw.session.localCredentials = { try? VpsPairingKeychain.access.current() }
             nw.session.onCredentials = { texto in
                 do {
-                    let suyo = try VpsPairing.parse(texto, nowS: Int64(Date().timeIntervalSince1970))
-                    // Lo de este móvil, si es más reciente, se queda.
-                    if let mio = try? VpsPairingKeychain.load(), mio.rigKeyExpiresS >= suyo.rigKeyExpiresS { return }
-                    try KeychainText.vpsPairing.write(texto)
+                    try VpsPairingKeychain.access.borrow(texto, nowS: Int64(Date().timeIntervalSince1970))
                     NSLog("[enlace] credenciales del VPS recibidas del maestro")
                 } catch {
                     NSLog("[enlace] las credenciales del VPS del maestro no valen: %@", "\(error)")
@@ -522,6 +522,7 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
         ThumbHub.shared.stop()
         link?.stop()
         link = nil
+        try? VpsPairingKeychain.access.giveBack()
         engine.rigClock = nil
         AdHub.clock = nil
         engine.onLookLocked = nil
@@ -793,8 +794,10 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
 /// `srt` es el `ProgramSrtTarget` del programa. `nil` si no hay; no mira la caducidad del
 /// `rig_key`, que no afecta al SRT.
 enum VpsPairingKeychain {
+    static let access = ServerAccess(own: KeychainText.vpsPairing, borrowed: KeychainText.vpsBorrowed)
+
     static func load() throws -> VpsPairing? {
-        guard let texto = try KeychainText.vpsPairing.read() else { return nil }
+        guard let texto = try access.current() else { return nil }
         return try VpsPairing.parse(texto)
     }
 }
@@ -870,11 +873,14 @@ extension Notification.Name {
 ///
 /// El QR Soporte va en `football-ai.vps` / `soporte`, en UTF-8, el JSON del QR tal cual
 /// (sin espacios alrededor): es el formato que leen IOS-56 e IOS-65.
-struct KeychainText {
+struct KeychainText: TextStore {
     static let panelPairing = KeychainText(account: "panel", what: "el emparejamiento con el panel")
     static let operatorPin = KeychainText(account: "pin-operador", what: "el PIN del operador")
     static let vpsPairing = KeychainText(service: "football-ai.vps", account: "soporte",
                                          what: "el emparejado con el VPS")
+    /// El del maestro, mientras este móvil es el segundo del soporte (A-03).
+    static let vpsBorrowed = KeychainText(service: "football-ai.vps", account: "prestado",
+                                          what: "el emparejado que presta el maestro")
     static let serverHost = KeychainText(service: "football-ai.servidor", account: "host",
                                          what: "el servidor")
     /// El secreto del soporte S en base64 (ADR 0023 §3): del QR de alta (IOS-97) o del banco.
