@@ -156,11 +156,11 @@ void main() {
       await tester.tap(find.text('Cable'));
       await tester.pumpAndSettle();
       expect(find.text('1×'), findsOneWidget, reason: 'la píldora de la lente sale también con dos móviles');
-      expect(find.text(rigLensNote), findsNothing, reason: 'con la ultra no hay nada que avisar');
-      await tester.ensureVisible(find.text('1×'));
-      await tester.tap(find.text('1×'));
+      expect(find.text(rigLensNote), findsOneWidget, reason: 'se empieza a 1× (IOS-131), que pide juntarlos');
+      await tester.ensureVisible(find.text('0,5×'));
+      await tester.tap(find.text('0,5×'));
       await tester.pumpAndSettle();
-      expect(find.text(rigLensNote), findsOneWidget);
+      expect(find.text(rigLensNote), findsNothing, reason: 'con la ultra no hay nada que avisar');
     });
 
     testWidgets('lo primero que se pide es el lado', (WidgetTester tester) async {

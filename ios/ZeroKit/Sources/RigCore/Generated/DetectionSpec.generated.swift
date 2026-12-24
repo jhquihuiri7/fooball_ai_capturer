@@ -30,6 +30,14 @@ public enum DetectionSpec {
     /// (Python: `PLAYER_BAND_SCALE`.)
     public static let playerBandScale: Double = 0.5
 
+    /// Grados por encima del horizonte donde empieza la franja sin calibración del campo
+    /// (`band_from_rig`). Desde un soporte más alto que los jugadores ninguna cabeza pasa del
+    /// horizonte: el margen es para el grado que falla el acelerómetro y para el alabeo, que en
+    /// las esquinas mueve el horizonte (5 grados de alabeo, 3,5 a 1x). Quien mida un alabeo
+    /// mayor pide más margen.
+    /// (Python: `BAND_HORIZON_MARGIN_DEG`.)
+    public static let bandHorizonMarginDeg: Double = 5.0
+
     /// Hz. Frecuencia objetivo del detector de jugadores: 1 de cada 4 fotogramas a
     /// 30 fps (ADR 0020). El escalón L1 de la escalera térmica la baja a 5 Hz (IOS-06).
     /// (Python: `PLAYER_TARGET_HZ`.)
