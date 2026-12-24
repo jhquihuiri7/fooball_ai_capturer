@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
+import 'package:football_ai_capture/src/cloud/org_on_air.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_page.dart';
+import 'package:football_ai_capture/src/role_page.dart';
 import 'package:football_ai_capture/src/theme/zero_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,6 +58,9 @@ void main() {
       expect(texto(sobra), findsNothing, reason: sobra);
     }
     expect(texto('Aware'), findsOneWidget);
+    final OrgOnAir quien = tester.widget<RolePage>(find.byType(RolePage)).onAir!;
+    expect(quien.org.name, 'Liga Barrial');
+    expect(quien.replaceServer, isNotNull);
   });
 
   testWidgets('con un iPhone, la cámara no pregunta por el lado', (WidgetTester tester) async {
@@ -73,10 +78,14 @@ void main() {
     expect(find.text('Nueva transmisión'), findsOneWidget);
     await tocar(tester, 'Solo grabar, o usar un QR Soporte');
     expect(texto('Escanear QR Soporte'), findsOneWidget);
+    final OrgOnAir quien = tester.widget<RolePage>(find.byType(RolePage)).onAir!;
+    expect(quien.org.name, 'Liga Barrial', reason: 'el gráfico es el suyo aunque no salga por la nube');
+    expect(quien.replaceServer, isNull);
 
     await tester.pumpWidget(const SizedBox());
     await abrirInicio(tester, account: FakeAccountService());
     await tocar(tester, 'FÚTBOL');
     expect(texto('Escanear QR Soporte'), findsOneWidget);
+    expect(tester.widget<RolePage>(find.byType(RolePage)).onAir, isNull, reason: 'sin cuenta, Gala Sports');
   });
 }

@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
@@ -21,6 +22,7 @@ void main() {
     saveVideo: true,
     rigId: 'rig-01',
     inCloud: true,
+    org: const Org(id: 'a1', name: 'Liga', isOwner: false, brand: OrgBrand(primary: 0xFFE3141F, logo: 'aabbccdd')),
     since: empezo,
   );
 
@@ -32,6 +34,7 @@ void main() {
     expect((leido.resolution, leido.zoom), (ProgramResolution.p720, 0.5));
     expect((leido.directs, leido.saveVideo, leido.inCloud), (true, true, true));
     expect((leido.rigId, leido.since), ('rig-01', empezo));
+    expect(leido.org?.toJson(), final4.org?.toJson(), reason: 'vuelve con su marca, aunque no haya internet');
     await OnAirMemory.forget();
     expect(await OnAirMemory.load(empezo), isNull);
   });

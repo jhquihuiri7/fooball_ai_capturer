@@ -40,9 +40,16 @@ class StripTexts {
     }
   }
 
-  /// Los de partida, mientras el operador no los cambie.
-  factory StripTexts.defaults() =>
-      StripTexts(title: OverlaySpec.stripTitleDefault, subtitle: OverlaySpec.stripSubtitleDefault);
+  /// Los de partida, mientras el operador no los cambie. El título es el nombre de la organización
+  /// que transmite ([broadcaster]); sin ella, el de Gala Sports.
+  factory StripTexts.defaults([String? broadcaster]) {
+    final String title = broadcaster ?? OverlaySpec.stripTitleDefault;
+    final int max = OverlaySpec.strip['title_max_chars']!;
+    return StripTexts(
+      title: title.length > max ? title.substring(0, max).trim() : title,
+      subtitle: OverlaySpec.stripSubtitleDefault,
+    );
+  }
 
   /// Lee `{"title", "subtitle"}` (enmienda del ADR 0027 del 2026-10-16); [GraphicsError] si
   /// no vale.
@@ -305,11 +312,11 @@ T? _parte<T>(T Function() leer) {
 class GraphicsStore {
   /// Lee lo guardado en `directory`; un fichero roto no impide arrancar: se empieza con
   /// los textos de partida y sin icono.
-  GraphicsStore(this.directory) {
+  GraphicsStore(this.directory, {String? broadcaster}) : strip = StripTexts.defaults(broadcaster) {
     final File f = _file;
     final Object? json = f.existsSync() ? _parte(() => jsonDecode(f.readAsStringSync())) : null;
     if (json is Map<String, Object?>) {
-      strip = _parte(() => StripTexts.fromJson(json['strip'])) ?? StripTexts.defaults();
+      strip = _parte(() => StripTexts.fromJson(json['strip'])) ?? strip;
       final Object? tipo = json['icon_mime'];
       iconMime = tipo is String && iconFile.existsSync() ? tipo : null;
       final Object? jornada = json['fixtures'];
@@ -625,7 +632,7 @@ class GraphicsStore {
   }
 
   final Directory directory;
-  StripTexts strip = StripTexts.defaults();
+  StripTexts strip;
 
   /// `image/png` o `image/jpeg` si hay icono; null si no.
   String? iconMime;

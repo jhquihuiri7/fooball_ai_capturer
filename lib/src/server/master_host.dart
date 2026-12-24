@@ -35,6 +35,14 @@ import 'package:football_ai_capture/src/server/rig_time.dart';
 /// padre es el contenedor. Sin depender de HOME ni de path_provider.
 String appDocumentsPath() => '${Directory.systemTemp.parent.path}/Documents';
 
+/// La carpeta del partido. Cada organización tiene la suya: lleva el icono, los escudos y los textos
+/// de su campeonato, y no pueden salir en el de otra (A-05).
+Directory matchDirectoryOf(String? org) =>
+    Directory('${appDocumentsPath()}/$matchDirectoryName${org == null ? '' : '-$org'}');
+
+/// Los logos de las organizaciones (`BrandShelf`).
+Directory brandDirectory() => Directory('${appDocumentsPath()}/$brandDirectoryName');
+
 /// Nombre del fichero del partido en la carpeta del maestro.
 const String matchFileName = 'match.json';
 
@@ -124,6 +132,7 @@ class MasterHost extends ChangeNotifier {
     this.camera,
     this.reportState,
     this.eventKind = EventKind.football,
+    this.broadcaster,
   }) : wallS = wallS ?? _wallClockS,
        _time = time ?? StopwatchTimeSource(),
        _monotonic = Stopwatch()..start();
@@ -133,6 +142,9 @@ class MasterHost extends ChangeNotifier {
 
   /// Lo que se transmite (ADR 0031): lo eligió quien abrió la cámara.
   final EventKind eventKind;
+
+  /// El nombre de la organización que transmite, para la franja sin textos propios.
+  final String? broadcaster;
 
   /// El secreto del mando de un partido, ya derivado en nativo; vacío sin secreto.
   final Future<String> Function(String matchId) controlSecret;
@@ -311,6 +323,7 @@ class MasterHost extends ChangeNotifier {
       freeBytes: freeDiskBytes,
       localRecording: localRecording,
       eventKind: eventKind,
+      broadcaster: broadcaster,
     );
     try {
       return (abre(), null);

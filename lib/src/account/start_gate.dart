@@ -12,10 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/account_service.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
+import 'package:football_ai_capture/src/cloud/brand_shelf.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/onboarding/onboarding_page.dart';
+import 'package:football_ai_capture/src/server/master_host.dart' show brandDirectory;
 import 'package:football_ai_capture/src/theme/zero_mark.dart';
 
 /// Quien eligió seguir sin cuenta no vuelve a ver la pantalla en cada arranque.
@@ -85,7 +87,7 @@ class _StartGateState extends State<StartGate> {
       _skipped = skipped;
       _welcome = welcome;
       _account = account;
-      _cloud = account == null || cloud == null ? null : CloudSession(account, cloud);
+      _cloud = account == null || cloud == null ? null : CloudSession(account, cloud, shelf: BrandShelf(brandDirectory()));
     });
   }
 

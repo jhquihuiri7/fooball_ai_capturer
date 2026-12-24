@@ -13,6 +13,7 @@ import 'package:football_ai_capture/src/generated/overlay_spec.g.dart';
 import 'package:football_ai_capture/src/match_state.dart';
 import 'package:football_ai_capture/src/panel_match.dart';
 import 'package:football_ai_capture/src/server/graphics_store.dart';
+import 'package:football_ai_capture/src/server/master_host.dart' show matchDirectoryOf;
 import 'package:football_ai_capture/src/server/match_engine.dart';
 
 import 'mp4_fixture.dart';
@@ -251,6 +252,20 @@ void main() {
       expect(m.captionOnAir, isNull);
       expect(GraphicsStore(dir).captions.map((CaptionPreset c) => c.name), <String>['A', 'B']);
     });
+  });
+
+  test('la franja sin textos propios lleva el nombre de quien transmite (A-05)', () {
+    final Directory vacia = Directory.systemTemp.createTempSync('marca');
+    addTearDown(() => vacia.deleteSync(recursive: true));
+    expect(GraphicsStore(vacia).strip.title, OverlaySpec.stripTitleDefault);
+    expect(GraphicsStore(vacia, broadcaster: 'Liga Barrial').strip.title, 'Liga Barrial');
+    final String largo = 'Club ' * 12;
+    final String cabe = GraphicsStore(vacia, broadcaster: largo).strip.title;
+    expect(cabe.length, lessThanOrEqualTo(OverlaySpec.strip['title_max_chars']!));
+    expect(largo, startsWith(cabe));
+    // Cada organización, su carpeta: el icono y los escudos de una no salen en el partido de otra.
+    expect(matchDirectoryOf('a1').path, isNot(matchDirectoryOf('b2').path));
+    expect(matchDirectoryOf(null).path, endsWith('/$matchDirectoryName'));
   });
 
   group('el partido de la jornada (ADR 0032)', () {

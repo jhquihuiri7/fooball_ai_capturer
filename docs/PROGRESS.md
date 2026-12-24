@@ -12,6 +12,20 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-05, tercera parte — cada organización emite con su marca · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+- **Los colores** llegan de Zero Nube con la organización. **El logo** se baja al elegirla y se queda en el iPhone: en la
+  cancha puede no haber internet. Si el nuevo no se pudo bajar, va el de antes.
+- **Con cuenta, siempre es la suya,** también si transmite con un QR Soporte. Sin cuenta sigue Gala Sports, como hoy.
+- **Cada organización tiene su carpeta del partido:** el icono de la copa, los escudos, la jornada y los textos de una no
+  pueden salir en el video de otra. El que ya usaba la app sin cuenta empieza una carpeta nueva al entrar con ella.
+- La franja sin textos propios lleva el nombre de la organización.
+- Al volver al aire (A-06), sale con la misma marca.
+
+**Comprobado:** `dart` (819 pruebas), `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone.
+
+**Queda fuera:** la pantalla para elegir los colores y el logo, que es lo siguiente, y los anuncios, que siguen en el VPS.
+
 ## 2026-12-24 · A-05, segunda parte — el logo de la organización y la marca de Zero · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 - **El logo de quien transmite** va donde iba el de Gala Sports: la esquina, el entretiempo y la repetición. Si la

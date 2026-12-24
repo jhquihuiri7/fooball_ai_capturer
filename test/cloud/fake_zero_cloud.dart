@@ -40,6 +40,11 @@ class FakeZeroCloud implements ZeroCloud {
   @override
   Future<void> forgetMe() => _do('olvidar', () {});
 
+  /// El logo de cada organización.
+  List<int> png = <int>[1, 2, 3];
+  @override
+  Future<List<int>> logo(String org) => _do('logo $org', () => png);
+
   /// Ana es la dueña; ver `FakeAccountService.ana`.
   List<Person> team = <Person>[
     const Person(uid: '1', label: 'Ana', isOwner: true),
