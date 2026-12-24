@@ -1620,7 +1620,9 @@ final class SplitBench {
             let propia = try MetalPartRenderer(context: ctx, rig: modelo, side: side,
                                                width: Self.programWidth, height: Self.programHeight)
             pintores.append(propia)
-            FramingHub.shared.register(renderers: pintores)
+            FramingHub.shared.register(renderers: pintores) { [weak self] nuevo in
+                self?.queue.async { self?.adopt(rig: nuevo) }
+            }
             let m = MasterProgramStage(
                 masterSide: side, frameDurationMs: 1000 / Self.fps,
                 renderer: propia,
@@ -1668,12 +1670,7 @@ final class SplitBench {
             if env["RIG_SPLIT_SCRIPT"] == "spk04" {
                 spk04 = Spk04Script(rig: modelo)
             } else if config.director, !config.singleCamera {
-                let loop = try DirectorLoop(
-                    rig: modelo, canvas: CylindricalCanvas.fit(modelo, pitchLimitsRad: Self.directorPitchLimitsRad),
-                    width: Self.programWidth, height: Self.programHeight, plan: ShotPlan.at(),
-                    frameDurationMs: 1000 / Self.fps
-                )
-                let d = DirectorService(loop: loop)
+                let d = DirectorService(loop: try Self.directorLoop(rig: modelo))
                 let otroLado: CameraSide = side == .left ? .right : .left
                 session.onDetections = { [weak d] t, _, cajas in
                     d?.receive(side: otroLado, targetRigMs: t, detections: cajas)
@@ -1716,6 +1713,29 @@ final class SplitBench {
             NSLog("[split] no se pudo montar: %@", "\(error)")
             setUpProblem = "no se pudo montar el programa: \(error)"
             return false
+        }
+    }
+
+    private static func directorLoop(rig: RigModel) throws -> DirectorLoop {
+        try DirectorLoop(
+            rig: rig, canvas: CylindricalCanvas.fit(rig, pitchLimitsRad: directorPitchLimitsRad),
+            width: programWidth, height: programHeight, plan: ShotPlan.at(), frameDurationMs: 1000 / fps
+        )
+    }
+
+    /// La geometría cambió con el programa en marcha (calibrar, nivelar). Los renderers ya la tienen:
+    /// aquí la toman el director, que si no apuntaría con la de antes, y la zona del solape.
+    private func adopt(rig nuevo: RigModel) {
+        guard rig != nil, !config.singleCamera, let ring = pipelineProvider()?.ring else { return }
+        rig = nuevo
+        rigCalibratedForLens = true
+        overlap = OverlapMeans(rig: nuevo, side: side, width: ring.width, height: ring.height,
+                               mountedUpsideDown: side == .left)
+        guard let director else { return }
+        do {
+            director.replace(loop: try Self.directorLoop(rig: nuevo))
+        } catch {
+            NSLog("[split] el director sigue con la geometría de antes: %@", "\(error)")
         }
     }
 
@@ -3326,9 +3346,9 @@ final class CalibrationPairs {
 // MARK: - «Calibrar cosido» desde el mando (ADR 0035, IOS-122)
 
 // El mando lo pide (`camera/calibrate`). Los dos móviles hacen sus fotos (`CalibrationPairs`) y
-// cada uno sube las suyas a NUBE-09 con su `rig_key`. El maestro pide el cálculo, guarda el
-// `rig.json` y se lo manda al otro. Se aplica al volver a EMITIR: la pasada carga la geometría al
-// arrancar, y rehacer los renderers de los dos móviles con el programa al aire es otra decisión.
+// cada uno sube las suyas a NUBE-09 con su `rig_key`. El maestro pide el cálculo, lo nivela, guarda
+// el `rig.json` y se lo manda al otro. Se aplica al momento en los dos (`FramingHub.applyLive`),
+// también con el programa al aire.
 
 enum RigFile {
     /// Guarda `text` como la geometría de la lente abierta (`rig.json` la ultra; `rig-1x.json`…
@@ -3376,11 +3396,58 @@ enum RigFile {
         _ = try RigModel.load(from: nuevo)
         let actual = docs.appendingPathComponent(nombre)
         let previo = docs.appendingPathComponent("\(nombre).previo")
-        if FileManager.default.fileExists(atPath: actual.path) {
-            try? FileManager.default.removeItem(at: previo)
-            try FileManager.default.moveItem(at: actual, to: previo)
+        guard FileManager.default.fileExists(atPath: actual.path) else {
+            return try FileManager.default.moveItem(at: nuevo, to: actual)
         }
-        try FileManager.default.moveItem(at: nuevo, to: actual)
+        try? FileManager.default.removeItem(at: previo)
+        try FileManager.default.copyItem(at: actual, to: previo)
+        // De una vez: EMITIR puede estar leyendo la geometría mientras se nivela (IOS-132).
+        _ = try FileManager.default.replaceItemAt(actual, withItemAt: nuevo)
+    }
+
+    /// Un soporte como se guarda y se manda al otro móvil.
+    static func text(of rig: RigModel) throws -> String {
+        let datos = try JSONSerialization.data(withJSONObject: rig.toDictionary(), options: [.prettyPrinted, .sortedKeys])
+        return String(decoding: datos, as: UTF8.self)
+    }
+}
+
+// MARK: - Nivelar el soporte (REF-74, IOS-132)
+
+// Calibrar compara las dos imágenes: da cómo está una cámara respecto a la otra, no cómo está el
+// conjunto respecto al suelo, y deja siempre −8° de inclinación. A 1× el soporte se inclina más, y
+// entonces el horizonte se ladea al girar hacia los lados y el tope de arriba corta la banda de lejos.
+// El maestro lo corrige con su acelerómetro al calibrar y al empezar a emitir, y se lo pasa al otro.
+
+enum RigLeveler {
+    /// `rig` con la inclinación que mide ahora el móvil de `side`; nil si no la mide o si no está
+    /// montado como dice su lado. El cosido no cambia: las dos cámaras giran juntas.
+    static func leveled(_ rig: RigModel, side: CameraSide) async -> RigModel? {
+        guard let gravedad = await PlumbLine.measure() else { return nil }
+        do {
+            return try rig.leveled(by: side, down: CameraMount.down(gravity: gravedad, upsideDown: side == .left))
+        } catch {
+            NSLog("[nivel] no se nivela: %@", "\(error)")
+            return nil
+        }
+    }
+
+    /// Al empezar a emitir: la geometría de la lente abierta, nivelada, guardada y en los dos móviles.
+    /// Sin calibrar con esta lente no hace nada: los dos cosen a ojo con la de partida, y tiene que
+    /// ser la misma.
+    static func levelInstalled(side: CameraSide, pairs: CalibrationPairs) async {
+        guard let actual = try? RigFile.model(), let nuevo = await leveled(actual, side: side) else { return }
+        let cambio = actual.tiltChangeRad(to: nuevo) * 180 / .pi
+        guard cambio >= RigConstants.rigLevelMinDeg else { return }
+        do {
+            let texto = try RigFile.text(of: nuevo)
+            try RigFile.install(text: texto)
+            pairs.distribute(rigFile: texto)
+            FramingHub.shared.applyLive(nuevo)
+            NSLog("[nivel] soporte nivelado: %.1f° de cambio", cambio)
+        } catch {
+            NSLog("[nivel] no se pudo guardar: %@", "\(error)")
+        }
     }
 }
 
@@ -3534,10 +3601,16 @@ final class RigCalibrator: @unchecked Sendable {
             return peerProblemText
         })
         try RigFile.install(text: hecho.rigText)
-        pairs.distribute(rigFile: hecho.rigText)
+        var texto = hecho.rigText, nivel = ""
+        if let nivelado = await RigLeveler.leveled(try RigFile.model(), side: side) {
+            texto = try RigFile.text(of: nivelado)
+            try RigFile.install(text: texto)
+            nivel = String(format: ", inclinado %.0f°", abs(nivelado.camera(side).pose.pitchRad) * 180 / .pi)
+        }
+        pairs.distribute(rigFile: texto)
         FramingHub.shared.applyLive(try RigFile.model())
         let error = String(format: "%.2f", hecho.residualDeg)
-        set("done", "cosido nuevo aplicado (\(hecho.inliers) puntos, error \(error)°)", running: false)
+        set("done", "cosido nuevo aplicado (\(hecho.inliers) puntos, error \(error)°\(nivel))", running: false)
     }
 }
 
@@ -3722,6 +3795,10 @@ final class FramingHub {
     private var liveRig: RigModel?
     private var liveSide: CameraSide?
     private var liveRenderers: [MetalPartRenderer] = []
+    /// El tamaño del programa con el que se montó, para rehacer los topes con otra geometría.
+    private var liveSize = (width: 0, height: 0)
+    /// Quien emite, si tiene más que cambiar que sus renderers: el director (IOS-132).
+    private var onLiveRig: ((RigModel) -> Void)?
 
     /// Monta el encuadre cuando el mando lo pide y no hay pasada: los controles de la cámara y del
     /// cosido salen desde que se abren las cámaras, con cualquier lente, y no solo con EMITIR
@@ -3766,18 +3843,44 @@ final class FramingHub {
         return RigLensWarning.gapAdvice(rig: rig, lens: OpenLens.lens)
     }
 
-    func register(renderers: [MetalPartRenderer]) {
+    func register(renderers: [MetalPartRenderer], onLiveRig: @escaping (RigModel) -> Void) {
         lock.lock(); defer { lock.unlock() }
         liveRenderers = renderers
+        self.onLiveRig = onLiveRig
     }
 
-    /// Pinta con esta geometría desde el fotograma siguiente.
+    /// Pinta y encuadra con esta geometría desde el fotograma siguiente.
     func applyLive(_ rig: RigModel) {
         lock.lock()
         liveRig = rig
+        if panorama, let previo = controller, let lado = liveSide,
+           let espacio = try? FramingSpace(rig: rig, width: liveSize.width, height: liveSize.height,
+                                           lensZoom: OpenLens.lens.zoom),
+           let planos = espacio.panorama {
+            controller = Self.controller(space: espacio, keeping: previo)
+            overviewView = Self.overview(planes: planos, side: lado)
+        }
         let pintores = liveRenderers + (overviewRenderer.map { [$0] } ?? [])
+        let avisar = onLiveRig
         lock.unlock()
         pintores.forEach { $0.update(rig: rig) }
+        avisar?(rig)
+    }
+
+    /// El encuadre del panorama con otra geometría: el operador sigue donde estaba.
+    private static func controller(space: FramingSpace, keeping previo: FramingController) -> FramingController {
+        let nuevo = FramingController(space: space, zoom: RigConstants.cameraPanoramaStartZoom, auto: true)
+        if !previo.auto { nuevo.go(to: previo.target, cut: true) }
+        return nuevo
+    }
+
+    /// La mitad de la vista general que pinta este móvil: el plano de su lado, sin pitch.
+    private static func overview(planes: PanoramaPlanes, side: CameraSide) -> ViewCommand {
+        let yaw = side == .left ? planes.leftPlaneYawRad : planes.rightPlaneYawRad
+        return ViewCommand(
+            targetRigMs: 0, viewId: 0, yawRad: yaw, pitchRad: 0, hfovRad: planes.planeHfovRad,
+            sides: [side], seamYawRad: yaw, featherRad: RigConstants.panoramaFeatherRad, gains: .unity
+        )
     }
 
     /// La geometría con la cámara del otro móvil movida esos grados, en JSON. Solo se mueve la
@@ -3795,9 +3898,9 @@ final class FramingHub {
             pitchRad: p.pitchRad + pitchDeg * radianes,
             rollRad: p.rollRad + rollDeg * radianes
         ))
-        let datos = try JSONSerialization.data(withJSONObject: nuevo.toDictionary(), options: [.prettyPrinted, .sortedKeys])
+        let texto = try RigFile.text(of: nuevo)
         lock.lock(); liveRig = nuevo; lock.unlock()
-        return String(decoding: datos, as: UTF8.self)
+        return texto
     }
 
     /// Con dos cámaras (ADR 0035). Arranca en automático: encuadra el director. La vista
@@ -3853,7 +3956,9 @@ final class FramingHub {
         panorama = enPanorama
         liveRig = rig
         liveSide = side
+        liveSize = (c.space.width, c.space.height)
         liveRenderers = []
+        onLiveRig = nil
         lock.unlock()
     }
 
@@ -3872,6 +3977,7 @@ final class FramingHub {
         liveRig = nil
         liveSide = nil
         liveRenderers = []
+        onLiveRig = nil
     }
 
     /// La vista general de `source` (un fotograma de la cámara) en JPEG, o el plano de este lado

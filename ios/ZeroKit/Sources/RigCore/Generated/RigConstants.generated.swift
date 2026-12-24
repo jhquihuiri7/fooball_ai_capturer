@@ -138,6 +138,12 @@ public enum RigConstants {
     /// (Python: `RIG_LEVEL_MAX_DEG`.)
     public static let rigLevelMaxDeg: Double = 40.0
 
+    /// Grados. Con el programa en marcha, un cambio de nivel menor no se aplica: es lo que
+    /// baila el acelerómetro de un móvil quieto, y cada cambio hace que el director empiece de
+    /// nuevo.
+    /// (Python: `RIG_LEVEL_MIN_DEG`.)
+    public static let rigLevelMinDeg: Double = 0.5
+
     /// Grados. Alabeo máximo creíble de una cámara del soporte tras calibrar. Un soporte bien
     /// montado se queda en unos pocos; los 180 de una cámara sin enderezar son otra cosa, y 45
     /// separa las dos sin dudas.
