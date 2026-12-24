@@ -92,6 +92,7 @@ void main() {
     expect(cloud.calls, <String>['quitar a1/y1', 'canales a1']);
     expect(find.textContaining('Todavía no hay ninguno'), findsOneWidget);
   });
+<<<<<<< HEAD
 
   testWidgets('el operador los prueba y no los quita', (WidgetTester tester) async {
     await abrirCanales(tester, org: FakeZeroCloud.club, canales: <Channel>[canal('y1', ChannelPlatform.youtube)]);
@@ -177,4 +178,6 @@ void main() {
     expect(cloud.calls.first, 'cambiar b2/t1 {key: stream-2, url: rtmp://push.ejemplo/stage}');
     expect(find.text('t1.ejemplo · clave de hoy'), findsOneWidget);
   });
+=======
+>>>>>>> feat/a-02-canales
 }
