@@ -12,6 +12,21 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · D-03 en la app — PARAR quita del aire antes de cortar · 🚧 @ESTADOPAR@; falta en los iPhone
+
+Con la tarjeta de espera del servidor (PR #17 y #18 de `football-ai`), el directo ya no se muere solo cuando deja de llegar
+el programa. Eso cambia lo que pasa al terminar:
+
+- **PARAR pide primero que lo quiten del aire** y después corta el programa: si no, lo último que vería el público es
+  «Volvemos enseguida». Espera como mucho un segundo y medio.
+- **Si no hay internet, para igual y repite la orden** hasta que el servidor contesta. Antes un PARAR perdido no se notaba;
+  ahora dejaría la tarjeta al aire. El servidor la quita solo a los 30 minutos.
+
+**Comprobado:** @COMPROBADOPAR@
+
+**Siguiente paso:** ninguno en la app. **Orden para estrenarlo:** esta versión en los dos iPhone antes que los PR #17 y #18
+en el servidor.
+
 ## 2026-12-24 · D-01, segunda parte — juntar los dos iPhone en una sola tarjeta · 🚧 @ESTADOJUN@; falta en los iPhone
 
 Con dos iPhone, una transmisión llevaba a la pantalla técnica: Aware, alta, QR de alta, emparejar sin cable…
