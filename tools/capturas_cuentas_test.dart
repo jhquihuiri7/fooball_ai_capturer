@@ -3,7 +3,9 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:football_ai_capture/src/about/about_page.dart';
 import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
@@ -141,9 +143,17 @@ void main() {
   setUpAll(loadZeroFonts);
   // ignore: invalid_use_of_visible_for_testing_member, esto es una prueba aunque viva en tools/.
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  // Como estará con la web publicada.
+  setUp(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('zero/cuentas'),
+      (_) async => <String, String>{'site': 'zero.logicielapplab.com', 'version': '1.0.0 (201)'},
+    ),
+  );
   const List<Org> dos = <Org>[FakeZeroCloud.liga, FakeZeroCloud.club];
   final Map<String, Widget Function()> pantallas = <String, Widget Function()>{
     'entrar': () => LoginPage(account: FakeAccountService(), onSkip: () {}),
+    'acerca': () => const AboutPage(),
     'cuenta': () => AccountPage(account: ana(), cloud: sesion(ana(), dos)),
     'inicio-sin-cuenta': () => inicio(sesion(FakeAccountService())),
     'inicio-sin-organizacion': () => inicio(sesion(ana())),

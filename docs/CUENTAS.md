@@ -31,6 +31,8 @@ compila y transmite igual, pero sin pantalla de inicio de sesión.
 - Borrar la cuenta borra antes lo que la nube guarda de esa persona. Si la nube no puede, no se borra nada.
 - La dirección de la nube está en `ios/Flutter/*.xcconfig`, en `ZERO_NUBE_HOST`. **Hoy es la de ensayo:** antes del
   piloto hay que cambiarla. Vacía, la app va como antes de A-01.
+- La web está en `ZERO_WEB_HOST`, en los mismos ficheros, y **hoy va vacía**. Al publicarla se pone ahí: entonces salen los
+  enlaces a los términos y a la privacidad, que Apple exige, y quien entra los acepta.
 
 ## Lo que no cambia
 
