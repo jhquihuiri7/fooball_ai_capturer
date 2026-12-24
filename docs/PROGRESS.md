@@ -12,6 +12,32 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · IOS-133 — Xcode 27 y Flutter 3.47.9 · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Lo pidió Jhonatan. Apple exige el SDK de iOS 27 desde abril de 2027, y el piloto cae en esas fechas. No
+tiene tarjeta en el plan.
+
+- GitHub compila en la máquina `xcode-27`: Xcode 27.1, Swift 6.4 y macOS 27. También la subida a TestFlight.
+- Flutter pasa de 3.44.8 a **3.47.9**, la última de esa serie. La 3.50 ya es estable, pero saca Material del
+  SDK: es otro cambio, y no hace falta para esto. `.metadata` lo fija y `tools/ci_flutter.sh` lo instala.
+- Cambian solo los cuatro paquetes que fija Flutter (`matcher`, `meta`, `test_api` y `vector_math`).
+  Firebase y Google se quedan como estaban.
+- En Dart 3.13 las direcciones de una interfaz de red son de otro tipo: solo lo notó una prueba.
+- Dos pruebas de `ProgramRecorder` se saltan en GitHub. Fallan en macOS 27, también en el Mac de Alexander:
+  `finishWriting` no contesta. En el iPhone con iOS 27 la copia se escribió bien el 2026-10-24.
+
+**Comprobado:** dart, zerokit y app en verde en GitHub (19f3856). **Sin probar en un iPhone.**
+
+**En el Mac de Alexander**, antes de compilar esta rama. Los guiones buscan Flutter en `~/flutter_3.47.9`:
+
+```bash
+git clone -b 3.47.9 --depth 1 https://github.com/flutter/flutter.git ~/flutter_3.47.9
+~/flutter_3.47.9/bin/flutter --version
+xcodebuild -version        # 27.1 o posterior
+```
+
+**Siguiente paso:** una versión de TestFlight hecha con esto, en los dos iPhone.
+
 ## 2026-12-24 · IOS-132 — nivelar el soporte con el acelerómetro · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Calibrar compara las dos imágenes: dice cómo está una cámara respecto a la otra, no cómo está el conjunto

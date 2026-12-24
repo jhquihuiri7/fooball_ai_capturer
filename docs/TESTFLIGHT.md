@@ -61,8 +61,8 @@ mayor que el último.
   sigue el juego.
 - **Cada versión le llega sola a todo el grupo** y sustituye a la que tenga. Si un iPhone se usa para
   transmitir partidos de verdad, apaga en él las actualizaciones automáticas de Zero, dentro de TestFlight.
-- **Desde abril de 2027 Apple solo acepta apps hechas con el SDK de iOS 27**, que viene en Xcode 27. Hoy se
-  compila con Xcode 26.6: hay que cambiarlo antes, y coincide con el piloto.
+- **Desde abril de 2027 Apple solo acepta apps hechas con el SDK de iOS 27.** Ya se compila con él: Xcode
+  27.1 y Flutter 3.47.9 (IOS-133).
 - El certificado y el perfil caducan al año. Para renovarlos, borra de `zero-firma` la clave, el
   certificado y el perfil, y repite los pasos 1, 2, 5 y 6. La clave de App Store Connect vale mientras
   no se revoque.
