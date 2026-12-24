@@ -282,6 +282,8 @@ public enum OverlaySpec {
         "corner_logo_h": 64,
         "corner_pad": 12,
         "corner_gap": 24,
+        "zero_mark_h": 22,
+        "zero_mark_gap": 10,
         "radius": 6,
         "skew_deg": 30,
         "shadow_dy": 4,

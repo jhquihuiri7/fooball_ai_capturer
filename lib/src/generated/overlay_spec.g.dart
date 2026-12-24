@@ -282,6 +282,8 @@ abstract final class OverlaySpec {
     'corner_logo_h': 64,
     'corner_pad': 12,
     'corner_gap': 24,
+    'zero_mark_h': 22,
+    'zero_mark_gap': 10,
     'radius': 6,
     'skew_deg': 30,
     'shadow_dy': 4,
@@ -468,6 +470,27 @@ abstract final class OverlaySpec {
     (4.5, 26.0),
     (4.5, 8.5),
   ];
+
+  /// La cuenta de los colores de una organización (A-05).
+  static const Map<String, int> skinRules = {
+    'visible_min_pct': 200,
+    'texto_min_pct': 450,
+    'sombra_pct': 73,
+    'casi_blanco': 200,
+  };
+
+  /// Los papeles de Gala Sports, en ARGB (brand_skin.py): no pasan por la cuenta.
+  static const Map<String, int> skinGala = {
+    'principal': 0xFF00E5C4,
+    'principal_2': 0xFF00A892,
+    'principal_texto': 0xFF00E5C4,
+    'sobre_principal': 0xFF07111F,
+    'acento': 0xFF0066FF,
+    'sobre_acento': 0xFFFFFFFF,
+    'portero': 0xFF0066FF,
+  };
+  /// El color de quien no ha puesto el suyo.
+  static const int zeroTealArgb = 0xFF00B8A9;
 
   static const String halftimeTitle = 'ENTRETIEMPO';
   static const String fulltimeTitle = 'FINAL DEL PARTIDO';
