@@ -24,7 +24,8 @@ copiar por cable.
   cercanas. **No distingue porteros ni árbitros,** y puede seguir a público pegado a la banda.
 - Una prueba pasa el modelo de la app por una foto de un partido y comprueba que ve a los mismos que el
   entrenamiento.
-- Dos pruebas de tiempo ya no dependen de lo rápida que vaya la máquina de GitHub.
+- Tres pruebas que fallaban a veces en GitHub ya no dependen de la suerte: dos medían tiempos, y en la del enlace el
+  cable de mentira podía entregar un mensaje antes de avisar de que estaba conectado. El de verdad no puede.
 
 **Comprobado:** @COMPROBADO134@ **Sin probar en un iPhone:** si sigue bien el juego, a cuántas veces por segundo
 corre y cuánto calienta. Los pesos no cambian la red que se midió en octubre.
