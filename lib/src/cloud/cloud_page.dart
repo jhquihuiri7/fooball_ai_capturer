@@ -20,8 +20,14 @@ class CloudPage extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         title: Text(title, style: ZeroType.archivo(size: 20, weight: FontWeight.w600, color: ZeroColors.ink)),
       ),
+      // Entero y no por partes, como haría un `ListView`: al salir de la pantalla, un campo perdería el
+      // foco con el teclado abierto.
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(ZeroMetrics.gutter), children: children),
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.all(ZeroMetrics.gutter),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        ),
       ),
     );
   }
