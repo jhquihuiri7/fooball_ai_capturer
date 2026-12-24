@@ -95,5 +95,8 @@ jobs:
       # En release, que es lo que se sube a TestFlight.
       - name: Compilar para iPhone, sin firmar
         run: flutter build ipa --release --no-codesign
+      # Si faltara, la app abriría igual y la cámara no seguiría el juego.
+      - name: El detector va dentro
+        run: diff -r ios/Runner/Models build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Models
       - name: Ensayar la firma con una de mentira
         run: python3 tools/test_firma_testflight.py
