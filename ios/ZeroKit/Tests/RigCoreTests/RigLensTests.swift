@@ -43,8 +43,9 @@ final class RigLensTests: XCTestCase {
         XCTAssertTrue(hueco[0].contains("sin calibrar con la lente 1×"))
         XCTAssertTrue(hueco[1].contains("hueco de 10°"))
         // Cuánto juntarlos: hasta tocarse y lo que pide el cosido de más.
-        XCTAssertTrue(hueco[1].contains("junta los móviles hasta unos"))
-        XCTAssertTrue(hueco[1].contains("o usa 0,5×"))
+        XCTAssertTrue(hueco[1].contains("pon los móviles a unos"))
+        XCTAssertTrue(hueco[1].contains("en la última calibración, 80°"), hueco[1])
+        XCTAssertFalse(hueco[1].contains("0,5×"), "se trabaja a 1×: no se manda a la otra lente")
         XCTAssertEqual(
             RigLensWarning.warnings(rig: try rig("principal_a_25_se_solapa"), own: principal, peer: principal,
                                     calibrated: true), [],

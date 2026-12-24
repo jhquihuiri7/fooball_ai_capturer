@@ -465,6 +465,10 @@ const String singleZoomKey = 'zero.singleZoom';
 /// móviles a 81° dejaban un hueco negro en el centro (prueba del 2026-11-04).
 const String rigLensKey = 'zero.rigLens';
 
+/// La lente de partida con dos móviles: la principal (IOS-131). A 0,5× cose bien, pero el
+/// resultado no gusta (Jhonatan, 2026-12-23). Pide juntar los móviles: ver `rigLensNote`.
+const double rigDefaultLens = 1;
+
 /// Lo más que mueve el cosido una orden del mando, en grados.
 const double cameraSeamStepMaxDeg = 5;
 

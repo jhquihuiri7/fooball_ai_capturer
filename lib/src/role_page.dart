@@ -83,8 +83,8 @@ class _RolePageState extends State<RolePage> {
   ProgramResolution _resolution = ProgramResolution.p1080;
   double _zoom = singleDefaultZoom;
 
-  /// La lente con dos móviles: 0,5× hasta que se elija otra aquí (ver `rigLensKey`).
-  double _rigLens = singleDefaultZoom;
+  /// La lente con dos móviles: 1× hasta que se elija otra aquí (ver `rigLensKey`).
+  double _rigLens = rigDefaultLens;
 
   double get _lensNow => _linkMode == LinkMode.single ? _zoom : _rigLens;
   /// Las lentes físicas de este iPhone (ADR 0035); hasta que conteste el nativo, las de siempre.
@@ -1367,11 +1367,10 @@ class _LinkCard extends StatelessWidget {
   }
 }
 
-/// Lo que se avisa al elegir con el soporte de dos una lente que no es la ultra (ADR 0035,
-/// enmienda del 2026-11-04): con la principal y los móviles a ±40° las dos no se tocan.
-const String rigLensNote = 'Con dos móviles, los dos con la misma lente. Si no es 0,5×, gira los '
-    'móviles hacia dentro hasta que sus imágenes se solapen y calibra el cosido desde el mando con '
-    'esta lente: con la principal a ±40° queda un hueco en el centro.';
+/// Lo que hay que hacer con el soporte de dos y una lente que no es la ultra (ADR 0035, enmienda
+/// del 2026-11-04): con la principal y los móviles a ±40° las dos no se tocan.
+const String rigLensNote = 'La misma lente en los dos iPhone. A 1×, ponlos a unos 55° entre ellos '
+    '(entre 50° y 60°) para que sus imágenes se solapen, y calibra el cosido desde el mando.';
 
 /// La lente de «Una cámara» (ADR 0035, lo pidió Alexander: quería el zoom de la cámara, no un
 /// recorte) y, desde la enmienda del 2026-11-04, también la del soporte de dos. Las mismas

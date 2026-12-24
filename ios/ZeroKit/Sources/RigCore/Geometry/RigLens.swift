@@ -25,6 +25,9 @@ public struct RigLens: Equatable, Sendable {
     /// La ultra gran angular, la de la calibración de siempre.
     public static let ultraWide = RigLens(zoom: FullLensView.fullLensZoom, hfovRad: nil)
 
+    /// Su campo horizontal aproximado, en rad: para dimensionar sin calibrar.
+    public static let ultraWideHfovRad = 106 * Double.pi / 180
+
     public var isUltraWide: Bool { zoom <= FullLensView.fullLensZoom }
 
     /// Como la escribe la app Cámara: «0,5×», «1×», «2×».
@@ -73,7 +76,7 @@ public enum RigLensWarning {
     }
 
     /// Si las dos lentes no llegan a solaparse lo que pide el cosido, qué hacer: cuánto juntar los
-    /// móviles para esta lente, o volver a la ultra. nil si se solapan. Lo usan el aviso y el fallo
+    /// móviles para esta lente. nil si se solapan. Lo usan el aviso y el fallo
     /// de «Calibrar cosido»: el 2026-11-08, con 1× y los móviles a 81°, no había nada que calibrar.
     public static func gapAdvice(rig: RigModel, lens: RigLens) -> String? {
         let solape = rig.horizontalOverlapRad()
@@ -84,7 +87,7 @@ public enum RigLensWarning {
         let que = solape < 0
             ? "las dos lentes no se tocan con \(lens.label): queda un hueco de \(grados(solape))° en el centro"
             : "las dos lentes apenas se solapan con \(lens.label) (\(grados(solape))°)"
-        let otra = lens.isUltraWide ? "" : ", o usa 0,5×"
-        return "\(que). Para coser, junta los móviles hasta unos \(grados(objetivo))° entre ellos (ahora \(grados(separacion))°) y calibra\(otra)"
+        // El ángulo es el de la última calibración: con el soporte ya cambiado, basta con calibrar.
+        return "\(que). Para coser, pon los móviles a unos \(grados(objetivo))° entre ellos (en la última calibración, \(grados(separacion))°) y calibra el cosido"
     }
 }

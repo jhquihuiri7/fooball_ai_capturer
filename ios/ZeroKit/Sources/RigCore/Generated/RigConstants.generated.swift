@@ -132,6 +132,12 @@ public enum RigConstants {
     /// (Python: `DEFAULT_RIG_PITCH_DEG`.)
     public static let defaultRigPitchDeg: Double = -8.0
 
+    /// Grados. Giro máximo que se acepta al nivelar el soporte con la vertical que mide un
+    /// móvil (`RigModel.leveled`). Un soporte apuntado a la cancha se corrige en 5-20; si sale
+    /// más, el móvil no está montado como dice su lado, y girar el soporte lo dejaría peor.
+    /// (Python: `RIG_LEVEL_MAX_DEG`.)
+    public static let rigLevelMaxDeg: Double = 40.0
+
     /// Grados. Alabeo máximo creíble de una cámara del soporte tras calibrar. Un soporte bien
     /// montado se queda en unos pocos; los 180 de una cámara sin enderezar son otra cosa, y 45
     /// separa las dos sin dudas.

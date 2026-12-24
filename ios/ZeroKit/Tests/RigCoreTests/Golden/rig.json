@@ -1568,6 +1568,195 @@
         "abs": 1e-09,
         "rel": 1e-09
       }
+    },
+    {
+      "name": "nivelar_con_el_izquierdo_a_18_grados",
+      "fn": "RigModel.leveled",
+      "inputs": {
+        "rig": {
+          "version": 1,
+          "left": {
+            "intrinsics": {
+              "fx": 2742.0441729448603,
+              "fy": 2742.0441729448603,
+              "cx": 1920.0,
+              "cy": 1080.0,
+              "width": 3840,
+              "height": 2160
+            },
+            "pose": {
+              "yaw_rad": -0.47123889803846897,
+              "pitch_rad": -0.13962634015954636,
+              "roll_rad": 0.0
+            }
+          },
+          "right": {
+            "intrinsics": {
+              "fx": 2742.0441729448603,
+              "fy": 2742.0441729448603,
+              "cx": 1920.0,
+              "cy": 1080.0,
+              "width": 3840,
+              "height": 2160
+            },
+            "pose": {
+              "yaw_rad": 0.47123889803846897,
+              "pitch_rad": -0.12566370614359174,
+              "roll_rad": 0.026179938779914945
+            }
+          }
+        },
+        "side": "left",
+        "down": {
+          "dtype": "f64",
+          "shape": [
+            3
+          ],
+          "b64": "RVfueAl8qT/NNiSrYGTuPwPtLzfvxtM/"
+        }
+      },
+      "expected": {
+        "left": {
+          "yaw_rad": -0.4885044065,
+          "pitch_rad": -0.3141592654,
+          "roll_rad": 0.0523598776
+        },
+        "right": {
+          "yaw_rad": 0.4885044065,
+          "pitch_rad": -0.2677756404,
+          "roll_rad": -0.0895686029
+        }
+      },
+      "tol": {
+        "abs": 1e-09,
+        "rel": 1e-09
+      }
+    },
+    {
+      "name": "nivelar_con_el_derecho_a_12_grados",
+      "fn": "RigModel.leveled",
+      "inputs": {
+        "rig": {
+          "version": 1,
+          "left": {
+            "intrinsics": {
+              "fx": 2742.0441729448603,
+              "fy": 2742.0441729448603,
+              "cx": 1920.0,
+              "cy": 1080.0,
+              "width": 3840,
+              "height": 2160
+            },
+            "pose": {
+              "yaw_rad": -0.47123889803846897,
+              "pitch_rad": -0.13962634015954636,
+              "roll_rad": 0.0
+            }
+          },
+          "right": {
+            "intrinsics": {
+              "fx": 2742.0441729448603,
+              "fy": 2742.0441729448603,
+              "cx": 1920.0,
+              "cy": 1080.0,
+              "width": 3840,
+              "height": 2160
+            },
+            "pose": {
+              "yaw_rad": 0.47123889803846897,
+              "pitch_rad": -0.12566370614359174,
+              "roll_rad": 0.026179938779914945
+            }
+          }
+        },
+        "side": "right",
+        "down": {
+          "dtype": "f64",
+          "shape": [
+            3
+          ],
+          "b64": "0PrWI6l3sb/wiUdGdznvP9V6QqzZnMo/"
+        }
+      },
+      "expected": {
+        "left": {
+          "yaw_rad": -0.4806184158,
+          "pitch_rad": -0.2653074105,
+          "roll_rad": 0.0135212596
+        },
+        "right": {
+          "yaw_rad": 0.4806184158,
+          "pitch_rad": -0.2094395102,
+          "roll_rad": -0.0698131701
+        }
+      },
+      "tol": {
+        "abs": 1e-09,
+        "rel": 1e-09
+      }
+    },
+    {
+      "name": "nivelar_lo_que_ya_estaba_a_nivel",
+      "fn": "RigModel.leveled",
+      "inputs": {
+        "rig": {
+          "version": 1,
+          "left": {
+            "intrinsics": {
+              "fx": 2742.0441729448603,
+              "fy": 2742.0441729448603,
+              "cx": 1920.0,
+              "cy": 1080.0,
+              "width": 3840,
+              "height": 2160
+            },
+            "pose": {
+              "yaw_rad": -0.47123889803846897,
+              "pitch_rad": -0.13962634015954636,
+              "roll_rad": 0.0
+            }
+          },
+          "right": {
+            "intrinsics": {
+              "fx": 2742.0441729448603,
+              "fy": 2742.0441729448603,
+              "cx": 1920.0,
+              "cy": 1080.0,
+              "width": 3840,
+              "height": 2160
+            },
+            "pose": {
+              "yaw_rad": 0.47123889803846897,
+              "pitch_rad": -0.12566370614359174,
+              "roll_rad": 0.026179938779914945
+            }
+          }
+        },
+        "side": "left",
+        "down": {
+          "dtype": "f64",
+          "shape": [
+            3
+          ],
+          "b64": "AAAAAAAAAACYozCpRrDvP+OUjZZs0ME/"
+        }
+      },
+      "expected": {
+        "left": {
+          "yaw_rad": -0.471238898,
+          "pitch_rad": -0.1396263402,
+          "roll_rad": -0.0
+        },
+        "right": {
+          "yaw_rad": 0.471238898,
+          "pitch_rad": -0.1256637061,
+          "roll_rad": 0.0261799388
+        }
+      },
+      "tol": {
+        "abs": 1e-09,
+        "rel": 1e-09
+      }
     }
   ]
 }

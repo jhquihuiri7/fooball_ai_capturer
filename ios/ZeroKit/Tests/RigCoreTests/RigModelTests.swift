@@ -135,6 +135,23 @@ final class RigModelTests: XCTestCase {
             let rig = try RigModel.fromDictionary(crudo)
             return .object(["data": GoldenValue.from(json: rig.toDictionary())])
 
+        case "RigModel.leveled":
+            guard let abajo = try inputs.field("down").tensorValue?.doubles(), abajo.count == 3 else {
+                throw GoldenError.message("down no es un vector")
+            }
+            let nivelado = try rig(from: inputs).leveled(
+                by: CameraSide(rawValue: try inputs.string("side"))!, down: Vec3(abajo[0], abajo[1], abajo[2])
+            )
+            func campos(_ pose: CameraPose) -> GoldenValue {
+                .object([
+                    "yaw_rad": .number(pose.yawRad), "pitch_rad": .number(pose.pitchRad),
+                    "roll_rad": .number(pose.rollRad),
+                ])
+            }
+            return .object([
+                "left": campos(nivelado.camera(.left).pose), "right": campos(nivelado.camera(.right).pose),
+            ])
+
         case "RigModel.fuse":
             guard case let .array(crudas)? = try? inputs.field("observations") else {
                 throw GoldenError.message("observations no es una lista")

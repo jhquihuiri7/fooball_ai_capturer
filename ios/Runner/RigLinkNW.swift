@@ -1205,7 +1205,7 @@ final class SplitBench {
         guard let paquete = config.detectorPackage else { return nil }
         // RIG_DETECT_CHAIN=vision: la carga de Vision; por defecto, la cadena de producción.
         if env["RIG_DETECT_CHAIN"] == "vision" { return DetectLoad(package: paquete) }
-        return MetalDetectLoad(package: paquete, side: side)
+        return MetalDetectLoad(package: paquete, side: side, intrinsics: rig?.camera(side).intrinsics)
     }()
     // MARK: IOS-06: la escalera actuando
 
@@ -4153,17 +4153,23 @@ final class DetectLoad: BenchDetector {
 }
 
 
-// La cadena de PRODUCCIÓN en el banco (IOS-21/22/23 con el plan B): la franja central del
-// NV12 a 1920x576 en Metal (DetectorInputBuilder), la inferencia en el ANE por el carril de
-// jugadores (CoreMLRunner) y el heatmap a cajas nativas (PlayerDecoder), todo por
-// CoreMLPlayerDetector. Se monta con el primer fotograma, que da el tamaño de la cámara.
+// La cadena de PRODUCCIÓN (IOS-21/22/23 con el plan B): la franja del NV12 a 1920x576 en Metal
+// (DetectorInputBuilder), la inferencia en el ANE por el carril de jugadores (CoreMLRunner) y el
+// heatmap a cajas nativas (PlayerDecoder), todo por CoreMLPlayerDetector. Se monta con el primer
+// fotograma, que da el tamaño de la cámara. La franja va del horizonte al borde, según la
+// inclinación que mide el móvil al montar (IOS-131).
 final class MetalDetectLoad: BenchDetector {
     var onDetections: (([PlayerDetection], Int64, Double) -> Void)?
     private let queue = DispatchQueue(label: "io.footballai.zero.split.detect-metal", qos: .userInitiated)
     private let url: URL
     private let side: CameraSide
+    /// Las de la geometría montada; sin ella, las de la lente abierta por su campo.
+    private let intrinsics: CameraIntrinsics?
     private let lock = NSLock()
     private var detector: CoreMLPlayerDetector?
+    /// La franja y la inclinación con que se montó, para el informe: si la cámara no sigue a los de
+    /// cerca o a los del fondo, aquí se ve si es que no los mira.
+    private var bandReport: [String: Any] = [:]
     private var montando = false
     private var busy = false
     private var runs = 0, skipped = 0, failures = 0, detections = 0
@@ -4174,12 +4180,36 @@ final class MetalDetectLoad: BenchDetector {
     var runCount: Int { lock.lock(); defer { lock.unlock() }; return runs }
     var loadError: String { lock.lock(); defer { lock.unlock() }; return error }
 
-    init?(package: String, side: CameraSide) {
+    init?(package: String, side: CameraSide, intrinsics: CameraIntrinsics?) {
         guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
             return nil
         }
         url = docs.appendingPathComponent("bench-resources/\(package)")
         self.side = side
+        self.intrinsics = intrinsics
+    }
+
+    /// Qué parte de la imagen mira el detector, con la inclinación medida ahora.
+    private func measureBand(width: Int, height: Int) async throws -> BandGeometry {
+        let abajo = await PlumbLine.measure().map { CameraMount.down(gravity: $0, upsideDown: side == .left) }
+        let propias = intrinsics.flatMap { $0.width == width && $0.height == height ? $0 : nil }
+        let banda = try BandGeometry.measured(
+            intrinsics: propias ?? CameraIntrinsics.fromHfov(
+                width: width, height: height, hfovRad: OpenLens.lens.hfovRad ?? RigLens.ultraWideHfovRad
+            ),
+            side: side, down: abajo
+        )
+        var informe: [String: Any] = ["rows": [banda.rowTop, banda.rowBottom], "regions": banda.layout.regions.count]
+        if let abajo {
+            let pose = CameraMount.attitude(down: abajo)
+            informe["pitch_deg"] = pose.pitchRad * 180 / .pi
+            informe["roll_deg"] = pose.rollRad * 180 / .pi
+        }
+        NSLog("[split] franja del detector: %@", "\(informe)")
+        lock.lock()
+        bandReport = informe
+        lock.unlock()
+        return banda
     }
 
     /// La ficha del CenterNet-MNv4 del plan B a 1920x576 (ADR 0020).
@@ -4206,15 +4236,7 @@ final class MetalDetectLoad: BenchDetector {
         let t0 = DispatchTime.now().uptimeNanoseconds
         Task.detached { [self] in
             do {
-                let filas = min(height, Int(Double(DetectionSpec.playerInputHeight) / DetectionSpec.playerBandScale))
-                let arriba = (height - filas) / 2
-                let banda = try BandGeometry.fromDictionary([
-                    "version": BandGeometry.fileVersion, "rows": [arriba, arriba + filas],
-                    "input_size": [DetectionSpec.playerInputWidth, DetectionSpec.playerInputHeight],
-                    "regions": [["dst": [0, 0, DetectionSpec.playerInputWidth, DetectionSpec.playerInputHeight],
-                                 "src": [0, Double(arriba), Double(width), Double(filas)]]],
-                    "side": side.rawValue,
-                ])
+                let banda = try await measureBand(width: width, height: height)
                 guard let ctx = MetalContext() else { throw RigError.message("sin Metal") }
                 let builder = try DetectorInputBuilder(
                     context: ctx, band: banda, sourceWidth: width, sourceHeight: height, upsideDown: side == .left
@@ -4292,7 +4314,7 @@ final class MetalDetectLoad: BenchDetector {
         let tramos = stride(from: 0, to: inferMs.count, by: Self.runsPerMinute).map {
             p(Array(inferMs[$0..<min(inferMs.count, $0 + Self.runsPerMinute)]), 0.5)
         }
-        return ["chain": "metal", "runs": runs, "skipped": skipped, "failures": failures, "detections": detections,
+        return ["chain": "metal", "band": bandReport, "runs": runs, "skipped": skipped, "failures": failures, "detections": detections,
                 "load_ms": loadMs, "error": error, "p50_ms": p(totalMs, 0.5), "p90_ms": p(totalMs, 0.9),
                 "p99_ms": p(totalMs, 0.99), "infer_p50_ms": p(inferMs, 0.5), "infer_p99_ms": p(inferMs, 0.99),
                 "infer_p50_ms_by_minute": tramos]
