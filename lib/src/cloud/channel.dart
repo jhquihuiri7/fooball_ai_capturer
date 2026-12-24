@@ -23,6 +23,8 @@ class Channel {
     required this.name,
     required this.host,
     required this.keySince,
+    this.byAccount = false,
+    this.lost = false,
   });
 
   factory Channel.fromJson(Object? json) {
@@ -41,6 +43,8 @@ class Channel {
           name: name,
           host: host,
           keySince: since.toLocal(),
+          byAccount: json['by_account'] == true,
+          lost: json['lost'] == true,
         );
       }
     }
@@ -50,10 +54,18 @@ class Channel {
   final String id;
   final ChannelPlatform platform;
   final String name;
+
+  /// El servidor de su clave. Vacío si [byAccount].
   final String host;
 
   /// De cuándo es la clave guardada.
   final DateTime keySince;
+
+  /// Se conectó con su cuenta: no tiene clave, y Zero crea el directo de cada partido.
+  final bool byAccount;
+
+  /// El permiso de su cuenta ya no vale: un dueño tiene que volver a conectarlo.
+  final bool lost;
 
   /// Cuántos días tiene la clave, por el calendario de este iPhone.
   int keyDays(DateTime now) => DateTime.utc(
@@ -64,6 +76,9 @@ class Channel {
 
   /// TikTok da otra clave en cada directo: la de otro día ya no sirve.
   bool isStale(DateTime now) => platform == ChannelPlatform.tiktok && keyDays(now) > 0;
+
+  /// Si hoy se puede emitir por él, hasta donde sabe la app.
+  bool isUsable(DateTime now) => !lost && !isStale(now);
 }
 
 /// A dónde y con qué clave. Solo va de la app a la nube.

@@ -118,6 +118,22 @@ class FakeZeroCloud implements ZeroCloud {
       );
     },
   );
+
+  /// Las que se conectan con su cuenta. Preguntarlo no se apunta en [calls]: la app lo hace sola.
+  Set<ChannelPlatform> accounts = <ChannelPlatform>{};
+
+  /// Lo que queda conectado al terminar.
+  List<Channel> linked = <Channel>[];
+
+  @override
+  Future<Set<ChannelPlatform>> accountPlatforms(String org) => _look(() => accounts);
+  @override
+  Future<String> startAccount(String org, ChannelPlatform platform) =>
+      _do('pedir-permiso $org ${platform.name}', () => 'https://${platform.name}.ejemplo/permiso');
+  @override
+  Future<List<Channel>> finishAccount(String org, String state, String code) =>
+      _do('vuelta $org $state $code', () => linked.map(_save).toList());
+
   /// Las transmisiones de la nube. Mirarlas no se apunta en [calls]: la app lo hace sola.
   List<Broadcast> matches = <Broadcast>[];
 

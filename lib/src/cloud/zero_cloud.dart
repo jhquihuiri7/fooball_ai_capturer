@@ -100,6 +100,15 @@ abstract interface class ZeroCloud {
 
   Future<Channel> connectChannel(String org, ChannelPlatform platform, String name, ChannelTarget target);
 
+  /// Las plataformas que se conectan con la cuenta del canal, sin clave que copiar.
+  Future<Set<ChannelPlatform>> accountPlatforms(String org);
+
+  /// La página donde el dueño del canal da el permiso. Vale una vez, y diez minutos.
+  Future<String> startAccount(String org, ChannelPlatform platform);
+
+  /// Cambia por el permiso lo que trajo la vuelta. El permiso se queda en la nube.
+  Future<List<Channel>> finishAccount(String org, String state, String code);
+
   /// Cambia la clave: en TikTok es otra en cada directo.
   Future<Channel> changeTarget(String org, String channel, ChannelTarget target);
 
@@ -216,6 +225,30 @@ class HttpZeroCloud implements ZeroCloud {
       );
 
   @override
+  Future<Set<ChannelPlatform>> accountPlatforms(String org) async =>
+      switch (await _ask('GET', '/v1/orgs/$org/channels/accounts')) {
+        {'platforms': final List<Object?> found} => <ChannelPlatform>{
+          for (final ChannelPlatform platform in ChannelPlatform.values)
+            if (found.contains(platform.name)) platform,
+        },
+        _ => throw const CloudFailure.unexpected(),
+      };
+
+  @override
+  Future<String> startAccount(String org, ChannelPlatform platform) async =>
+      switch (await _ask('POST', '/v1/orgs/$org/channels/accounts', <String, Object?>{'platform': platform.name})) {
+        {'url': final String url} => url,
+        _ => throw const CloudFailure.unexpected(),
+      };
+
+  @override
+  Future<List<Channel>> finishAccount(String org, String state, String code) async =>
+      _each(
+        await _ask('POST', '/v1/orgs/$org/channels/accounts/finish', <String, Object?>{'state': state, 'code': code}),
+        Channel.fromJson,
+      );
+
+  @override
   Future<Channel> changeTarget(String org, String channel, ChannelTarget target) async =>
       Channel.fromJson(await _ask('PUT', '/v1/orgs/$org/channels/$channel/target', target.toJson()));
 
@@ -269,7 +302,9 @@ class HttpZeroCloud implements ZeroCloud {
   @override
   Future<CloudUsage> usage(String org) async => CloudUsage.fromJson(await _ask('GET', '/v1/orgs/$org/usage'));
 
-  Future<List<T>> _list<T>(String path, T Function(Object?) read) async => switch (await _ask('GET', path)) {
+  Future<List<T>> _list<T>(String path, T Function(Object?) read) async => _each(await _ask('GET', path), read);
+
+  static List<T> _each<T>(Object? json, T Function(Object?) read) => switch (json) {
     final List<Object?> found => found.map(read).toList(),
     _ => throw const CloudFailure.unexpected(),
   };

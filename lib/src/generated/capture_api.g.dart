@@ -1216,6 +1216,28 @@ class CaptureHostApi {
     return pigeonVar_replyValue! as Uint8List;
   }
 
+  /// La página donde una plataforma pide permiso para usar un canal (C-03), en una sesión del
+  /// navegador del sistema, que comparte la de Safari. Devuelve la dirección con la que vuelve, que
+  /// empieza por [scheme], o vacía si se cierra. Falla (`sign_in`) si no se puede abrir.
+  Future<String> openSignIn(String url, String scheme) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.openSignIn$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[url, scheme]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as String;
+  }
+
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   Future<bool> hasRigSecret() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.hasRigSecret$pigeonVar_messageChannelSuffix';

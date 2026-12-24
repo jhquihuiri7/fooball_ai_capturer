@@ -174,6 +174,44 @@ void main() {
     expect('$solo', isNot(contains('k1')));
   });
 
+  test('conectar un canal con su cuenta, y saber si perdió el permiso', () async {
+    const Map<String, Object?> canal = <String, Object?>{
+      'id': 'c1',
+      'platform': 'youtube',
+      'name': 'Liga',
+      'host': '',
+      'changed_at': '2026-12-24T04:00:00Z',
+      'by_account': true,
+      'lost': false,
+    };
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+      (200, <String, Object?>{
+        'platforms': <String>['youtube', 'una-nueva'],
+      }),
+      (200, <String, Object?>{'url': 'https://plataforma.ejemplo/permiso?state=e1'}),
+      (200, <Object?>[canal]),
+      (200, <Object?>[<String, Object?>{...canal, 'lost': true}]),
+      (409, problema('connect_expired')),
+    ]);
+    final ZeroCloud cliente = nube.client();
+    expect(await cliente.accountPlatforms('a1'), <ChannelPlatform>{ChannelPlatform.youtube});
+    expect(
+      await cliente.startAccount('a1', ChannelPlatform.youtube),
+      'https://plataforma.ejemplo/permiso?state=e1',
+    );
+    final Channel nuevo = (await cliente.finishAccount('a1', 'e1', '4/0A')).single;
+    final DateTime hoy = DateTime.now();
+    expect((nuevo.byAccount, nuevo.lost, nuevo.isUsable(hoy)), (true, false, true));
+    final Channel perdido = (await cliente.channels('a1')).single;
+    expect((perdido.byAccount, perdido.lost, perdido.isUsable(hoy)), (true, true, false));
+    await expectLater(cliente.finishAccount('a1', 'e1', '4/0A'), falla('connect_expired', 'La frase de la nube.'));
+    expect(nube.asked.take(3), <String>[
+      'GET /v1/orgs/a1/channels/accounts Bearer permiso',
+      'POST /v1/orgs/a1/channels/accounts Bearer permiso {"platform":"youtube"}',
+      'POST /v1/orgs/a1/channels/accounts/finish Bearer permiso {"state":"e1","code":"4/0A"}',
+    ]);
+  });
+
   test('una transmisión, de principio a fin', () async {
     Map<String, Object?> partido(String state) => <String, Object?>{
       'id': 't1',
