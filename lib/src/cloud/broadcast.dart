@@ -5,20 +5,19 @@ import 'package:football_ai_capture/src/cloud/cloud_failure.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 
 enum BroadcastState {
-  draft('Sin preparar'),
-  preparing('Encendiendo su servidor…'),
+  draft,
+
+  /// Encendiendo su servidor.
+  preparing,
 
   /// El servidor contesta: ya se puede emitir.
-  ready('Lista para emitir'),
-  live('Al aire'),
+  ready,
+  live,
 
   /// Guardando la grabación y apagando.
-  ending('Terminando'),
-  ended('Terminada'),
-  failed('No se pudo encender su servidor');
-
-  const BroadcastState(this.label);
-  final String label;
+  ending,
+  ended,
+  failed,
 }
 
 /// Lo que se elige antes de prepararla.

@@ -119,24 +119,16 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
   }
 
   Future<void> _finish(Broadcast broadcast) async {
-    if (broadcast.isReady) {
-      final bool? sure = await showDialog<bool>(
-        context: context,
-        builder: (BuildContext dialog) => AlertDialog(
-          title: const Text('¿Terminar el partido?'),
-          content: const Text('El servidor se apaga y los canales dejan de emitir. No se puede volver a abrir.'),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: const Text('Seguir')),
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(true),
-              style: TextButton.styleFrom(foregroundColor: ZeroColors.alarm),
-              child: const Text('Terminar'),
-            ),
-          ],
-        ),
-      );
-      if (sure != true || !mounted) return;
-    }
+    final bool sure =
+        !broadcast.isReady ||
+        await confirmCloud(
+          context,
+          title: '¿Terminar el partido?',
+          text: 'El servidor se apaga y los canales dejan de emitir. No se puede volver a abrir.',
+          yes: 'Terminar',
+          no: 'Seguir',
+        );
+    if (!sure || !mounted) return;
     await ask(widget.desk.finish);
     if (!mounted || failure != null || !await _hasAccess(broadcast)) return;
     try {
