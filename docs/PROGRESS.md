@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · A-03 — nueva transmisión, y el acceso sin QR · 🚧 @ESTADOA03@; falta en los iPhone
+## 2026-12-24 · A-03 — nueva transmisión, y el acceso sin QR · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Con una organización, el inicio lleva a preparar la transmisión: título, canales y uno o dos iPhone.
 
@@ -27,7 +27,7 @@ Con una organización, el inicio lleva a preparar la transmisión: título, cana
   0038).
 - La privacidad no se pregunta todavía: con una clave, la pone cada plataforma. Llega con C-03 y C-04.
 
-**Comprobado:** @COMPROBADOA03@ **Sin probar** en un iPhone ni con un servidor de verdad: la nube de ensayo todavía no
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone ni con un servidor de verdad: la nube de ensayo todavía no
 enciende ninguno (N-04).
 
 **Siguiente paso:** A-04, la lista previa y el estado de cada canal.
