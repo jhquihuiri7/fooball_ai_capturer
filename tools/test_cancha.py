@@ -116,11 +116,9 @@ class Estado(unittest.TestCase):
         self.assertEqual(estado({f"bench/program-split-left-{VIEJO}.json": 9}, T - 30), "nada")
 
     def test_recursos(self) -> None:
-        self.assertEqual(recursos({"rig.json": 687, "bench-resources/players-centernet-mnv4.mlpackage/Manifest.json": 1}),
-                         ["✅ Documents/rig.json (la calibración del soporte)",
-                          "✅ el detector players-centernet-mnv4.mlpackage"])
-        faltan = recursos({"bench-resources/otro.mlpackage/Manifest.json": 1})
-        self.assertTrue(all(x.startswith("⚠️") for x in faltan), faltan)
+        self.assertEqual(recursos({"rig.json": 687}), ["✅ Documents/rig.json (la calibración del soporte)"])
+        (falta,) = recursos({"bench-resources/otro.mlpackage/Manifest.json": 1})
+        self.assertTrue(falta.startswith("⚠️"), falta)
 
     def test_espacio(self) -> None:
         texto = espacio(listado(LISTADO), T - MARGEN_PASADA_S)

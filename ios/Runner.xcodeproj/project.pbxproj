@@ -22,6 +22,7 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		D0D0134A2F0C4E5B9A7C1E02 /* Models in Resources */ = {isa = PBXBuildFile; fileRef = D0D0134A2F0C4E5B9A7C1E01 /* Models */; };
 		7A7EA13E8A4A57CDC91D3DFA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 351095C0F488DFAF0554A046 /* PrivacyInfo.xcprivacy */; };
 		8EB9189660F580C1BACC4B9B /* RigNet in Frameworks */ = {isa = PBXBuildFile; productRef = 7F44B51BEA518A1AEE9EE66D /* RigNet */; };
 		932A4BF39D12B65F6E366D50 /* CapturePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 323F9049728479B1DD01C32B /* CapturePreview.swift */; };
@@ -96,6 +97,7 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C7BDBD1AB0D8AFDBE92BC8F2 /* LocalNetworkAccess.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LocalNetworkAccess.swift; sourceTree = "<group>"; };
 		F6386D157B1CCE800D9D25B8 /* CaptureEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CaptureEngine.swift; sourceTree = "<group>"; };
+		D0D0134A2F0C4E5B9A7C1E01 /* Models */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Models; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +160,7 @@
 			children = (
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
+				D0D0134A2F0C4E5B9A7C1E01 /* Models */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
@@ -299,6 +302,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				7A7EA13E8A4A57CDC91D3DFA /* PrivacyInfo.xcprivacy in Resources */,
+				D0D0134A2F0C4E5B9A7C1E02 /* Models in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

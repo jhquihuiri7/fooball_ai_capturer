@@ -15,7 +15,7 @@ final class CoreMLRunnerTests: XCTestCase {
         -> ModelManifest.Entry
     {
         try ModelManifest.parse([
-            "version": 1,
+            "schema": 1,
             "models": ["tiny": [
                 "version": "0.0.1", "file": "tiny-detr.mlpackage", "sha256": String(repeating: "a", count: 64),
                 "min_ios": 18, "classes": clases,
@@ -48,7 +48,7 @@ final class CoreMLRunnerTests: XCTestCase {
         } catch {
             XCTAssertTrue("\(error)".contains("64×32"), "\(error)")
         }
-        XCTAssertThrowsError(try ModelManifest.parse(["version": 2, "models": [:]]))
+        XCTAssertThrowsError(try ModelManifest.parse(["schema": 2, "models": [:]]))
     }
 
     func testElPlanBHeatmapLlevaSuPasoEnElManifiesto() throws {
@@ -64,7 +64,7 @@ final class CoreMLRunnerTests: XCTestCase {
                 ],
             ]
             m.merge(extra) { $1 }
-            return try ModelManifest.parse(["version": 1, "models": ["c": m]]).models["c"]!
+            return try ModelManifest.parse(["schema": 1, "models": ["c": m]]).models["c"]!
         }
         let e = try entrada(["postprocess": "heatmap", "box_format": "heatmap_stride", "heatmap_stride": 4])
         XCTAssertEqual(e.heatmapStride, 4)

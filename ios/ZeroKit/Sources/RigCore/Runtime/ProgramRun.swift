@@ -30,7 +30,8 @@ public struct ProgramRunConfig: Equatable, Sendable {
     /// El banco graba además la 4K de su pasada (SPK-04). La emisión la abre por
     /// `CaptureHostApi.start`, con la reserva del partido.
     public var record4K: Bool
-    /// El paquete del detector de jugadores en Documents/bench-resources, o nil sin detector.
+    /// El paquete del detector de jugadores, o nil sin detector. Dónde está lo sabe quien lo monta: dentro
+    /// de la app o, en el banco, en Documents/bench-resources.
     public var detectorPackage: String?
     /// La parte del esclavo, en bit/s: RIG_SPLIT_PART_MBPS o la del medio del enlace.
     public var partBitrateBps: Int
@@ -52,10 +53,6 @@ public struct ProgramRunConfig: Equatable, Sendable {
 
     /// Lo que dura el banco si RIG_SPLIT_S no dice otra cosa: los 10 min de IOS-44, en s.
     public static let benchDefaultDurationS = 600.0
-
-    /// El detector que busca la emisión en Documents/bench-resources: el CenterNet-MNv4 del
-    /// plan B (ADR 0020), con el nombre de su ficha. No hay modelo en el registro todavía.
-    public static let productionDetectorPackage = "players-centernet-mnv4.mlpackage"
 
     public init(
         purpose: Purpose, durationS: Double, director: Bool, publish: Bool, record4K: Bool,

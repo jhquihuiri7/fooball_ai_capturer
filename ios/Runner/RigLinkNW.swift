@@ -933,7 +933,7 @@ final class LinkPartsLoad {
 //
 // IOS-58: la misma clase es EMITIR en la arquitectura B, con `ProgramRunConfig.production`:
 // la arranca startProgram y la para stopProgram, sin fin propio, con el director, el
-// detector (si su paquete está en Documents/bench-resources) y el SRT; la copia del programa
+// detector (el que va dentro de la app) y el SRT; la copia del programa
 // va a Documents/program-<partido>-<t>.mov (IOS-57) y sin el .ts ni las vistas. Lo de medir
 // sigue leyéndose del entorno y sin él no hace nada.
 //
@@ -2468,18 +2468,10 @@ final class SplitBench {
         ]
     }
 
-    /// El paquete del detector de EMITIR, si está en el móvil: RIG_DETECT si se lanzó con él;
-    /// si no, el de la ficha del plan B, o el primer CenterNet de Documents/bench-resources.
+    /// El paquete del detector de EMITIR: RIG_DETECT si se lanzó con él; si no, el que va dentro de la app.
     static func productionDetector(environment env: [String: String] = ProcessInfo.processInfo.environment) -> String? {
-        guard let dir = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
-                                                     appropriateFor: nil, create: false)
-            .appendingPathComponent("bench-resources", isDirectory: true)
-        else { return nil }
-        let hay = { (nombre: String) in FileManager.default.fileExists(atPath: dir.appendingPathComponent(nombre).path) }
-        if let pedido = env["RIG_DETECT"] { return hay(pedido) ? pedido : nil }
-        if hay(ProgramRunConfig.productionDetectorPackage) { return ProgramRunConfig.productionDetectorPackage }
-        let paquetes = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-        return paquetes.filter { $0.hasSuffix(".mlpackage") && $0.lowercased().contains("centernet") }.sorted().first
+        guard let paquete = env["RIG_DETECT"] ?? PlayerModel.bundled?.entry.file else { return nil }
+        return PlayerModel.locate(paquete) == nil ? nil : paquete
     }
 
     /// Lo que ve la pantalla: la copia que rehace el tic.
@@ -2508,7 +2500,7 @@ final class SplitBench {
         let destino = (publishTarget["host"] as? String).map { "\($0):\(publishTarget["port"] as? Int ?? 0)" } ?? ""
         let nota: String
         if config.detectorPackage == nil {
-            nota = "sin modelo en Documents/bench-resources"
+            nota = "esta versión no lleva el detector"
         } else if let error = detect?.loadError, !error.isEmpty {
             nota = error
         } else {
@@ -4136,6 +4128,32 @@ protocol BenchDetector: AnyObject {
     func report() -> [String: Any]
 }
 
+/// De dónde sale el detector de jugadores (IOS-134).
+enum PlayerModel {
+    /// El que va dentro de la app, con su ficha. nil si no lo lleva o si su manifiesto no vale.
+    static let bundled: (url: URL, entry: ModelManifest.Entry)? = {
+        guard let carpeta = Bundle.main.url(forResource: BundledModels.folderName, withExtension: nil) else { return nil }
+        do {
+            return try BundledModels(folder: carpeta).players
+        } catch {
+            NSLog("[split] los modelos de la app: %@", "\(error)")
+            return nil
+        }
+    }()
+
+    /// `package` y la ficha con la que se comprueba. Con RIG_DETECT, el banco lo busca en
+    /// Documents/bench-resources, con la ficha del de la app: es la misma red con otros pesos.
+    static func locate(_ package: String) -> (url: URL, entry: ModelManifest.Entry)? {
+        guard let bundled else { return nil }
+        guard ProcessInfo.processInfo.environment["RIG_DETECT"] == package else {
+            return package == bundled.entry.file ? bundled : nil
+        }
+        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
+        let url = docs.appendingPathComponent("bench-resources/\(package)")
+        return FileManager.default.fileExists(atPath: url.path) ? (url, bundled.entry) : nil
+    }
+}
+
 final class DetectLoad: BenchDetector {
     /// Las clases y el paso del CenterNet-MNv4 del plan B (ADR 0020).
     static let classes = ["goalkeeper", "player", "referee"]
@@ -4159,10 +4177,7 @@ final class DetectLoad: BenchDetector {
     let loadError = ""
 
     init?(package: String) {
-        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            return nil
-        }
-        let url = docs.appendingPathComponent("bench-resources/\(package)")
+        guard let url = PlayerModel.locate(package)?.url else { return nil }
         let t0 = DispatchTime.now().uptimeNanoseconds
         do {
             let compilado = try MLModel.compileModel(at: url)
@@ -4268,6 +4283,7 @@ final class MetalDetectLoad: BenchDetector {
     var onDetections: (([PlayerDetection], Int64, Double) -> Void)?
     private let queue = DispatchQueue(label: "io.footballai.zero.split.detect-metal", qos: .userInitiated)
     private let url: URL
+    private let entry: ModelManifest.Entry
     private let side: CameraSide
     /// Las de la geometría montada; sin ella, las de la lente abierta por su campo.
     private let intrinsics: CameraIntrinsics?
@@ -4287,10 +4303,8 @@ final class MetalDetectLoad: BenchDetector {
     var loadError: String { lock.lock(); defer { lock.unlock() }; return error }
 
     init?(package: String, side: CameraSide, intrinsics: CameraIntrinsics?) {
-        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            return nil
-        }
-        url = docs.appendingPathComponent("bench-resources/\(package)")
+        guard let modelo = PlayerModel.locate(package) else { return nil }
+        (url, entry) = modelo
         self.side = side
         self.intrinsics = intrinsics
     }
@@ -4318,26 +4332,6 @@ final class MetalDetectLoad: BenchDetector {
         return banda
     }
 
-    /// La ficha del CenterNet-MNv4 del plan B a 1920x576 (ADR 0020).
-    private static func entry() throws -> ModelManifest.Entry {
-        let (w, h, paso) = (DetectionSpec.playerInputWidth, DetectionSpec.playerInputHeight, DetectLoad.heatmapStride)
-        let mapa = [1, DetectLoad.classes.count, h / paso, w / paso]
-        return try ModelManifest.parse([
-            "version": 1,
-            "models": ["players": [
-                "version": "0.0.0-sembrado", "file": "players-centernet-mnv4.mlpackage",
-                "sha256": String(repeating: "0", count: 64), "min_ios": 18, "classes": DetectLoad.classes,
-                "input": ["name": "image", "shape": [1, 3, h, w], "color": "RGB"],
-                "outputs": [
-                    ["name": "heatmap", "shape": mapa, "meaning": "heatmap"],
-                    ["name": "offset", "shape": [1, 2, h / paso, w / paso], "meaning": "offset"],
-                    ["name": "size", "shape": [1, 2, h / paso, w / paso], "meaning": "size"],
-                ],
-                "postprocess": "heatmap", "box_format": "heatmap_stride", "heatmap_stride": paso,
-            ]],
-        ]).models["players"]!
-    }
-
     private func montar(width: Int, height: Int) {
         let t0 = DispatchTime.now().uptimeNanoseconds
         Task.detached { [self] in
@@ -4347,7 +4341,7 @@ final class MetalDetectLoad: BenchDetector {
                 let builder = try DetectorInputBuilder(
                     context: ctx, band: banda, sourceWidth: width, sourceHeight: height, upsideDown: side == .left
                 )
-                let runner = try await CoreMLRunner.load(url: url, entry: Self.entry())
+                let runner = try await CoreMLRunner.load(url: url, entry: entry)
                 let d = try CoreMLPlayerDetector(builder: builder, runner: runner, layout: banda.layout)
                 lock.lock()
                 detector = d
@@ -4420,7 +4414,8 @@ final class MetalDetectLoad: BenchDetector {
         let tramos = stride(from: 0, to: inferMs.count, by: Self.runsPerMinute).map {
             p(Array(inferMs[$0..<min(inferMs.count, $0 + Self.runsPerMinute)]), 0.5)
         }
-        return ["chain": "metal", "band": bandReport, "runs": runs, "skipped": skipped, "failures": failures, "detections": detections,
+        return ["chain": "metal", "model": entry.version, "band": bandReport, "runs": runs, "skipped": skipped,
+                "failures": failures, "detections": detections,
                 "load_ms": loadMs, "error": error, "p50_ms": p(totalMs, 0.5), "p90_ms": p(totalMs, 0.9),
                 "p99_ms": p(totalMs, 0.99), "infer_p50_ms": p(inferMs, 0.5), "infer_p99_ms": p(inferMs, 0.99),
                 "infer_p50_ms_by_minute": tramos]
