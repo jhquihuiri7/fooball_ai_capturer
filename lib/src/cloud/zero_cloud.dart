@@ -271,7 +271,7 @@ class HttpZeroCloud implements ZeroCloud {
 
   @override
   Future<Broadcast> prepare(String org, String broadcast) async =>
-      Broadcast.fromJson(await _ask('POST', '${_of(org, broadcast)}/prepare'));
+      Broadcast.fromJson(_json(await _bytes('POST', '${_of(org, broadcast)}/prepare', null, cloudPrepareTimeout)));
 
   @override
   Future<Broadcast> broadcast(String org, String broadcast) async =>
@@ -321,16 +321,21 @@ class HttpZeroCloud implements ZeroCloud {
     }
   }
 
-  Future<List<int>> _bytes(String method, String path, [Object? body]) async {
+  Future<List<int>> _bytes(
+    String method,
+    String path, [
+    Object? body,
+    Duration timeout = cloudRequestTimeout,
+  ]) async {
     try {
-      return await _send(method, path, body, await _token(fresh: false));
+      return await _send(method, path, body, await _token(fresh: false), timeout);
     } on CloudFailure catch (e) {
       if (!_worthFreshToken.contains(e.code)) rethrow;
     }
-    return _send(method, path, body, await _token(fresh: true));
+    return _send(method, path, body, await _token(fresh: true), timeout);
   }
 
-  Future<List<int>> _send(String method, String path, Object? body, String token) async {
+  Future<List<int>> _send(String method, String path, Object? body, String token, Duration timeout) async {
     HttpClientRequest? open;
     Future<(int, List<int>)> exchange() async {
       final HttpClientRequest request = open = await _client.openUrl(method, _base.resolve(path));
@@ -352,7 +357,7 @@ class HttpZeroCloud implements ZeroCloud {
     final int status;
     final List<int> found;
     try {
-      (status, found) = await exchange().timeout(cloudRequestTimeout);
+      (status, found) = await exchange().timeout(timeout);
     } on TimeoutException {
       open?.abort();
       throw const CloudFailure.offline();

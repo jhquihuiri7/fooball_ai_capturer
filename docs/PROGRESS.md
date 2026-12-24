@@ -12,6 +12,19 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · C-03, tercera parte — quién lo ve y el enlace de cada partido · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+- **Antes de preparar se dice qué va a hacer Zero** en los canales conectados con su cuenta: crear el directo, con ese
+  título. Y se elige quién lo ve: todos, quien tenga el enlace o solo tú.
+- **En cuanto se prepara hay enlace** para compartir, uno por canal. Sigue ahí mientras el partido está en marcha.
+- Preparar espera hasta 50 s: la nube crea antes los directos.
+- Un canal que perdió el permiso no sale marcado, y lo dice.
+
+**Comprobado:** `dart` (842 pruebas), `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone. De punta a punta contra el código de `zero_nube`, con YouTube de mentira: conectar, preparar,
+perder el permiso, volver a conectar y preparar otra vez.
+
+**Siguiente paso:** Facebook (C-04).
+
 ## 2026-12-24 · C-03, segunda parte — conectar YouTube con un botón · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 El dueño toca «Conectar con YouTube», elige su canal en la página de Google y vuelve. No hay clave que copiar.

@@ -134,6 +134,9 @@ class FakeZeroCloud implements ZeroCloud {
   Future<List<Channel>> finishAccount(String org, String state, String code) =>
       _do('vuelta $org $state $code', () => linked.map(_save).toList());
 
+  /// Los enlaces que da al preparar.
+  Map<String, String> links = <String, String>{};
+
   /// Las transmisiones de la nube. Mirarlas no se apunta en [calls]: la app lo hace sola.
   List<Broadcast> matches = <Broadcast>[];
 
@@ -148,7 +151,7 @@ class FakeZeroCloud implements ZeroCloud {
   Broadcast move(String id, BroadcastState state, [BroadcastServer server = BroadcastServer.ok]) {
     final int i = matches.indexWhere((Broadcast b) => b.id == id);
     if (i < 0) throw const CloudFailure('not_found', 'No existe, o no tienes acceso.');
-    return matches[i] = Broadcast(id: id, plan: matches[i].plan, state: state, server: server);
+    return matches[i] = Broadcast(id: id, plan: matches[i].plan, state: state, server: server, links: links);
   }
 
   @override

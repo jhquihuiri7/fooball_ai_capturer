@@ -170,4 +170,68 @@ void main() {
     expect(api.vpsPairing, isEmpty);
     expect(abiertas, isEmpty);
   });
+
+  group('con un canal conectado con su cuenta', () {
+    Channel cuenta(String id, {bool lost = false}) => Channel(
+      id: id,
+      platform: ChannelPlatform.youtube,
+      name: 'Liga $id',
+      host: '',
+      keySince: DateTime.now(),
+      byAccount: true,
+      lost: lost,
+    );
+
+    /// Con los canales de siempre y, además, [nuevos].
+    Future<FakeZeroCloud> abrirCon(WidgetTester tester, List<Channel> nuevos, {Size size = const Size(402, 874)}) async {
+      final FakeZeroCloud cloud = await abrir(tester, size: size);
+      cloud.connected = <Channel>[...nuevos, ...cloud.connected];
+      // Volver de la pantalla de canales los carga otra vez.
+      await tocar(tester, 'Ver los canales');
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      cloud.calls.clear();
+      return cloud;
+    }
+
+    for (final Size size in const <Size>[Size(402, 874), Size(320, 568)]) {
+      testWidgets('se dice qué va a crear y se elige quién lo ve, en ${size.width.toInt()}', (WidgetTester tester) async {
+        final FakeZeroCloud cloud = await abrirCon(tester, <Channel>[cuenta('a'), cuenta('b')], size: size);
+        expect(find.text('Quién lo ve'), findsNothing, reason: 'todavía no se eligió ninguno');
+        await tocar(tester, 'Liga a');
+        await tocar(tester, 'Liga b');
+        expect(find.text('Al preparar, Zero crea el directo en Liga a y Liga b con ese título.'), findsOneWidget);
+        // El título, antes: al escribir, la página vuelve sola al campo y se come el siguiente toque.
+        await tester.enterText(find.byType(TextField), 'Final');
+        await tester.pumpAndSettle();
+        await tocar(tester, 'Quien tenga el enlace');
+        cloud.links = <String, String>{'a': 'https://y.ejemplo/1', 'b': 'https://y.ejemplo/2'};
+        await tocar(tester, 'Preparar');
+        expect(cloud.calls.first, contains('channels: [a, b, y1], privacy: unlisted}'));
+
+        final List<String> copiados = portapapeles(tester);
+        await tocar(tester, 'Copiar el de Liga b');
+        expect(copiados, <String>['https://y.ejemplo/2']);
+        expect(find.textContaining('Enlace copiado'), findsOneWidget);
+        cloud.move('t1', BroadcastState.ready);
+        await tester.pump(cloudPollInterval);
+        await tester.pumpAndSettle();
+        expect(find.text('Copiar el de Liga a'), findsOneWidget, reason: 'también cuando ya está listo');
+      });
+    }
+
+    testWidgets('sin elegirlo no pide nada, y el que perdió el permiso lo dice', (WidgetTester tester) async {
+      final FakeZeroCloud cloud = await abrirCon(tester, <Channel>[cuenta('a'), cuenta('b', lost: true)]);
+      expect(find.text('Liga b · hay que volver a conectarlo'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Final');
+      await tester.pumpAndSettle();
+      await tocar(tester, 'Preparar');
+      expect(cloud.calls.first, endsWith('channels: [y1]}'));
+      cloud.move('t1', BroadcastState.ready);
+      await tester.pump(cloudPollInterval);
+      await tester.pumpAndSettle();
+      expect(find.text('Para compartir'), findsNothing);
+    });
+  });
 }
