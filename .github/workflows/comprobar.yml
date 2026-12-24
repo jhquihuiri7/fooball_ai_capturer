@@ -37,9 +37,9 @@ jobs:
           ZERO_GOOGLE_URL_SCHEME = com.googleusercontent.apps.123456789012-prueba
           """.replace("          ", ""))
           P
-      # Primero se compila, sin el simulador encendido: los dos a la vez no caben en esta máquina.
+      # Primero se compila, sin el simulador encendido, y solo para arm64: libsrt no trae la de Intel.
       - name: Compilar para el simulador
-        run: flutter build ios --simulator --debug -t integration_test/arranque_test.dart
+        run: FLUTTER_XCODE_EXCLUDED_ARCHS=x86_64 flutter build ios --simulator --debug -t integration_test/arranque_test.dart
       - name: Un iPhone de mentira
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -51,23 +51,33 @@ jobs:
           print(c[-1]["udid"]); print(c[-1]["name"], file=sys.stderr)')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2
-          sleep 30
+          sleep 40
           vm_stat | head -4; sysctl -n hw.memsize hw.ncpu
           xcrun simctl io "$UDID" screenshot /tmp/portada.png && ls -la /tmp/portada.png || true
       - name: Arrancar y recorrer
-        timeout-minutes: 40
+        timeout-minutes: 25
         run: |
-          mkdir -p /tmp/t
-          for intento in 1 2 3; do
-            ( n=0; while true; do xcrun simctl io "$UDID" screenshot --type=png "/tmp/t/$intento-$(printf %04d $n).png" > /dev/null 2>&1; n=$((n+1)); sleep 3; done ) &
-            fotos=$!
-            bien=0; flutter test integration_test/arranque_test.dart -d "$UDID" --reporter expanded 2>&1 | tee /tmp/intento.txt || bien=1
-            kill $fotos || true
-            echo "resultado $intento: $bien"
-            grep -q "Unable to install\|Unable to start\|Connection interrupted" /tmp/intento.txt || break
-            xcrun simctl shutdown "$UDID" || true; sleep 5; xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b | tail -1; sleep 30
+          mkdir -p /tmp/t; app=build/ios/iphonesimulator/Runner.app; du -sh "$app"
+          for intento in 1 2 3 4; do
+            xcrun simctl install "$UDID" "$app" && break
+            echo "no se instaló ($intento)"; xcrun simctl shutdown "$UDID" || true; sleep 10
+            xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b | tail -1; sleep 40
           done
-          exit $bien
+          for p in camera microphone location photos; do xcrun simctl privacy "$UDID" grant $p com.logicielapplab.zero || true; done
+          ( n=0; while true; do xcrun simctl io "$UDID" screenshot --type=png "/tmp/t/$(printf %04d $n).png" > /dev/null 2>&1; n=$((n+1)); sleep 3; done ) &
+          fotos=$!
+          ( xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.logicielapplab.zero > /tmp/consola.txt 2>&1 ) &
+          lanzada=$!
+          for i in $(seq 1 100); do
+            sleep 3
+            grep -q "All tests passed\|Some tests failed\|EXCEPTION CAUGHT" /tmp/consola.txt && break
+          done
+          sleep 5; kill $fotos || true
+          xcrun simctl spawn "$UDID" launchctl list | grep -i logicielapplab || echo "la app ya no está en marcha"
+          kill $lanzada || true
+          echo "== consola"; tail -c 15000 /tmp/consola.txt
+          echo "== registro"; xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate 'process == "Runner" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "flutter")' 2>/dev/null | tail -60 | cut -c1-400
+          grep -q "All tests passed" /tmp/consola.txt
       - name: Fotos y caídas
         if: ${{ !cancelled() }}
         run: |
@@ -88,19 +98,3 @@ jobs:
           for g in quedan[::paso]:
               print("@@INICIO", os.path.basename(g)); print(subprocess.run(f"base64 -i {g} | fold -w 4000", shell=True, capture_output=True, text=True).stdout.strip()); print("@@FIN")
           P
-
-  capturas:
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false}
-      - run: tools/ci_flutter.sh
-      - run: flutter pub get --enforce-lockfile
-      - run: flutter test --update-goldens tools/capturas_cuentas_test.dart || true
-      - run: |
-          cd tools/capturas
-          for f in *.png; do
-            sips -Z 1100 "$f" --out "/tmp/$f" > /dev/null
-            echo "@@INICIO $f"; base64 -i "/tmp/$f" | fold -w 4000; echo "@@FIN"
-          done
