@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · C-03, primera parte — la página de Google y lo que vuelve de ella · 🚧 @ESTADOSES@; falta en los iPhone
+## 2026-12-24 · C-03, primera parte — la página de Google y lo que vuelve de ella · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Lo que hay debajo de «Conectar con YouTube» (ADR 0040 de `football-ai`). La pantalla va en la parte siguiente.
 
@@ -21,9 +21,9 @@ Lo que hay debajo de «Conectar con YouTube» (ADR 0040 de `football-ai`). La pa
 - **El permiso no llega al iPhone.** Vuelve un código de un solo uso, que la app entrega a la nube y no guarda ni apunta.
 - Cerrar la página o decir que no, no es un error.
 
-**Comprobado:** @COMPROBADOSES@
+**Comprobado:** `dart` (833 pruebas), `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone.
 
-## 2026-12-24 · A-05, sexta parte — la pantalla de la marca · 🚧 @ESTADOPAN@; falta en los iPhone
+## 2026-12-24 · A-05, sexta parte — la pantalla de la marca · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Marca*, el dueño elige cómo sale su partido:
 
@@ -31,18 +31,19 @@ En *Tu organización → Marca*, el dueño elige cómo sale su partido:
 - **Su color y, si tiene, un segundo:** los de casi cualquier camiseta, o el código exacto. El blanco solo vale de segundo.
 - **El logo,** desde sus fotos.
 
-**Comprobado:** @COMPROBADOPAN@
+**Comprobado:** `dart` (829 pruebas), `zerokit` y `app` en verde en GitHub, y la pantalla mirada en una imagen. **Sin probar** en un iPhone.
 
 **Siguiente paso:** en un iPhone, elegir un logo y comprobar que sale en la emisión. Para que los partidos de Gala Sports
 sigan con su marca al entrar con cuenta, hay que ponerla aquí una vez: teal `#00E5C4`, azul `#0066FF` y su logo.
-## 2026-12-24 · A-05, quinta parte — la vista previa de la marca · 🚧 @ESTADOVIS@; falta en los iPhone
+
+## 2026-12-24 · A-05, quinta parte — la vista previa de la marca · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Enseña cómo sale el partido con unos colores y un logo: el marcador, un gol y la franja. Son los mismos pintores que la
 emisión, así que lo que se ve es lo que sale.
 
-**Comprobado:** @COMPROBADOVIS@
+**Comprobado:** `dart` (825 pruebas), `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone.
 
-## 2026-12-24 · A-05, cuarta parte — elegir la imagen y guardar la marca · 🚧 @ESTADOIMA@; falta en los iPhone
+## 2026-12-24 · A-05, cuarta parte — elegir la imagen y guardar la marca · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Lo que hay debajo de la pantalla, que va en la parte siguiente:
 
@@ -51,9 +52,9 @@ Lo que hay debajo de la pantalla, que va en la parte siguiente:
   px y 256 KB, que es lo que admite Zero Nube.
 - Al guardar, este iPhone lo usa ya. Los demás lo ven la próxima vez que hablen con la nube.
 
-**Comprobado:** @COMPROBADOIMA@
+**Comprobado:** `dart` (824 pruebas), `zerokit` y `app` en verde en GitHub. GitHub encontró que un logo que no hacía falta reducir salía con los bordes suavizados: arreglado. **Sin probar** en un iPhone.
 
-## 2026-12-24 · A-05, tercera parte — cada organización emite con su marca · 🚧 @ESTADOMAR@; falta en los iPhone
+## 2026-12-24 · A-05, tercera parte — cada organización emite con su marca · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 - **Los colores** llegan de Zero Nube con la organización. **El logo** se baja al elegirla y se queda en el iPhone: en la
   cancha puede no haber internet. Si el nuevo no se pudo bajar, va el de antes.
@@ -63,11 +64,11 @@ Lo que hay debajo de la pantalla, que va en la parte siguiente:
 - La franja sin textos propios lleva el nombre de la organización.
 - Al volver al aire (A-06), sale con la misma marca.
 
-**Comprobado:** @COMPROBADOMAR@
+**Comprobado:** `dart` (819 pruebas), `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone.
 
 **Queda fuera:** la pantalla para elegir los colores y el logo, que es lo siguiente, y los anuncios, que siguen en el VPS.
 
-## 2026-12-24 · A-05, segunda parte — el logo de la organización y la marca de Zero · 🚧 @ESTADOLOG@; falta en los iPhone
+## 2026-12-24 · A-05, segunda parte — el logo de la organización y la marca de Zero · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 - **El logo de quien transmite** va donde iba el de Gala Sports: la esquina, el entretiempo y la repetición. Si la
   organización no ha puesto el suyo, va el de Zero.
@@ -76,11 +77,11 @@ Lo que hay debajo de la pantalla, que va en la parte siguiente:
 - Un logo grande se reduce sin dejar los bordes a dientes.
 - Se comprueba contra ocho dibujos de Python, `marca_*.png`, con un club inventado.
 
-**Comprobado:** @COMPROBADOLOG@
+**Comprobado:** `dart` (810 pruebas), `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone.
 
 **Queda fuera:** nadie pone todavía otra marca. Falta bajarla de Zero Nube y la pantalla para elegirla.
 
-## 2026-12-24 · A-05, primera parte — el gráfico con los colores de cada organización · 🚧 @ESTADOCOL@; falta en los iPhone
+## 2026-12-24 · A-05, primera parte — el gráfico con los colores de cada organización · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 El video de un cliente saldría con los colores de Gala Sports. Ahora el gráfico entero se pinta con siete papeles
 (`GalaBrand.skin`), que salen de uno o dos colores de la organización (`BrandSkin.derive`).
@@ -91,11 +92,11 @@ El video de un cliente saldría con los colores de Gala Sports. Ahora el gráfic
 - **Gala Sports sigue igual,** y es lo que sale mientras nadie ponga otra marca.
 - En otra marca no queda ni un píxel de los colores de Gala Sports: lo comprueba una prueba en las once piezas.
 
-**Comprobado:** @COMPROBADOCOL@
+**Comprobado:** `dart` (809 pruebas), `zerokit` y `app` en verde en GitHub. Los 20 dibujos de Gala Sports siguen siendo los de Python, y los ocho de otra marca difieren como mucho en un 2,23 % de los píxeles. **Sin probar** en un iPhone.
 
 **Queda fuera:** el logo, que sigue siendo el de Gala Sports. Es la parte siguiente.
 
-## 2026-12-24 · A-06 — volver al aire si la app se cierra · 🚧 @ESTADOVOL@; falta en los iPhone
+## 2026-12-24 · A-06 — volver al aire si la app se cierra · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Si Zero falla, se apaga el iPhone o alguien lo cierra a mitad de una emisión, al abrirlo otra vez pregunta «Volver al
 aire». Con un toque abre la cámara como estaba y sale al aire sola en cuanto está lista.
@@ -106,11 +107,11 @@ aire». Con un toque abre la cámara como estaba y sale al aire sola en cuanto e
 - Vale también con el VPS de hoy y su QR Soporte. No necesita que la nube conteste.
 - No se ofrece si se pulsó PARAR, si pasaron más de cuatro horas o si en el iPhone ya está el acceso de otro partido.
 
-**Comprobado:** @COMPROBADOVOL@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone: ahí es donde se ve cuánto tarda.
 
 **Siguiente paso:** en los iPhone, cerrar la app emitiendo, con uno y con dos, y medir cuánto tarda en volver a salir.
 
-## 2026-12-24 · N-02 en la app — invitar a la gente · 🚧 @ESTADOGEN@; falta en los iPhone
+## 2026-12-24 · N-02 en la app — invitar a la gente · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Gente*, lo que hasta ahora solo se podía por la API:
 
@@ -118,13 +119,13 @@ En *Tu organización → Gente*, lo que hasta ahora solo se podía por la API:
   para ese correo. También cambia el papel, saca a alguien y borra una invitación.
 - **El operador** ve quién está y puede salirse. Siempre queda un dueño.
 
-**Comprobado:** @COMPROBADOGEN@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y la pantalla mirada en una imagen. **Sin probar** en un iPhone.
 
 **Queda fuera:** que el enlace abra la app solo. Hoy se pega; llega con la página publicada (P-03).
 
 **Siguiente paso:** A-06, volver a la transmisión si la app se cierra.
 
-## 2026-12-24 · N-06 en la app — bajar la grabación · 🚧 @ESTADOBAJ@; falta en los iPhone
+## 2026-12-24 · N-06 en la app — bajar la grabación · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Partidos* salen los que ya se transmitieron, con su grabación durante siete días.
 
@@ -132,11 +133,11 @@ En *Tu organización → Partidos* salen los que ya se transmitieron, con su gra
 - **«Copiar el enlace»** es para bajarlo en una computadora. Vale una hora y no pide iniciar sesión.
 - Si la transmisión se cerró sola, dice por qué: no llegaba video, o llegó a su límite de horas.
 
-**Comprobado:** @COMPROBADOBAJ@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y la pantalla mirada en una imagen. **Sin probar** en un iPhone.
 
 **Siguiente paso:** con un partido de verdad, comprobar que Safari lo guarda en Archivos y que de ahí pasa a Fotos.
 
-## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 @ESTADOREP@; falta en los iPhone
+## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Cuando el servidor lleva dos minutos sin contestar, sale el aviso con el botón «Encender otro servidor»: en la cámara,
 debajo de EMITIR, y en la pantalla de la transmisión.
@@ -146,7 +147,7 @@ debajo de EMITIR, y en la pantalla de la transmisión.
 - **Si el que falla es el internet del iPhone,** la nube dice que el servidor sí contesta y no enciende otro.
 - Solo lo ve quien dirige. Tras pedirlo, el botón vuelve a los cinco minutos si el nuevo tampoco contesta.
 
-**Comprobado:** @COMPROBADOREP@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone ni con un servidor de verdad.
 
 **Siguiente paso:** un simulacro con un servidor de verdad: apagarlo a mitad de una prueba y medir cuánto dura el corte.
 
