@@ -8,7 +8,7 @@ número (por ejemplo, B3), una captura y la hora, y pásaselas a Jhonatan.
 
 ## Antes de empezar
 
-- **No borres Zero de ningún iPhone.** Actualiza encima: el detector y la calibración viven dentro.
+- **No borres Zero de ningún iPhone.** Actualiza encima: la calibración y el emparejado viven dentro.
 - **Instalar:** abre TestFlight y actualiza Zero a la **1.0.0 (201)**, encima de la que haya. Si algo falla y
   necesitas transmitir, en TestFlight → Zero → *Compilaciones anteriores* puedes volver a la 101, o a la 23, que caduca
   el 8 de febrero de 2027.
@@ -35,10 +35,11 @@ En esta lista, el **principal** es el 17 (IZQUIERDA, «Este móvil dirige») y e
   vuelve a salir.
 - **A9.** Con internet, «Borrar cuenta» en la del correo → Pide la contraseña y vuelve a «Entra a Zero».
   Esa cuenta ya no entra.
-- **A11.** En «Entra a Zero», abajo, «Términos, privacidad y licencias» → Dice **Versión 1.0.0 (201)**. En «Licencias» sale
-  una lista larga, y se abre cualquiera. Los términos y la privacidad todavía no salen: es lo esperado.
 - **A10.** «Continuar sin cuenta» → Llegas a «¿Qué vas a transmitir?». Cierra y abre: no vuelve a pedir
   cuenta.
+- **A11.** Toca la persona, arriba a la derecha, y abajo del todo «Términos, privacidad y licencias» → Dice **Versión 1.0.0
+  (201)**. En «Licencias» sale una lista larga, y se abre cualquiera. Los términos y la privacidad todavía no salen: es lo
+  esperado.
 
 ## B. Dar de alta los dos iPhone · los dos en la mano
 
