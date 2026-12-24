@@ -52,8 +52,11 @@ void main() {
     expect(find.text('Al aire'), findsOneWidget);
     await tocar(tester, 'Final');
     await tocar(tester, 'Abrir la cámara');
-    expect(find.text('¿Qué mitad cubre este móvil?'), findsOneWidget);
+    expect(find.textContaining('¿De qué lado va este?'), findsOneWidget);
     expect(texto('Sale por su servidor de Zero.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Más opciones'));
+    await tester.pump();
+    await tocar(tester, 'Más opciones');
     for (final String sobra in <String>['Pod', 'Una cámara (sin pareja)', 'Escanear QR Soporte', 'Servidor']) {
       expect(texto(sobra), findsNothing, reason: sobra);
     }

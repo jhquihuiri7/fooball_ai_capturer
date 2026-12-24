@@ -247,10 +247,10 @@ class FakeCaptureApi extends CaptureHostApi {
   Future<bool> hasRigSecret() async => rigSecret;
 
   @override
-  Future<bool> showRigSecretQr() async => _enroll();
+  Future<bool> showRigSecretQr() async => _enroll('show');
 
   @override
-  Future<bool> scanRigSecretQr() async => _enroll();
+  Future<bool> scanRigSecretQr() async => _enroll('scan');
 
   /// Si este iPhone tiene UWB.
   bool proximity = true;
@@ -259,9 +259,13 @@ class FakeCaptureApi extends CaptureHostApi {
   Future<bool> supportsProximityPairing() async => proximity;
 
   @override
-  Future<bool> pairByProximity() async => _enroll();
+  Future<bool> pairByProximity() async => _enroll('proximity');
 
-  bool _enroll() {
+  /// Los intentos de alta, por cómo se hicieron.
+  final List<String> enrollments = <String>[];
+
+  bool _enroll(String how) {
+    enrollments.add(how);
     if (rigSecretError case final String error) {
       throw PlatformException(code: 'rig_secret', message: error);
     }
@@ -292,7 +296,7 @@ class FakeCaptureApi extends CaptureHostApi {
   String? pairError;
 
   @override
-  Future<String> pairedDevices() async => '';
+  Future<String> pairedDevices() async => pairRequests.isEmpty ? '' : pairedPeer;
 
   @override
   Future<String> pairWithoutCable(CameraRole role) async {
