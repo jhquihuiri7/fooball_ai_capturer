@@ -208,6 +208,10 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
         UIApplication.shared.open(destino)
     }
 
+    func pickImage() async throws -> FlutterStandardTypedData {
+        FlutterStandardTypedData(bytes: await ImagePicker.present() ?? Data())
+    }
+
     func clearVpsPairing() throws {
         try VpsPairingKeychain.access.clear()
     }

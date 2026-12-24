@@ -8,6 +8,7 @@ import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
 import 'package:football_ai_capture/src/capture_labels.dart';
+import 'package:football_ai_capture/src/cloud/brand_page.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/channel_form.dart';
@@ -19,6 +20,8 @@ import 'package:football_ai_capture/src/cloud/people_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/event_page.dart';
+import 'package:football_ai_capture/src/graphics/brand_skin.dart';
+import 'package:football_ai_capture/src/graphics/gala_brand.dart';
 import 'package:football_ai_capture/src/preflight.dart';
 import 'package:football_ai_capture/src/role_page.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
@@ -119,6 +122,10 @@ void main() {
     'organizacion': () => OrgPage(session: sesion(ana(), dos)),
     'invitacion': () => OrgPage(session: sesion(ana())),
     'gente': () => PeoplePage(session: sesion(ana(), dos), org: FakeZeroCloud.liga),
+    'marca': () => BrandPage(
+      session: sesion(ana(), dos),
+      org: FakeZeroCloud.liga.withBrand(const OrgBrand(primary: 0xFF0A1F5C, accent: 0xFFFFC400)),
+    ),
     'canales': () => ChannelsPage(cloud: canales(), org: FakeZeroCloud.liga),
     'conectar': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga),
     'tiktok': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga, channel: canales().connected.last),
@@ -160,6 +167,12 @@ void main() {
         ..physicalSize = const Size(804, 1748)
         ..devicePixelRatio = 2.0;
       addTearDown(tester.view.reset);
+      // Los logos se abren fuera del reloj de la prueba: que ya estén.
+      await tester.runAsync(() async {
+        GalaBrand.use(BrandSkin.zero);
+        await GalaBrand.house();
+        await GalaBrand.zeroMark();
+      });
       await tester.pumpWidget(
         MaterialApp(theme: zeroTheme(), debugShowCheckedModeBanner: false, home: p.value()),
       );

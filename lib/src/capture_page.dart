@@ -27,13 +27,16 @@ import 'package:football_ai_capture/src/ads/ad_pack_downloader.dart';
 import 'package:football_ai_capture/src/capture_labels.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/capture_session.dart';
+import 'package:football_ai_capture/src/cloud/brand_shelf.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart' show CloudText;
+import 'package:football_ai_capture/src/cloud/org_on_air.dart';
 import 'package:football_ai_capture/src/cloud/server_lost_card.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/generated/rig_api.g.dart';
 import 'package:football_ai_capture/src/graphics/rig_overlay_sink.dart';
+import 'package:football_ai_capture/src/graphics/wear_brand.dart';
 import 'package:football_ai_capture/src/mando_qr_sheet.dart';
 import 'package:football_ai_capture/src/match_state.dart' show matchStateKey;
 import 'package:football_ai_capture/src/on_air_memory.dart';
@@ -76,12 +79,13 @@ class CapturePage extends StatefulWidget {
     this.zoom = singleDefaultZoom,
     this.autoEmitir,
     this.eventKind = EventKind.football,
-    this.replaceServer,
+    this.onAir,
     super.key,
   });
 
-  /// Con una transmisión de la nube, pide otro servidor (ver `ServerLostCard`).
-  final Future<void> Function()? replaceServer;
+  /// La organización que transmite, si la hay: su marca en el gráfico, su carpeta y, en una
+  /// transmisión de la nube, cómo pedir otro servidor (ver `ServerLostCard`).
+  final OrgOnAir? onAir;
 
   final CameraRole role;
 
@@ -148,7 +152,8 @@ class _CapturePageState extends State<CapturePage> {
       widget.session != null || widget.standalone || widget.linkOnly
           ? null
           : MasterHost(
-              directory: Directory('${appDocumentsPath()}/$matchDirectoryName'),
+              directory: matchDirectoryOf(widget.onAir?.org.id),
+              broadcaster: widget.onAir?.org.name,
               controlSecret: _api.controlSecret,
               announceMatch: _api.setMatchId,
               peerAddress: _api.linkPeerAddress,
@@ -159,7 +164,10 @@ class _CapturePageState extends State<CapturePage> {
               // El encuadre a mano de «Una cámara» (ADR 0033).
               camera: _cameraOrder,
               rigStatus: () => _rigStatus(),
-              legacyMatch: () async => (await SharedPreferences.getInstance()).getString(matchStateKey),
+              // El marcador de las versiones viejas no es de ninguna organización.
+              legacyMatch: widget.onAir != null
+                  ? null
+                  : () async => (await SharedPreferences.getInstance()).getString(matchStateKey),
               replicaSink: (String json) async {
                 _tunnel?.sendReplica(json);
                 await _api.sendReplica(json);
@@ -285,7 +293,7 @@ class _CapturePageState extends State<CapturePage> {
         masterHost: _host,
         replicaStore: _host == null
             ? null
-            : ReplicaStore(File('${appDocumentsPath()}/$matchDirectoryName/$replicaFileName')),
+            : ReplicaStore(File('${matchDirectoryOf(widget.onAir?.org.id).path}/$replicaFileName')),
       );
 
   /// Refresco del estado nativo. Además de traer batería, calor y frames perdidos,
@@ -301,6 +309,7 @@ class _CapturePageState extends State<CapturePage> {
   void initState() {
     super.initState();
     _session.addListener(_onChanged);
+    unawaited(wearBrand(widget.onAir?.org, BrandShelf(brandDirectory())));
     // Los avisos del nativo van a la sesión que está en pantalla.
     CaptureFlutterApi.setUp(_session);
     _receiver = _session;
@@ -402,7 +411,8 @@ class _CapturePageState extends State<CapturePage> {
       directs: _session.isRigMaster,
       saveVideo: _session.saveVideo,
       rigId: rigId,
-      inCloud: widget.replaceServer != null,
+      inCloud: widget.onAir?.replaceServer != null,
+      org: widget.onAir?.org,
       since: since,
     ).save();
   }
@@ -521,7 +531,7 @@ class _CapturePageState extends State<CapturePage> {
                     const SizedBox(height: ZeroMetrics.cardGap),
                     const CloudText('Sale al aire sola en cuanto la cámara esté lista.'),
                   ],
-                  if (widget.replaceServer case final Future<void> Function() replace
+                  if (widget.onAir?.replaceServer case final Future<void> Function() replace
                       when _tunnel?.serverLost ?? false) ...<Widget>[
                     const SizedBox(height: ZeroMetrics.cardGap),
                     ServerLostCard(replace: replace),

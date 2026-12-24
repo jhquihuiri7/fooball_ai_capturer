@@ -1195,6 +1195,27 @@ class CaptureHostApi {
     ;
   }
 
+  /// El selector de fotos del sistema, para el logo de la organización (A-05). Un PNG de hasta 1024 px
+  /// de lado, o vacío si no se eligió ninguna. No pide permiso: la app solo recibe la elegida.
+  Future<Uint8List> pickImage() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.pickImage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as Uint8List;
+  }
+
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   Future<bool> hasRigSecret() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.hasRigSecret$pigeonVar_messageChannelSuffix';

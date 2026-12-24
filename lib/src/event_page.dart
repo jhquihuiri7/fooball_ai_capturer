@@ -14,7 +14,8 @@ import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_card.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
-import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Broadcast, CloudFailure;
+import 'package:football_ai_capture/src/cloud/org_on_air.dart';
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Broadcast, CloudFailure, Org;
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/mando_page.dart' show PanelControlFactory;
@@ -57,15 +58,21 @@ class EventPage extends StatelessWidget {
           zoom: last.zoom,
           eventKind: last.kind,
           autoEmitir: last.directs ? AutoEmitirConfig(save4k: last.saveVideo) : null,
-          replaceServer: last.inCloud
-              ? () async => await (session?.desk ?? (throw const CloudFailure.offline())).replaceServer(last.rigId)
-              : null,
+          onAir: switch (last.org) {
+            null => null,
+            final Org org => OrgOnAir(
+              org,
+              replaceServer: last.inCloud
+                  ? () async => await (session?.desk ?? (throw const CloudFailure.offline())).replaceServer(last.rigId)
+                  : null,
+            ),
+          },
         ),
       ),
     );
   }
 
-  void _openCamera(NavigatorState nav, EventKind kind, [Broadcast? broadcast, BroadcastDesk? desk]) => nav.push(
+  void _openCamera(NavigatorState nav, EventKind kind, {Broadcast? broadcast, OrgOnAir? onAir}) => nav.push(
     MaterialPageRoute<void>(
       builder: (_) => RolePage(
         api: api,
@@ -73,7 +80,7 @@ class EventPage extends StatelessWidget {
         clockS: clockS,
         eventKind: kind,
         broadcast: broadcast,
-        replaceServer: broadcast == null ? null : () => desk!.replaceServer(broadcast.id),
+        onAir: onAir,
       ),
     ),
   );
@@ -91,7 +98,16 @@ class EventPage extends StatelessWidget {
           desk: desk,
           kind: kind,
           api: api ?? CaptureHostApi(),
-          openCamera: (EventKind kind, Broadcast? broadcast) => _openCamera(nav, kind, broadcast, desk),
+          // El gráfico lleva la marca de la organización también si transmite con un QR Soporte.
+          openCamera: (EventKind kind, Broadcast? broadcast) => _openCamera(
+            nav,
+            kind,
+            broadcast: broadcast,
+            onAir: OrgOnAir(
+              session.org!,
+              replaceServer: broadcast == null ? null : () => desk.replaceServer(broadcast.id),
+            ),
+          ),
           clockS: clockS ?? wallClockS,
         ),
       ),

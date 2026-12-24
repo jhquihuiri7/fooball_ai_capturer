@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter/rendering.dart';
 
 import '../generated/overlay_spec.g.dart';
+import 'brand_skin.dart';
 import 'gala_brand.dart';
 import 'py_round.dart';
 
@@ -205,8 +206,8 @@ class FixturesCardPainter extends CustomPainter {
       Paint()..color = GalaBrand.token('azul-profundo').withAlpha(OverlaySpec.halftime['veil_alpha']!),
     );
     final Color blanco = GalaBrand.token('blanco');
-    final Color teal = Color(OverlaySpec.colorsArgb['home']!);
-    final Color visita = Color(OverlaySpec.colorsArgb['away']!);
+    final BrandSkin marca = GalaBrand.skin;
+    final SideColours local = GalaBrand.side(true), visita = GalaBrand.side(false);
     final double cx = size.width / 2;
 
     // ---------------- título y competición ----------------
@@ -217,7 +218,7 @@ class FixturesCardPainter extends CustomPainter {
       final Rect caja = Rect.fromLTWH(x, l.h('title_y') - rh / 2, rw, rh);
       c.drawPath(
         GalaBrand.skewed(caja.left, caja.top, rw, rh),
-        GalaBrand.fill(GalaBrand.token('teal-electrico'), bottom: GalaBrand.token('azul-deportivo'), box: caja),
+        GalaBrand.fill(marca.principal, bottom: marca.acento, box: caja),
       );
     }
     _text(c, l, competition.toUpperCase(), 'comp', GalaBrand.token('gris-oceanico'), Offset(cx, l.h('comp_y')));
@@ -230,29 +231,29 @@ class FixturesCardPainter extends CustomPainter {
       c.drawPath(GalaBrand.skewed(b.left, b.top, b.width, b.height), Paint()..color = banda);
       final Rect t = l.boxes['${i}_time']!;
       final double sesgo = t.height / 2 * GalaBrand.inclinacion;
-      // En los resultados, el marcador de los jugados va en la caja teal y la hora de los que
-      // faltan, en una azul deportivo.
+      // En los resultados, el marcador de los jugados va en la caja del color principal y la hora
+      // de los que faltan, en una del acento.
       final bool pendiente = results && !partido.played;
       final Path caja = GalaBrand.skewed(t.left + sesgo, t.top, t.width - 2 * sesgo, t.height);
       c.drawPath(
         caja,
         pendiente
-            ? (Paint()..color = GalaBrand.token('azul-deportivo'))
-            : GalaBrand.fill(teal, bottom: GalaBrand.token('verde-oceano'), box: Rect.fromLTRB(0, t.top, 1, t.bottom)),
+            ? (Paint()..color = marca.acento)
+            : GalaBrand.fill(local.fill, bottom: marca.principal2, box: Rect.fromLTRB(0, t.top, 1, t.bottom)),
       );
       _text(
         c,
         l,
         results && partido.played ? partido.scoreText : partido.time.toUpperCase(),
         'time',
-        pendiente ? GalaBrand.token('blanco') : GalaBrand.token('azul-profundo'),
+        pendiente ? marca.sobreAcento : marca.sobrePrincipal,
         Offset(cx, t.center.dy),
       );
       final Rect? sub = l.boxes['${i}_subtitle'];
       if (sub != null) {
-        _text(c, l, partido.subtitle.toUpperCase(), 'subtitle', GalaBrand.token('teal-electrico'), Offset(cx, sub.center.dy));
+        _text(c, l, partido.subtitle.toUpperCase(), 'subtitle', marca.principalTexto, Offset(cx, sub.center.dy));
       }
-      for (final (String lado, Color color) in <(String, Color)>[('home', teal), ('away', visita)]) {
+      for (final (String lado, Color color) in <(String, Color)>[('home', local.text), ('away', visita.text)]) {
         final String nombre = (lado == 'home' ? partido.home : partido.away).toUpperCase();
         final Rect escudo = l.boxes['${i}_${lado}_crest']!;
         if (GalaBrand.paintTeamCrest(c, escudo, color, crests[fixtureCrestKey(nombre)])) {

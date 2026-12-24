@@ -12,6 +12,78 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-05, sexta parte — la pantalla de la marca · 🚧 @ESTADOPAN@; falta en los iPhone
+
+En *Tu organización → Marca*, el dueño elige cómo sale su partido:
+
+- **Lo ve antes de guardar:** arriba está el gráfico de verdad, con el marcador, un gol, su logo y su franja.
+- **Su color y, si tiene, un segundo:** los de casi cualquier camiseta, o el código exacto. El blanco solo vale de segundo.
+- **El logo,** desde sus fotos.
+
+**Comprobado:** @COMPROBADOPAN@
+
+**Siguiente paso:** en un iPhone, elegir un logo y comprobar que sale en la emisión. Para que los partidos de Gala Sports
+sigan con su marca al entrar con cuenta, hay que ponerla aquí una vez: teal `#00E5C4`, azul `#0066FF` y su logo.
+## 2026-12-24 · A-05, quinta parte — la vista previa de la marca · 🚧 @ESTADOVIS@; falta en los iPhone
+
+Enseña cómo sale el partido con unos colores y un logo: el marcador, un gol y la franja. Son los mismos pintores que la
+emisión, así que lo que se ve es lo que sale.
+
+**Comprobado:** @COMPROBADOVIS@
+
+## 2026-12-24 · A-05, cuarta parte — elegir la imagen y guardar la marca · 🚧 @ESTADOIMA@; falta en los iPhone
+
+Lo que hay debajo de la pantalla, que va en la parte siguiente:
+
+- **El selector de fotos del sistema.** No pide permiso: la app solo recibe la que se elige.
+- **El logo se prepara solo:** se recorta lo transparente, lleva aire si es más apaisado que 2,5:1, y se reduce hasta 512
+  px y 256 KB, que es lo que admite Zero Nube.
+- Al guardar, este iPhone lo usa ya. Los demás lo ven la próxima vez que hablen con la nube.
+
+**Comprobado:** @COMPROBADOIMA@
+
+## 2026-12-24 · A-05, tercera parte — cada organización emite con su marca · 🚧 @ESTADOMAR@; falta en los iPhone
+
+- **Los colores** llegan de Zero Nube con la organización. **El logo** se baja al elegirla y se queda en el iPhone: en la
+  cancha puede no haber internet. Si el nuevo no se pudo bajar, va el de antes.
+- **Con cuenta, siempre es la suya,** también si transmite con un QR Soporte. Sin cuenta sigue Gala Sports, como hoy.
+- **Cada organización tiene su carpeta del partido:** el icono de la copa, los escudos, la jornada y los textos de una no
+  pueden salir en el video de otra. El que ya usaba la app sin cuenta empieza una carpeta nueva al entrar con ella.
+- La franja sin textos propios lleva el nombre de la organización.
+- Al volver al aire (A-06), sale con la misma marca.
+
+**Comprobado:** @COMPROBADOMAR@
+
+**Queda fuera:** la pantalla para elegir los colores y el logo, que es lo siguiente, y los anuncios, que siguen en el VPS.
+
+## 2026-12-24 · A-05, segunda parte — el logo de la organización y la marca de Zero · 🚧 @ESTADOLOG@; falta en los iPhone
+
+- **El logo de quien transmite** va donde iba el de Gala Sports: la esquina, el entretiempo y la repetición. Si la
+  organización no ha puesto el suyo, va el de Zero.
+- **La marca pequeña de Zero** sale debajo de la esquina, a 22 px de alto en 1080p, en el video de un cliente. Si la
+  esquina ya enseña el logo de Zero, no se repite. En Gala Sports no sale.
+- Un logo grande se reduce sin dejar los bordes a dientes.
+- Se comprueba contra ocho dibujos de Python, `marca_*.png`, con un club inventado.
+
+**Comprobado:** @COMPROBADOLOG@
+
+**Queda fuera:** nadie pone todavía otra marca. Falta bajarla de Zero Nube y la pantalla para elegirla.
+
+## 2026-12-24 · A-05, primera parte — el gráfico con los colores de cada organización · 🚧 @ESTADOCOL@; falta en los iPhone
+
+El video de un cliente saldría con los colores de Gala Sports. Ahora el gráfico entero se pinta con siete papeles
+(`GalaBrand.skin`), que salen de uno o dos colores de la organización (`BrandSkin.derive`).
+
+- **Lo que no se vería se aclara,** y encima de su color se escribe en blanco o en azul oscuro, lo que mejor se lea. Un
+  azul marino queda más claro, no gris.
+- **La cuenta es la de Python,** número a número: 13 marcas en `brand.json`, y 20.000 colores al azar comparados una vez.
+- **Gala Sports sigue igual,** y es lo que sale mientras nadie ponga otra marca.
+- En otra marca no queda ni un píxel de los colores de Gala Sports: lo comprueba una prueba en las once piezas.
+
+**Comprobado:** @COMPROBADOCOL@
+
+**Queda fuera:** el logo, que sigue siendo el de Gala Sports. Es la parte siguiente.
+
 ## 2026-12-24 · A-06 — volver al aire si la app se cierra · 🚧 @ESTADOVOL@; falta en los iPhone
 
 Si Zero falla, se apaga el iPhone o alguien lo cierra a mitad de una emisión, al abrirlo otra vez pregunta «Volver al

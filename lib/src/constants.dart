@@ -437,6 +437,21 @@ const String panelAssetPath = 'assets/panel/index.html';
 /// La carpeta del partido del maestro dentro de Documents (IOS-62).
 const String matchDirectoryName = 'partido';
 
+/// La de los logos de las organizaciones, al lado (A-05).
+const String brandDirectoryName = 'marcas';
+
+/// Ancho máximo de un logo, en altos, y bytes que admite Zero Nube (`brand.py`).
+const double logoMaxAspect = 2.5;
+const int logoMaxBytes = 256 * 1024;
+
+/// Lado mayor del logo que se guarda, en px. En el gráfico se ve a 500 como mucho; los otros son por si
+/// pesa demasiado.
+const List<int> logoSides = <int>[512, 384, 256];
+
+/// Opacidad, de 0 a 255, desde la que un píxel cuenta como parte del logo: por debajo es el resto de un
+/// recorte.
+const int logoVisibleAlpha = 16;
+
 /// Las alineaciones del partido, junto al fichero del partido (`--lineups` del panel).
 const String lineupsFileName = 'lineups.json';
 

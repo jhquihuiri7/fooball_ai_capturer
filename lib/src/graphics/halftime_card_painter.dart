@@ -5,7 +5,7 @@
 /// cancha, que el compositor nativo desenfoca mientras la tarjeta está fuera (enmienda del
 /// ADR 0027 del 2026-10-16). Comparte capa con la alineación. Lleva el título, la
 /// competición, el icono del campeonato grande en
-/// el centro (el isotipo de Gala Sports si no hay), los dos escudos con sus nombres y el
+/// el centro (el logo de quien transmite si no hay), los dos escudos con sus nombres y el
 /// marcador con las cajas inclinadas. Las medidas salen de OverlaySpec.halftime.
 library;
 
@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/rendering.dart';
 
 import '../generated/overlay_spec.g.dart';
+import 'brand_skin.dart';
 import 'gala_brand.dart';
 import 'py_round.dart';
 import 'scoreboard_painter.dart';
@@ -209,7 +210,7 @@ class HalftimeLayout {
 class HalftimeCardPainter extends CustomPainter {
   HalftimeCardPainter(
     this.state, {
-    required this.isotipo,
+    required this.house,
     this.icon,
     this.crests = const <String, ui.Image>{},
     this.title,
@@ -227,9 +228,11 @@ class HalftimeCardPainter extends CustomPainter {
   final NextMatchCard? next;
 
   final ScoreboardState state;
-  final ui.Image isotipo;
 
-  /// El icono del campeonato; sin él, el isotipo.
+  /// El logo de quien transmite, ya decodificado (`GalaBrand.house()`).
+  final ui.Image house;
+
+  /// El icono del campeonato; sin él, [house].
   final ui.Image? icon;
 
   /// Los escudos de los equipos que los tienen, por lado (ADR 0028).
@@ -253,18 +256,6 @@ class HalftimeCardPainter extends CustomPainter {
     tp.dispose();
   }
 
-  void _image(Canvas c, ui.Image imagen, Rect caja) {
-    final double escala = math.min(caja.width / imagen.width, caja.height / imagen.height);
-    final Size tam = Size(imagen.width * escala, imagen.height * escala);
-    final Rect destino = Rect.fromCenter(center: caja.center, width: tam.width, height: tam.height);
-    c.drawImageRect(
-      imagen,
-      Rect.fromLTWH(0, 0, imagen.width.toDouble(), imagen.height.toDouble()),
-      destino,
-      Paint()..filterQuality = FilterQuality.high,
-    );
-  }
-
   @override
   void paint(Canvas c, Size size) {
     final HalftimeLayout l =
@@ -274,8 +265,8 @@ class HalftimeCardPainter extends CustomPainter {
       Paint()..color = GalaBrand.token('azul-profundo').withAlpha(OverlaySpec.halftime['veil_alpha']!),
     );
     final Color blanco = GalaBrand.token('blanco');
-    final Color teal = Color(OverlaySpec.colorsArgb['home']!);
-    final Color visita = Color(OverlaySpec.colorsArgb['away']!);
+    final BrandSkin marca = GalaBrand.skin;
+    final SideColours local = GalaBrand.side(true), visita = GalaBrand.side(false);
     final double cx = size.width / 2;
 
     // ---------------- título y competición ----------------
@@ -286,26 +277,26 @@ class HalftimeCardPainter extends CustomPainter {
       final Rect caja = Rect.fromLTWH(x, l.h('title_y') - rh / 2, rw, rh);
       c.drawPath(
         GalaBrand.skewed(caja.left, caja.top, rw, rh),
-        GalaBrand.fill(GalaBrand.token('teal-electrico'), bottom: GalaBrand.token('azul-deportivo'), box: caja),
+        GalaBrand.fill(marca.principal, bottom: marca.acento, box: caja),
       );
     }
     _text(c, l, state.competition.toUpperCase(), 'comp', GalaBrand.token('gris-oceanico'), Offset(cx, l.h('comp_y')));
 
-    // ---------------- el icono del campeonato, o el isotipo ----------------
+    // ---------------- el icono del campeonato, o el logo de quien transmite ----------------
     final ui.Image? propio = icon;
     if (propio != null) {
-      _image(c, propio, l.boxes['icon']!);
+      GalaBrand.contain(c, propio, l.boxes['icon']!);
     } else {
       final double ih = l.h('isotipo_h');
-      final double iw = (isotipo.width * ih / isotipo.height).roundToDouble();
-      _image(c, isotipo, Rect.fromCenter(center: l.boxes['icon']!.center, width: iw, height: ih));
+      final double iw = (house.width * ih / house.height).roundToDouble();
+      GalaBrand.contain(c, house, Rect.fromCenter(center: l.boxes['icon']!.center, width: iw, height: ih));
     }
 
     // ---------------- la de entrevistas: quién habla, sin equipos ----------------
     if (interview != null) {
       for (final (String clave, Color color) in <(String, Color)>[
         ('guest', blanco),
-        ('role', GalaBrand.token('teal-electrico')),
+        ('role', marca.principalTexto),
       ]) {
         final Rect? caja = l.boxes[clave];
         if (caja != null) {
@@ -317,7 +308,7 @@ class HalftimeCardPainter extends CustomPainter {
     }
 
     // ---------------- los equipos ----------------
-    for (final (String clave, Color color) in <(String, Color)>[('home', teal), ('away', visita)]) {
+    for (final (String clave, Color color) in <(String, Color)>[('home', local.text), ('away', visita.text)]) {
       final Rect escudo = l.boxes['${clave}_crest']!;
       if (GalaBrand.paintTeamCrest(c, escudo, color, crests[clave])) {
         _text(c, l, GalaBrand.crestInitials(l.nombre(clave)), 'crest', color, GalaBrand.crestInitialsCenter(escudo));
@@ -332,9 +323,9 @@ class HalftimeCardPainter extends CustomPainter {
       final double y = l.v['when_y']!, h = l.v['when_h']!;
       c.drawPath(
         GalaBrand.skewed(l.v['when_x']!, y, l.v['when_w']!, h),
-        GalaBrand.fill(teal, bottom: GalaBrand.token('verde-oceano'), box: Rect.fromLTRB(0, y, 1, y + h)),
+        GalaBrand.fill(local.fill, bottom: marca.principal2, box: Rect.fromLTRB(0, y, 1, y + h)),
       );
-      _text(c, l, n.when.toUpperCase(), 'when', GalaBrand.token('azul-profundo'), Offset(cx, y + h / 2));
+      _text(c, l, n.when.toUpperCase(), 'when', local.ink, Offset(cx, y + h / 2));
       final Rect? lugar = l.boxes['venue'];
       if (lugar != null) {
         _text(c, l, n.venue.toUpperCase(), 'venue', GalaBrand.token('gris-claro'), lugar.center);
@@ -346,10 +337,10 @@ class HalftimeCardPainter extends CustomPainter {
     final double y = l.v['score_y']!, h = l.v['score_h']!, scy = y + h / 2;
     final Rect alto2 = Rect.fromLTRB(0, y, 1, y + h);
     c.drawPath(GalaBrand.skewed(l.v['gl_x']!, y, l.v['gl_w']!, h),
-        GalaBrand.fill(teal, bottom: GalaBrand.token('verde-oceano'), box: alto2));
-    c.drawPath(GalaBrand.skewed(l.v['gv_x']!, y, l.v['gv_w']!, h), Paint()..color = visita);
-    final Color tinta = GalaBrand.token('azul-profundo');
-    _text(c, l, '${state.homeGoals}', 'score', tinta, Offset(l.v['gl_x']! + l.v['gl_w']! / 2, scy));
+        GalaBrand.fill(local.fill, bottom: marca.principal2, box: alto2));
+    c.drawPath(GalaBrand.skewed(l.v['gv_x']!, y, l.v['gv_w']!, h), Paint()..color = visita.fill);
+    final Color tinta = visita.ink;
+    _text(c, l, '${state.homeGoals}', 'score', local.ink, Offset(l.v['gl_x']! + l.v['gl_w']! / 2, scy));
     double vx = l.v['gv_x']! + (l.v['gv_w']! - l.v['visita_w']!) / 2;
     _text(c, l, '-', 'score', tinta, Offset(vx, scy), centred: false);
     vx += l.v['guion_w']! + l.h('goal_dash_gap');
@@ -368,11 +359,11 @@ Future<ui.Image> paintHalftimeCard(
   NextMatchCard? next,
   InterviewCard? interview,
 }) async {
-  final ui.Image isotipo = await GalaBrand.isotipo();
+  final ui.Image casa = await GalaBrand.house();
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   HalftimeCardPainter(
     state,
-    isotipo: isotipo,
+    house: casa,
     icon: icon,
     crests: crests,
     title: title,

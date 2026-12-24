@@ -3,8 +3,8 @@
 ///
 /// El marcador es el `Scoreboard` del sistema de diseño arriba a la izquierda (ADR
 /// 0026): una fila de estado (EN VIVO, la competición y el reloj) y debajo la barra
-/// cortada a -30° con escudos, nombres y goles. Arriba a la derecha, el chip de
-/// cámara; abajo, la franja con el isotipo, el claim y el hueco vendible.
+/// cortada a -30° con escudos, nombres y goles. Arriba a la derecha, el logo de
+/// quien transmite; abajo, la franja con su imagen, su texto y el hueco vendible.
 ///
 /// Medir y dibujar salen de la MISMA medición (`ScoreboardLayout`), como en la
 /// referencia: dos aritméticas divergirían al primer retoque. Las medidas vienen de
@@ -252,7 +252,7 @@ class ScoreboardLayout {
     final double derecha = width - sb('margin') - pad;
     double izquierda = derecha;
     if (shown.contains('broadcaster')) {
-      final int casaW = math.max(1, pyRound(_st('logo_src_w') * alto / _st('logo_src_h')));
+      final int casaW = GalaBrand.houseWidth(alto);
       boxes['broadcaster'] = Rect.fromLTRB(derecha - casaW, yEstado + pad, derecha, yEstado + pad + alto);
       izquierda = derecha - casaW;
     }
@@ -263,6 +263,13 @@ class ScoreboardLayout {
     }
     if (izquierda < derecha) {
       boxes['corner'] = Rect.fromLTRB(izquierda - pad, yEstado, width - sb('margin'), yEstado + alto + 2 * pad);
+    }
+    // La marca pequeña de Zero, en el video de un cliente: debajo de la esquina, o en su sitio.
+    if (GalaBrand.needsZeroMark(houseShown: shown.contains('broadcaster'))) {
+      final int zeroH = px(_sb('zero_mark_h').toDouble());
+      final double arriba = (boxes['corner']?.bottom ?? yEstado - sb('zero_mark_gap')) + sb('zero_mark_gap');
+      final double borde = width - sb('margin');
+      boxes['zero'] = Rect.fromLTRB(borde - GalaBrand.zeroMarkWidth(zeroH), arriba, borde, arriba + zeroH);
     }
 
     final double liveW = sb('live_pad_l') +
@@ -482,7 +489,8 @@ class ScoreboardLayout {
 class ScoreboardPainter extends CustomPainter {
   ScoreboardPainter(
     this.state, {
-    required this.isotipo,
+    required this.house,
+    this.zeroMark,
     this.championship,
     this.crests = const <String, ui.Image>{},
     this.sponsorSlots = true,
@@ -506,8 +514,10 @@ class ScoreboardPainter extends CustomPainter {
   /// estado dice que hay (`iconRev`).
   final ui.Image? championship;
 
-  /// El isotipo de la franja, ya decodificado (`GalaBrand.isotipo()`).
-  final ui.Image isotipo;
+  /// El logo de quien transmite y la marca pequeña de Zero, ya decodificados (`GalaBrand.house()` y
+  /// `GalaBrand.zeroMark()`).
+  final ui.Image house;
+  final ui.Image? zeroMark;
 
   /// Sin ranuras cuando el panel reproduce anuncios de verdad: ocupan el hueco
   /// vendible y se superpondrían al anuncio.
@@ -545,7 +555,8 @@ class ScoreboardPainter extends CustomPainter {
   bool shouldRepaint(ScoreboardPainter old) =>
       old.state != state ||
       old.sponsorSlots != sponsorSlots ||
-      old.isotipo != isotipo ||
+      old.house != house ||
+      old.zeroMark != zeroMark ||
       old.championship != championship ||
       old.crests != crests ||
       old.stripImage != stripImage ||
@@ -626,28 +637,23 @@ class ScoreboardPainter extends CustomPainter {
 
   // ---------------- la esquina: la copa y el logo de la casa ----------------
   void _paintCorner(Canvas c, ScoreboardLayout l) {
-    void imagen(ui.Image img, Rect caja) {
-      final double escala = math.min(caja.width / img.width, caja.height / img.height);
-      c.drawImageRect(
-        img,
-        Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-        Rect.fromCenter(center: caja.center, width: img.width * escala, height: img.height * escala),
-        Paint()..filterQuality = FilterQuality.high,
-      );
-    }
-
     final Rect? casa = l.boxes['broadcaster'];
     if (casa != null) {
-      imagen(isotipo, casa);
+      GalaBrand.contain(c, house, casa);
     }
     final Rect? copa = l.boxes['championship'];
     final ui.Image? icono = championship;
     if (copa != null && icono != null) {
-      imagen(icono, copa);
+      GalaBrand.contain(c, icono, copa);
     }
     if (copa != null && casa != null) {
       final double x = (copa.right + casa.left) / 2;
       _line(c, Offset(x, copa.top), Offset(x, copa.bottom), GalaBrand.token('gris-oceanico').withValues(alpha: _lineaAlfa), math.max(1, l.s));
+    }
+    final Rect? marca = l.boxes['zero'];
+    final ui.Image? zero = zeroMark;
+    if (marca != null && zero != null) {
+      GalaBrand.paintZeroMark(c, zero, marca, l.s);
     }
   }
 
@@ -657,7 +663,7 @@ class ScoreboardPainter extends CustomPainter {
     final double x0 = l.v('x0'), yb = l.v('y_barra'), bh = l.v('bh'), cy = l.v('cy_barra');
     final double cuerpoX = x0 + l.v('tip_in'), cuerpoW = l.v('body_w');
     final double punta = l.sb('tip_w');
-    final Color azul = GalaBrand.token('azul-deportivo');
+    final Color azul = GalaBrand.skin.acento;
     final Rect alto = Rect.fromLTRB(0, yb, 1, yb + bh); // los degradados van a lo alto
     final double relojX = l.v('clock_x'), relojW = l.v('clock_w');
 
@@ -713,17 +719,19 @@ class ScoreboardPainter extends CustomPainter {
       Canvas c, ScoreboardLayout l, Path puntaIzq, Path cuerpo, Path puntaDer, Rect alto, double filete) {
     final double yb = l.v('y_barra'), bh = l.v('bh'), cy = l.v('cy_barra');
     final double cuerpoX = l.v('x0') + l.v('tip_in'), cuerpoW = l.v('body_w');
-    final Color teal = GalaBrand.token('teal-electrico'), azul = GalaBrand.token('azul-deportivo');
+    final Color teal = GalaBrand.skin.principal, azul = GalaBrand.skin.acento;
     c.drawPath(puntaIzq, GalaBrand.fill(teal, bottom: azul, box: alto));
     c.drawPath(cuerpo,
         GalaBrand.fill(_palette('chrome'), bottom: GalaBrand.token('azul-profundo'), box: alto));
     c.drawPath(
         GalaBrand.skewed(cuerpoX, yb + bh - filete, cuerpoW, filete, centerY: cy), _fill(azul));
     c.drawPath(GalaBrand.skewed(l.v('gl_x'), yb, l.v('gl_w'), bh),
-        GalaBrand.fill(_palette('home'), bottom: GalaBrand.token('verde-oceano'), box: alto));
+        GalaBrand.fill(teal, bottom: GalaBrand.skin.principal2, box: alto));
     c.drawPath(GalaBrand.skewed(l.v('gv_x'), yb, l.v('gv_w'), bh), _fill(_palette('away')));
-    final bool genericoL = GalaBrand.paintTeamCrest(c, l.boxes['home_crest']!, _palette('home'), crests['home']);
-    final bool genericoV = GalaBrand.paintTeamCrest(c, l.boxes['away_crest']!, _palette('away'), crests['away']);
+    final bool genericoL =
+        GalaBrand.paintTeamCrest(c, l.boxes['home_crest']!, GalaBrand.side(true).text, crests['home']);
+    final bool genericoV =
+        GalaBrand.paintTeamCrest(c, l.boxes['away_crest']!, GalaBrand.side(false).text, crests['away']);
     c.drawPath(puntaDer, GalaBrand.fill(teal, bottom: azul, box: alto));
     return (genericoL, genericoV);
   }
@@ -733,21 +741,22 @@ class ScoreboardPainter extends CustomPainter {
     final double cy = l.v('cy_barra');
     final Rect escudoL = l.boxes['home_crest']!, escudoV = l.boxes['away_crest']!;
     final (bool genericoL, bool genericoV) = genericos;
-    for (final (Rect caja, String nombre, String color, bool generico) in <(Rect, String, String, bool)>[
-      (escudoL, l.home, 'home', genericoL),
-      (escudoV, l.away, 'away', genericoV),
+    for (final (Rect caja, String nombre, bool local, bool generico) in <(Rect, String, bool, bool)>[
+      (escudoL, l.home, true, genericoL),
+      (escudoV, l.away, false, genericoV),
     ]) {
       if (!generico) {
         continue; // un escudo de verdad no lleva siglas encima
       }
-      _text(c, l, GalaBrand.crestInitials(nombre), 'crest', _palette(color),
+      _text(c, l, GalaBrand.crestInitials(nombre), 'crest', GalaBrand.side(local).text,
           GalaBrand.crestInitialsCenter(caja),
           centred: true);
     }
     _text(c, l, l.home, 'team', _palette('white'), Offset(l.v('home_x'), cy));
     _text(c, l, l.away, 'team', _palette('white'), Offset(l.v('away_x'), cy));
-    final Color tinta = GalaBrand.token('azul-profundo');
-    _text(c, l, '${state.homeGoals}', 'score', tinta, Offset(l.v('gl_x') + l.v('gl_w') / 2, cy),
+    final Color tinta = GalaBrand.side(false).ink;
+    _text(c, l, '${state.homeGoals}', 'score', GalaBrand.side(true).ink,
+        Offset(l.v('gl_x') + l.v('gl_w') / 2, cy),
         centred: true);
     double vx = l.v('gv_x') + (l.v('gv_w') - l.v('visita_w')) / 2;
     _text(c, l, '-', 'score', tinta, Offset(vx, cy));
@@ -759,7 +768,7 @@ class ScoreboardPainter extends CustomPainter {
   void _paintLowerThird(Canvas c, ScoreboardLayout l) {
     final double arriba = l.v('lt_top'), centro = l.v('lt_center'), th = l.lt('title_h');
     final double cuerpoX = l.v('lt_body_x'), cuerpoW = l.v('lt_body_w');
-    final Color teal = GalaBrand.token('teal-electrico'), azul = GalaBrand.token('azul-deportivo');
+    final Color teal = GalaBrand.skin.principal, azul = GalaBrand.skin.acento;
     final Rect alto = Rect.fromLTRB(0, arriba, 1, arriba + th); // los degradados van a lo alto
     final Path punta = GalaBrand.skewed(l.v('lt_x0'), arriba, l.sb('tip_w'), th, centerY: centro);
     final Path titulo = GalaBrand.skewed(cuerpoX, arriba, cuerpoW, th, centerY: centro);
@@ -791,7 +800,8 @@ class ScoreboardPainter extends CustomPainter {
     final double sy0 = l.v('strip_y');
     final double width = l.width.toDouble();
     c.drawRect(l.boxes['strip']!, _fill(_palette('bar')));
-    c.drawRect(Rect.fromLTWH(0, sy0, width, math.max(1, l.st('edge_h'))), _fill(_palette('edge')));
+    c.drawRect(Rect.fromLTWH(0, sy0, width, math.max(1, l.st('edge_h'))),
+        _fill(GalaBrand.skin.principalTexto));
 
     final Rect? caja = l.boxes['strip_image'];
     final ui.Image? img = stripImage;
@@ -826,12 +836,13 @@ Future<ui.Image> paintScoreboard(
   ui.Image? stripImage,
   ui.Image? goalCrest,
 }) async {
-  final ui.Image isotipo = await GalaBrand.isotipo();
+  final ui.Image casa = await GalaBrand.house(), zero = await GalaBrand.zeroMark();
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   final Canvas canvas = Canvas(recorder);
   ScoreboardPainter(
     state,
-    isotipo: isotipo,
+    house: casa,
+    zeroMark: zero,
     championship: championship,
     crests: crests,
     sponsorSlots: sponsorSlots,
