@@ -8,6 +8,7 @@ import Foundation
 import Metal
 import RigCore
 import RigMedia
+import RigNet
 
 /// El gráfico del programa del móvil (IOS-47): uno, a tamaño de programa, que llena
 /// Dart por `setOverlay` y lee la composición del maestro.
@@ -100,6 +101,38 @@ enum ReplayHub {
 
     static func json(_ d: [String: Any]) -> String {
         (try? JSONSerialization.data(withJSONObject: d)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+    }
+}
+
+/// La prueba de subida (A-04): una a la vez, y EMITIR la corta.
+enum UplinkHub {
+    private static let lock = NSLock()
+    private static var current: UplinkProbe?
+
+    /// nil si ya hay una en marcha.
+    static func begin() -> UplinkProbe? {
+        lock.lock(); defer { lock.unlock() }
+        guard current == nil else { return nil }
+        current = UplinkProbe()
+        return current
+    }
+
+    static func end() {
+        lock.lock(); defer { lock.unlock() }
+        current = nil
+    }
+
+    static func cancel() {
+        lock.lock(); defer { lock.unlock() }
+        current?.cancel()
+    }
+
+    static func reason(_ error: Error) -> String {
+        switch error as? SrtError {
+        case .timeout?, .resolve?, .connect?: "unreachable"
+        case .rejected?, .invalid?: "rejected"
+        default: "broken"
+        }
     }
 }
 
@@ -231,12 +264,44 @@ final class RigHostApiImpl: NSObject, RigHostApi {
     // IOS-58: EMITIR en la arquitectura B. La pasada vive con la cámara y el enlace.
 
     func startProgram(resolution: ProgramResolution, zoom: Double) throws -> String {
-        // IOS-99: la del contrato de Pigeon, en el tipo de RigCore.
-        let salida: ProgramOutput = switch resolution {
+        // A-04: la subida, entera para el programa.
+        UplinkHub.cancel()
+        return ProgramHub.capture?.startProgram(output: Self.output(resolution), zoom: zoom) ?? "sin cámara"
+    }
+
+    /// IOS-99: la del contrato de Pigeon, en el tipo de RigCore.
+    private static func output(_ resolution: ProgramResolution) -> ProgramOutput {
+        switch resolution {
         case .p1080: .hd1080
         case .p720: .hd720
         }
-        return ProgramHub.capture?.startProgram(output: salida, zoom: zoom) ?? "sin cámara"
+    }
+
+    /// Bloquea un hilo unos segundos, así que va fuera del principal y de los de Swift.
+    func measureUplink(resolution: ProgramResolution) async throws -> String {
+        let emite = ProgramHub.capture?.programStatus().running ?? false
+        guard !emite, let destino = (try? VpsPairingKeychain.load())?.srt, let probe = UplinkHub.begin() else {
+            return "{}"
+        }
+        defer { UplinkHub.end() }
+        let videoBps = Self.output(resolution).maximumBps
+        let resultado: Result<UplinkCheck?, Error> = await withCheckedContinuation { c in
+            DispatchQueue.global(qos: .userInitiated).async {
+                c.resume(returning: Result { try probe.run(to: destino, videoBps: videoBps) })
+            }
+        }
+        switch resultado {
+        case .success(nil):
+            return "{}"
+        case let .success(r?):
+            NSLog("[subida] %@", "\(r)")
+            return ReplayHub.json(["confirmed_bps": r.confirmedBps, "steps_passed": r.stepsPassed,
+                                   "resent": r.resent, "rtt_ms": r.rttMs])
+        case let .failure(error):
+            // Los errores de SRT no llevan la clave.
+            NSLog("[subida] %@", "\(error)")
+            return ReplayHub.json(["error": UplinkHub.reason(error)])
+        }
     }
 
     func stopProgram() throws {

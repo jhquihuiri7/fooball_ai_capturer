@@ -562,6 +562,29 @@ class RigHostApi {
     return pigeonVar_replyValue! as ProgramStatus;
   }
 
+  /// Cuánto sube este iPhone al servidor del programa, antes de emitir (A-04): unos ocho
+  /// segundos y hasta 5 MB. Devuelve en JSON `{"confirmed_bps", "steps_passed", "resent",
+  /// "rtt_ms"}`, con los tramos de tres que pasó; `{"error"}` con `unreachable`, `rejected` o
+  /// `broken`; o `{}` si no hay servidor, si ya se emite o si EMITIR la cortó.
+  Future<String> measureUplink(ProgramResolution resolution) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.RigHostApi.measureUplink$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[resolution]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as String;
+  }
+
   /// Lanza un banco por nombre (IOS-08) y devuelve la ruta del informe JSON que dejó
   /// en Documents/bench/. `paramsJson` son los parámetros del banco, tal cual se
   /// guardan en el informe; `{}` si no hay.

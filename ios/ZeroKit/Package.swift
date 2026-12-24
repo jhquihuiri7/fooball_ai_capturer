@@ -74,7 +74,8 @@ let package = Package(
             name: "RigNetTests",
             // RigMedia solo en las pruebas: el programa sintético de IOS-56 sale del
             // VideoEncoder y el AacEncoder de verdad. RigNet sigue sin importarlo.
-            dependencies: ["RigNet", "RigMedia"],
+            // CSrt, para poner un servidor SRT dentro de la prueba (A-04).
+            dependencies: ["RigNet", "RigMedia", "CSrt"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]
