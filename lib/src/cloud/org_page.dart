@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/login_page.dart' show AccountField, AccountMessage;
+import 'package:football_ai_capture/src/cloud/brand_page.dart';
 import 'package:football_ai_capture/src/cloud/channels_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_action.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart';
@@ -106,6 +107,16 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
       ),
     ),
     const SizedBox(height: ZeroMetrics.cardGap),
+    if (org.isOwner) ...<Widget>[
+      CloudTile(
+        'Marca',
+        'Los colores y el logo con los que sale tu partido.',
+        () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => BrandPage(session: widget.session, org: org)),
+        ),
+      ),
+      const SizedBox(height: ZeroMetrics.cardGap),
+    ],
     if (widget.session.orgs.length > 1)
       ZeroCard(
         child: Column(

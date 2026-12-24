@@ -9,13 +9,18 @@ import 'dart:ui' as ui;
 import 'package:football_ai_capture/src/cloud/cloud_failure.dart';
 import 'package:football_ai_capture/src/constants.dart';
 
+Future<ui.Image> openImage(Uint8List bytes) async {
+  final ui.Codec codec = await ui.instantiateImageCodec(bytes);
+  final ui.Image image = (await codec.getNextFrame()).image;
+  codec.dispose();
+  return image;
+}
+
 /// El PNG del logo que hay en [image]. Lanza [CloudFailure] si no se puede.
 Future<Uint8List> prepareLogo(Uint8List image) async {
   final ui.Image source;
   try {
-    final ui.Codec codec = await ui.instantiateImageCodec(image);
-    source = (await codec.getNextFrame()).image;
-    codec.dispose();
+    source = await openImage(image);
   } on Exception {
     throw const CloudFailure('bad_logo', 'Esa imagen no se puede leer. Prueba con otra.');
   }

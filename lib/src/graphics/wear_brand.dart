@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:football_ai_capture/src/cloud/brand_shelf.dart';
+import 'package:football_ai_capture/src/cloud/logo_file.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/graphics/brand_skin.dart';
 import 'package:football_ai_capture/src/graphics/gala_brand.dart';
@@ -25,9 +26,7 @@ Future<void> wearBrand(Org? org, BrandShelf shelf) async {
   final File? file = org == null ? null : shelf.logoOf(org);
   if (file == null) return;
   try {
-    final ui.Codec codec = await ui.instantiateImageCodec(await file.readAsBytes());
-    final ui.Image logo = (await codec.getNextFrame()).image;
-    codec.dispose();
+    final ui.Image logo = await openImage(await file.readAsBytes());
     // Mientras se leía pudo empezar otra.
     if (GalaBrand.rev == mine) GalaBrand.use(skin, logo: logo);
   } on Exception {
