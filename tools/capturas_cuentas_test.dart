@@ -54,6 +54,21 @@ FakeZeroCloud canales() => FakeZeroCloud()
         keySince: DateTime.now().subtract(Duration(days: days)),
       ),
   ];
+
+/// Uno conectado con su cuenta y otro que perdió el permiso.
+List<Channel> conCuenta() => <Channel>[
+  for (final (String name, bool lost) in <(String, bool)>[('Liga en vivo', false), ('YouTube', true)])
+    Channel(
+      id: name,
+      platform: ChannelPlatform.youtube,
+      name: name,
+      host: '',
+      keySince: DateTime.now(),
+      byAccount: true,
+      lost: lost,
+    ),
+];
+
 /// La de la captura en curso: mientras prepara, pregunta cada poco y hay que cerrarla.
 BroadcastDesk? mesa;
 
@@ -127,6 +142,12 @@ void main() {
       org: FakeZeroCloud.liga.withBrand(const OrgBrand(primary: 0xFF0A1F5C, accent: 0xFFFFC400)),
     ),
     'canales': () => ChannelsPage(cloud: canales(), org: FakeZeroCloud.liga),
+    'canales-cuenta': () => ChannelsPage(cloud: canales()..connected = conCuenta(), org: FakeZeroCloud.liga),
+    'conectar-cuenta': () => ChannelForm(
+      cloud: canales(),
+      org: FakeZeroCloud.liga,
+      accounts: const <ChannelPlatform>{ChannelPlatform.youtube},
+    ),
     'conectar': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga),
     'tiktok': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga, channel: canales().connected.last),
     'transmision': () => transmision(<Broadcast>[]),
