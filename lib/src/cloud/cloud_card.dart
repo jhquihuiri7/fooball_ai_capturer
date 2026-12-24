@@ -29,7 +29,7 @@ class CloudCard extends StatelessWidget {
         CloudStep.signedOut => CloudTile('Sin cuenta', 'Solo se graba en este iPhone. Entra para emitir.', onSignIn),
         CloudStep.loading => CloudTile('Tu organización', 'Un momento…', null),
         CloudStep.failed => CloudTile('No pudimos ver tu organización', session.failure!.message, session.refresh),
-        CloudStep.noOrg => CloudTile('Te falta tu organización', 'Pega la invitación que te mandaron.', openOrg),
+        CloudStep.noOrg => CloudTile('Crea tu organización', 'Tu club, liga o canal. Con ella transmites.', openOrg),
         CloudStep.ready => ListenableBuilder(
           listenable: session.desk!,
           builder: (BuildContext context, Widget? _) => Column(

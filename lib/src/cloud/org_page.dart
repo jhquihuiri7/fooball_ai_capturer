@@ -1,5 +1,4 @@
-/// Tu organización: sus canales, entrar con una invitación, crear la tuya y elegir con cuál
-/// trabajas.
+/// Tu organización: crearla, entrar en la de otro, lo que hay en ella y elegir con cuál trabajas.
 library;
 
 import 'package:flutter/material.dart';
@@ -16,6 +15,53 @@ import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 
+/// Lo que se puede escribir en esta pantalla.
+enum _Form {
+  create(
+    say: 'El nombre de tu club, liga o canal. Con ella conectas tus canales e invitas a tu gente.',
+    label: 'Nombre de la organización',
+    action: 'Crear',
+    missing: 'Escribe el nombre.',
+    other: 'Me invitaron a una',
+  ),
+  join(
+    say: 'Pega el enlace que te mandaron: vale para el correo con el que entraste.',
+    label: 'Enlace de invitación',
+    action: 'Entrar con la invitación',
+    missing: 'Pega el enlace que te mandaron.',
+    other: 'Crear la mía',
+  ),
+  rename(
+    say: 'Sale en el gráfico de tus partidos, y es como lo ve tu gente.',
+    label: 'Nombre de la organización',
+    action: 'Guardar',
+    missing: 'Escribe el nombre.',
+    other: 'Cancelar',
+  );
+
+  const _Form({
+    required this.say,
+    required this.label,
+    required this.action,
+    required this.missing,
+    required this.other,
+  });
+
+  final String say;
+  final String label;
+  final String action;
+  final String missing;
+
+  /// El botón de abajo: lleva a [next].
+  final String other;
+
+  _Form? get next => switch (this) {
+    create => join,
+    join => create,
+    rename => null,
+  };
+}
+
 class OrgPage extends StatefulWidget {
   const OrgPage({required this.session, super.key});
 
@@ -27,10 +73,9 @@ class OrgPage extends StatefulWidget {
 
 class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
   final TextEditingController _text = TextEditingController();
-  bool _creating = false;
 
-  /// Con una organización ya elegida, el formulario solo sale si se pide.
-  late bool _entering = widget.session.org == null;
+  /// Sin organización, lo primero es crear la suya. Con una ya elegida, el formulario solo sale si se pide.
+  late _Form? _form = widget.session.org == null ? _Form.create : null;
   String? _notice;
 
   @override
@@ -39,17 +84,24 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(_Form form) async {
     final String text = _text.text;
     final CloudSession session = widget.session;
     _notice = null;
     await ask(() async {
-      if (text.trim().isEmpty) {
-        throw CloudFailure('empty', _creating ? 'Escribe el nombre.' : 'Pega el enlace que te mandaron.');
-      }
-      await (_creating ? session.createOrg(text) : session.acceptInvitation(text));
+      if (text.trim().isEmpty) throw CloudFailure('empty', form.missing);
+      await switch (form) {
+        _Form.create => session.createOrg(text),
+        _Form.join => session.acceptInvitation(text),
+        _Form.rename => session.rename(session.org!, text),
+      };
     });
-    if (mounted && failure == null) Navigator.of(context).pop();
+    if (!mounted || failure != null) return;
+    if (form == _Form.rename) {
+      _show(null);
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _mailAgain() async {
@@ -59,11 +111,11 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
     }
   }
 
-  void _switch() => setState(() {
-    _creating = !_creating;
+  void _show(_Form? form) => setState(() {
+    _form = form;
     failure = null;
     _notice = null;
-    _text.clear();
+    _text.text = form == _Form.rename ? widget.session.org!.name : '';
   });
 
   @override
@@ -72,9 +124,10 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
       listenable: widget.session,
       builder: (BuildContext context, Widget? _) {
         final Org? org = widget.session.org;
+        final _Form? form = _form;
         return CloudPage(
           title: org?.name ?? 'Tu organización',
-          children: _entering || org == null ? _form() : _hub(org),
+          children: form == null && org != null ? _hub(org) : _fields(form ?? _Form.create),
         );
       },
     );
@@ -116,6 +169,8 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
         ),
       ),
       const SizedBox(height: ZeroMetrics.cardGap),
+      CloudTile('Nombre', 'Cómo se llama tu organización.', () => _show(_Form.rename)),
+      const SizedBox(height: ZeroMetrics.cardGap),
     ],
     if (widget.session.orgs.length > 1)
       ZeroCard(
@@ -142,45 +197,28 @@ class _OrgPageState extends State<OrgPage> with CloudAction<OrgPage> {
     const SizedBox(height: 14),
     ZeroButton.secondary(
       label: 'Entrar en otra organización',
-      onPressed: () => setState(() => _entering = true),
+      onPressed: () => _show(_Form.join),
     ),
   ];
 
-  List<Widget> _form() => <Widget>[
-    CloudText(
-      _creating
-          ? 'El nombre de tu club, liga o canal. Mientras dure el piloto hace falta el permiso de Zero.'
-          : 'Zero funciona con invitación. Pega el enlace que te mandaron: vale para el correo con el que '
-                'entraste.',
-    ),
+  List<Widget> _fields(_Form form) => <Widget>[
+    CloudText(form.say),
     const SizedBox(height: 16),
-    AccountField(
-      controller: _text,
-      label: _creating ? 'Nombre de la organización' : 'Enlace de invitación',
-      enabled: !busy,
-      onSubmitted: _submit,
-    ),
+    AccountField(controller: _text, label: form.label, enabled: !busy, onSubmitted: () => _submit(form)),
     if (failure?.message ?? _notice case final String text) ...<Widget>[
       const SizedBox(height: 14),
       AccountMessage(text, bad: failure != null),
     ],
     const SizedBox(height: 18),
     ZeroButton.primary(
-      label: busy
-          ? 'Un momento…'
-          : _creating
-          ? 'Crear'
-          : 'Entrar con la invitación',
-      onPressed: busy ? null : _submit,
+      label: busy ? 'Un momento…' : form.action,
+      onPressed: busy ? null : () => _submit(form),
       height: ZeroMetrics.primaryHeight,
     ),
     const SizedBox(height: 10),
     if (failure?.code == 'email_not_verified')
       ZeroButton.secondary(label: 'Enviarme el correo otra vez', onPressed: _mailAgain)
     else
-      ZeroButton.secondary(
-        label: _creating ? 'Tengo una invitación' : 'Crear una organización',
-        onPressed: busy ? null : _switch,
-      ),
+      ZeroButton.secondary(label: form.other, onPressed: busy ? null : () => _show(form.next)),
   ];
 }

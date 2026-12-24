@@ -64,8 +64,11 @@ abstract interface class ZeroCloud {
   /// Entra en una con el enlace que le mandaron.
   Future<Org> acceptInvitation(String link);
 
-  /// Crea la suya. En el piloto hace falta el permiso de Zero.
+  /// Crea la suya: una por cuenta.
   Future<Org> createOrg(String name);
+
+  /// Le cambia el nombre a [org]. Solo el dueño.
+  Future<Org> renameOrg(String org, String name);
 
   /// Borra lo que la nube guarda de quien llama. Va antes de borrar la cuenta.
   Future<void> forgetMe();
@@ -168,6 +171,10 @@ class HttpZeroCloud implements ZeroCloud {
   @override
   Future<Org> createOrg(String name) async =>
       Org.fromJson(await _ask('POST', '/v1/orgs', <String, Object?>{'name': name.trim()}));
+
+  @override
+  Future<Org> renameOrg(String org, String name) async =>
+      Org.fromJson(await _ask('PATCH', '/v1/orgs/$org', <String, Object?>{'name': name.trim()}));
 
   @override
   Future<void> forgetMe() => _ask('DELETE', '/v1/me');

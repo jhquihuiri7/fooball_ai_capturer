@@ -60,14 +60,17 @@ void main() {
   });
 
   test('manda lo que se escribió, sin espacios alrededor', () async {
-    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(200, liga), (201, liga), (204, '')]);
+    const List<Answer> contesta = <Answer>[(200, liga), (201, liga), (200, liga), (204, '')];
+    final FakeCloudServer nube = await FakeCloudServer.start(contesta.toList());
     final ZeroCloud cliente = nube.client();
     await cliente.acceptInvitation(' https://zero.ejemplo/invitacion#x ');
     await cliente.createOrg(' Liga ');
+    await cliente.renameOrg('a1', ' Liga ');
     await cliente.forgetMe();
     expect(nube.asked, <String>[
       'POST /v1/invitations/accept Bearer permiso {"code":"https://zero.ejemplo/invitacion#x"}',
       'POST /v1/orgs Bearer permiso {"name":"Liga"}',
+      'PATCH /v1/orgs/a1 Bearer permiso {"name":"Liga"}',
       'DELETE /v1/me Bearer permiso',
     ]);
   });
@@ -322,8 +325,8 @@ void main() {
   });
 
   test('un error trae el código y la frase de la nube, y no se repite', () async {
-    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(403, problema('pilot_only'))]);
-    await expectLater(nube.client().createOrg('Liga'), falla('pilot_only', 'La frase de la nube.'));
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(409, problema('one_per_account'))]);
+    await expectLater(nube.client().createOrg('Liga'), falla('one_per_account', 'La frase de la nube.'));
     expect(nube.asked, hasLength(1));
   });
 
