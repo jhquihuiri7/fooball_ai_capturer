@@ -81,9 +81,8 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
   });
 
   Future<void> _openChannels() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ChannelsPage(cloud: widget.cloud, org: widget.org)),
-    );
+    final Widget page = ChannelsPage(cloud: widget.cloud, org: widget.org);
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     if (mounted) await _load();
   }
 
@@ -189,6 +188,12 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
     ),
   ];
 
+  Widget _camerasPill(int count, String label) => ZeroPill(
+    label: label,
+    selected: _cameras == count,
+    onTap: busy ? null : () => setState(() => _cameras = count),
+  );
+
   List<Widget> _form() {
     final List<Channel> channels = _channels ?? const <Channel>[];
     final Set<String> chosen = _chosen ?? const <String>{};
@@ -232,17 +237,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
           child: Column(
             children: <Widget>[
               const ZeroSectionHeader('Con'),
-              Row(
-                spacing: 10,
-                children: <Widget>[
-                  for (final (int count, String label) in const <(int, String)>[(1, 'Un iPhone'), (2, 'Dos iPhone')])
-                    ZeroPill(
-                      label: label,
-                      selected: _cameras == count,
-                      onTap: busy ? null : () => setState(() => _cameras = count),
-                    ),
-                ],
-              ),
+              Row(spacing: 10, children: <Widget>[_camerasPill(1, 'Un iPhone'), _camerasPill(2, 'Dos iPhone')]),
             ],
           ),
         ),
