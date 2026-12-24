@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   dart:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
         with: {name: capturas, path: tools/capturas, retention-days: 7}
 
   zerokit:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -80,7 +80,7 @@ jobs:
           --skip testSuSonidoSaleEnElEjeDelAac
 
   app:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
