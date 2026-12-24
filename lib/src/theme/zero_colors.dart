@@ -64,6 +64,9 @@ abstract final class ZeroColors {
   /// Negro puro: el fondo de la vista previa mientras la cámara no pinta nada.
   static const Color black = Color(0xFF000000);
 
+  /// El césped detrás del gráfico, al elegir la marca de una organización.
+  static const Color pitch = Color(0xFF466F3B);
+
   /// Destino inactivo de la barra inferior. Suficiente para leerse, insuficiente para
   /// competir con el destino activo.
   static const Color inactive = Color(0xFF6F787C);

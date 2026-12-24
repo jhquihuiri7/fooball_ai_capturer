@@ -12,6 +12,13 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-05, quinta parte — la vista previa de la marca · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Enseña cómo sale el partido con unos colores y un logo: el marcador, un gol y la franja. Son los mismos pintores que la
+emisión, así que lo que se ve es lo que sale.
+
+**Comprobado:** `dart` (825 pruebas), `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone.
+
 ## 2026-12-24 · A-05, cuarta parte — elegir la imagen y guardar la marca · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Lo que hay debajo de la pantalla, que va en la parte siguiente:
