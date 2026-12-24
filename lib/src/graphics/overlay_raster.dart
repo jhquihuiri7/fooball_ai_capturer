@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 
 import '../generated/overlay_spec.g.dart';
 import 'fixtures_card_painter.dart';
+import 'gala_brand.dart';
 import 'halftime_card_painter.dart';
 import 'lineup_card_painter.dart';
 import 'replay_painter.dart';
@@ -47,7 +48,7 @@ class OverlayRaster {
   final int height;
 
   ScoreboardState? _lastState;
-  bool? _lastSlots;
+  (bool, int)? _lastSlots;
   OverlayFrame? _last;
   int _generation = 0;
 
@@ -69,7 +70,8 @@ class OverlayRaster {
     ui.Image? goalCrest,
   }) async {
     final OverlayFrame? previa = _last;
-    if (previa != null && state == _lastState && sponsorSlots == _lastSlots) {
+    final (bool, int) slots = (sponsorSlots, GalaBrand.rev);
+    if (previa != null && state == _lastState && slots == _lastSlots) {
       return previa;
     }
     final Uint8List rgba = await _rgbaOf(
@@ -86,7 +88,7 @@ class OverlayRaster {
     );
     _generation += 1;
     _lastState = state;
-    _lastSlots = sponsorSlots;
+    _lastSlots = slots;
     return _last =
         OverlayFrame(rgba: rgba, width: width, height: height, generation: _generation);
   }
@@ -102,7 +104,7 @@ class ReplayRaster {
 
   final int width;
   final int height;
-  (ReplayGraphic, OverlayFrame)? _last;
+  ((ReplayGraphic, int), OverlayFrame)? _last;
   int _generation = 0;
 
   int get rasterCount => _generation;
@@ -110,14 +112,15 @@ class ReplayRaster {
   /// La capa para `graphic`; `icon` es el icono del campeonato ya decodificado (su versión va
   /// en `graphic`, que es lo que decide si hay que volver a pintar).
   Future<OverlayFrame> render(ReplayGraphic graphic, {ui.Image? icon}) async {
-    final (ReplayGraphic, OverlayFrame)? previa = _last;
-    if (previa != null && previa.$1 == graphic) {
+    final (ReplayGraphic, int) llave = (graphic, GalaBrand.rev);
+    final ((ReplayGraphic, int), OverlayFrame)? previa = _last;
+    if (previa != null && previa.$1 == llave) {
       return previa.$2;
     }
     final Uint8List rgba = await _rgbaOf(await paintReplayImage(graphic, width, height, icon: icon));
     _generation += 1;
     final OverlayFrame frame = OverlayFrame(rgba: rgba, width: width, height: height, generation: _generation);
-    _last = (graphic, frame);
+    _last = (llave, frame);
     return frame;
   }
 }
@@ -147,7 +150,8 @@ class CardRaster {
   final int width;
   final int height;
 
-  final Map<bool, (LineupCardTeam, int?, OverlayFrame)> _lineups = <bool, (LineupCardTeam, int?, OverlayFrame)>{};
+  final Map<bool, ((LineupCardTeam, int?, int), OverlayFrame)> _lineups =
+      <bool, ((LineupCardTeam, int?, int), OverlayFrame)>{};
   /// La última tarjeta de pantalla completa pintada y lo que la decide: solo hay una al aire.
   (Object, OverlayFrame)? _fullScreen;
   OverlayFrame? _slate;
@@ -159,16 +163,17 @@ class CardRaster {
   /// el escudo del equipo y `crestRev` su versión, que decide si hay que volver a pintar
   /// (ADR 0028).
   Future<OverlayFrame> lineup(LineupCardTeam team, {required bool home, ui.Image? crest, int? crestRev}) async {
-    final (LineupCardTeam, int?, OverlayFrame)? previa = _lineups[home];
-    if (previa != null && previa.$1 == team && previa.$2 == crestRev) {
-      return previa.$3;
+    final (LineupCardTeam, int?, int) llave = (team, crestRev, GalaBrand.rev);
+    final ((LineupCardTeam, int?, int), OverlayFrame)? previa = _lineups[home];
+    if (previa != null && previa.$1 == llave) {
+      return previa.$2;
     }
     final Uint8List rgba =
         await _rgbaOf(await paintLineupCard(team, lineupColour(home), width, height, crest: crest));
     _generation += 1;
     final OverlayFrame frame =
         OverlayFrame(rgba: rgba, width: width, height: height, generation: _generation);
-    _lineups[home] = (team, crestRev, frame);
+    _lineups[home] = (llave, frame);
     return frame;
   }
 
@@ -198,7 +203,7 @@ class CardRaster {
       homeCrestRev: state.homeCrestRev,
       awayCrestRev: state.awayCrestRev,
     );
-    final Object llave = (title, next, interview, clave);
+    final Object llave = (title, next, interview, clave, GalaBrand.rev);
     final (Object, OverlayFrame)? previa = _fullScreen;
     if (previa != null && previa.$1 == llave) {
       return previa.$2;
@@ -232,7 +237,7 @@ class CardRaster {
     List<int?> crestRevs = const <int?>[],
     bool results = false,
   }) async {
-    final Object llave = (competition, Object.hashAll(partidos), partidos.length, Object.hashAll(crestRevs), results);
+    final Object llave = (competition, Object.hashAll(partidos), partidos.length, Object.hashAll(crestRevs), results, GalaBrand.rev);
     final (Object, OverlayFrame)? previa = _fullScreen;
     if (previa != null && previa.$1 == llave) {
       return previa.$2;

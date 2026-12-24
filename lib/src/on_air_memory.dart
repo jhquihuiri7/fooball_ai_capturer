@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Org;
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
@@ -29,6 +30,7 @@ class OnAirMemory {
     required this.rigId,
     required this.inCloud,
     required this.since,
+    this.org,
   });
 
   final EventKind kind;
@@ -47,6 +49,9 @@ class OnAirMemory {
 
   /// Es una transmisión de Zero Nube, y no un QR Soporte.
   final bool inCloud;
+
+  /// La organización que transmitía: su marca y su carpeta. Nada, sin cuenta.
+  final Org? org;
   final DateTime since;
 
   static const String key = 'on_air';
@@ -84,6 +89,7 @@ class OnAirMemory {
     'save': saveVideo,
     'rig': rigId,
     'cloud': inCloud,
+    if (org case final Org o) 'org': o.toJson(),
     'since': since.millisecondsSinceEpoch,
   };
 
@@ -109,6 +115,7 @@ class OnAirMemory {
         saveVideo: saveVideo,
         rigId: rigId,
         inCloud: inCloud,
+        org: json['org'] == null ? null : Org.fromJson(json['org']),
         since: DateTime.fromMillisecondsSinceEpoch(since),
       ),
     _ => null,

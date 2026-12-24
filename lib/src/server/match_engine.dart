@@ -145,9 +145,10 @@ class MatchEngine {
     int? Function()? freeBytes,
     bool Function()? localRecording,
     this.eventKind,
+    String? broadcaster,
   ) : lineups = lineups.$1,
       lineupsError = lineups.$2,
-      graphics = GraphicsStore(_file.parent),
+      graphics = GraphicsStore(_file.parent, broadcaster: broadcaster),
       videos = VideoStore(_file.parent, freeBytes: freeBytes, localRecording: localRecording);
 
   /// Abre el partido guardado en `file`, o empieza uno nuevo si no hay fichero.
@@ -170,6 +171,7 @@ class MatchEngine {
     int? Function()? freeBytes,
     bool Function()? localRecording,
     EventKind eventKind = EventKind.football,
+    String? broadcaster,
   }) {
     final Random azar = random ?? Random.secure();
     final MatchClock reloj = MatchClock(time);
@@ -188,6 +190,7 @@ class MatchEngine {
       freeBytes,
       localRecording,
       eventKind,
+      broadcaster,
     );
     if (guardado == null) {
       engine

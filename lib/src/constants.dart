@@ -437,6 +437,9 @@ const String panelAssetPath = 'assets/panel/index.html';
 /// La carpeta del partido del maestro dentro de Documents (IOS-62).
 const String matchDirectoryName = 'partido';
 
+/// La de los logos de las organizaciones, al lado (A-05).
+const String brandDirectoryName = 'marcas';
+
 /// Las alineaciones del partido, junto al fichero del partido (`--lineups` del panel).
 const String lineupsFileName = 'lineups.json';
 

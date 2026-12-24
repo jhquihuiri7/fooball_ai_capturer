@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/capture_page.dart';
 import 'package:football_ai_capture/src/capture_session.dart';
+import 'package:football_ai_capture/src/cloud/org_on_air.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
@@ -45,15 +46,15 @@ class ZeroShell extends StatefulWidget {
     this.zoom = singleDefaultZoom,
     this.autoEmitir,
     this.eventKind = EventKind.football,
-    this.replaceServer,
+    this.onAir,
     super.key,
   });
 
   /// EMITIR sin tocar la pantalla (ver `CapturePage.autoEmitir`).
   final AutoEmitirConfig? autoEmitir;
 
-  /// Con una transmisión de la nube, pide otro servidor (ver `ServerLostCard`).
-  final Future<void> Function()? replaceServer;
+  /// La organización que transmite, si la hay (ver `CapturePage.onAir`).
+  final OrgOnAir? onAir;
 
   /// Lo que se transmite (ADR 0031). Sin fútbol no hay pestaña Partido.
   final EventKind eventKind;
@@ -179,7 +180,7 @@ class _ZeroShellState extends State<ZeroShell> {
         zoom: widget.zoom,
       autoEmitir: widget.autoEmitir,
       eventKind: widget.eventKind,
-      replaceServer: widget.replaceServer,
+      onAir: widget.onAir,
     );
     if (!widget.eventKind.isFootball) {
       return Scaffold(body: captura);

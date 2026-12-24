@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:football_ai_capture/src/account/account_service.dart';
+import 'package:football_ai_capture/src/cloud/brand_shelf.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 
@@ -30,13 +31,16 @@ enum CloudStep {
 }
 
 class CloudSession extends ChangeNotifier {
-  CloudSession(this.account, this.cloud) {
+  CloudSession(this.account, this.cloud, {this.shelf}) {
     account.user.addListener(_userChanged);
     _userChanged();
   }
 
   final AccountService account;
   final ZeroCloud cloud;
+
+  /// Donde se guardan los logos: se bajan aquí, con internet, y no al abrir la cámara.
+  final BrandShelf? shelf;
 
   String? _uid;
   Org? _org;
@@ -117,6 +121,7 @@ class CloudSession extends ChangeNotifier {
 
   void _use(Org? org) {
     _set(org);
+    if (org != null) unawaited(shelf?.keep(cloud, org));
     unawaited(_save(_uid, org));
   }
 

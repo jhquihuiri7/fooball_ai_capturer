@@ -23,6 +23,10 @@ typedef SideColours = ({Color fill, Color text, Color ink});
 abstract final class GalaBrand {
   static BrandSkin _skin = BrandSkin.gala;
   static ui.Image? _logo;
+  static int _rev = 0;
+
+  /// Sube con cada [use]: es lo que obliga a pintar otra vez lo que ya estaba pintado.
+  static int get rev => _rev;
 
   /// Los colores de quien transmite (A-05).
   static BrandSkin get skin => _skin;
@@ -32,6 +36,7 @@ abstract final class GalaBrand {
   static void use(BrandSkin skin, {ui.Image? logo}) {
     _skin = skin;
     _logo = logo;
+    _rev++;
   }
 
   static bool get _gala => identical(_skin, BrandSkin.gala);

@@ -11,23 +11,26 @@ import 'dart:io';
 import 'package:football_ai_capture/src/cloud/broadcast.dart';
 import 'package:football_ai_capture/src/cloud/channel.dart';
 import 'package:football_ai_capture/src/cloud/cloud_failure.dart';
+import 'package:football_ai_capture/src/cloud/org_brand.dart';
 import 'package:football_ai_capture/src/cloud/people.dart';
 import 'package:football_ai_capture/src/constants.dart';
 
 export 'package:football_ai_capture/src/cloud/broadcast.dart';
 export 'package:football_ai_capture/src/cloud/channel.dart';
 export 'package:football_ai_capture/src/cloud/cloud_failure.dart';
+export 'package:football_ai_capture/src/cloud/org_brand.dart';
 export 'package:football_ai_capture/src/cloud/people.dart';
 
 /// Un cliente de Zero: un club, una liga.
 class Org {
-  const Org({required this.id, required this.name, required this.isOwner});
+  const Org({required this.id, required this.name, required this.isOwner, this.brand = const OrgBrand()});
 
   factory Org.fromJson(Object? json) => switch (json) {
     {'id': final String id, 'name': final String name, 'role': final String role} => Org(
       id: id,
       name: name,
       isOwner: role == 'owner',
+      brand: OrgBrand.fromJson(json['brand']),
     ),
     _ => throw const CloudFailure.unexpected(),
   };
@@ -38,9 +41,17 @@ class Org {
   /// El dueño conecta los canales e invita a gente. El operador transmite.
   final bool isOwner;
 
+  /// Con qué se pinta el gráfico de sus partidos.
+  final OrgBrand brand;
+
   String get role => roleName(isOwner: isOwner);
 
-  Map<String, Object?> toJson() => <String, Object?>{'id': id, 'name': name, 'role': isOwner ? 'owner' : 'operator'};
+  Map<String, Object?> toJson() => <String, Object?>{
+    'id': id,
+    'name': name,
+    'role': isOwner ? 'owner' : 'operator',
+    'brand': brand.toJson(),
+  };
 }
 
 /// Todos los métodos lanzan [CloudFailure], y ninguna otra cosa.
@@ -56,6 +67,9 @@ abstract interface class ZeroCloud {
 
   /// Borra lo que la nube guarda de quien llama. Va antes de borrar la cuenta.
   Future<void> forgetMe();
+
+  /// El logo de la organización [org], un PNG.
+  Future<List<int>> logo(String org);
 
   /// Quién está en la organización [org].
   Future<List<Person>> people(String org);
@@ -142,6 +156,9 @@ class HttpZeroCloud implements ZeroCloud {
   Future<void> forgetMe() => _ask('DELETE', '/v1/me');
 
   static String _role(bool owner) => owner ? 'owner' : 'operator';
+
+  @override
+  Future<List<int>> logo(String org) => _bytes('GET', '/v1/orgs/$org/brand/logo');
 
   @override
   Future<List<Person>> people(String org) => _list('/v1/orgs/$org/members', Person.fromJson);
@@ -237,7 +254,18 @@ class HttpZeroCloud implements ZeroCloud {
     _ => throw const CloudFailure.unexpected(),
   };
 
-  Future<Object?> _ask(String method, String path, [Map<String, Object?>? body]) async {
+  Future<Object?> _ask(String method, String path, [Map<String, Object?>? body]) async =>
+      _json(await _bytes(method, path, body));
+
+  static Object? _json(List<int> bytes) {
+    try {
+      return bytes.isEmpty ? null : jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      throw const CloudFailure.unexpected();
+    }
+  }
+
+  Future<List<int>> _bytes(String method, String path, [Map<String, Object?>? body]) async {
     try {
       return await _send(method, path, body, await _token(fresh: false));
     } on CloudFailure catch (e) {
@@ -246,9 +274,9 @@ class HttpZeroCloud implements ZeroCloud {
     return _send(method, path, body, await _token(fresh: true));
   }
 
-  Future<Object?> _send(String method, String path, Map<String, Object?>? body, String token) async {
+  Future<List<int>> _send(String method, String path, Map<String, Object?>? body, String token) async {
     HttpClientRequest? open;
-    Future<(int, String)> exchange() async {
+    Future<(int, List<int>)> exchange() async {
       final HttpClientRequest request = open = await _client.openUrl(method, _base.resolve(path));
       request
         // El permiso no viaja a ninguna otra dirección.
@@ -259,27 +287,23 @@ class HttpZeroCloud implements ZeroCloud {
         request.add(utf8.encode(jsonEncode(body)));
       }
       final HttpClientResponse response = await request.close();
-      return (response.statusCode, await response.transform(utf8.decoder).join());
+      return (response.statusCode, <int>[for (final List<int> part in await response.toList()) ...part]);
     }
 
-    final Object? json;
     final int status;
+    final List<int> found;
     try {
-      final (int code, String text) = await exchange().timeout(cloudRequestTimeout);
-      status = code;
-      json = text.isEmpty ? null : jsonDecode(text);
+      (status, found) = await exchange().timeout(cloudRequestTimeout);
     } on TimeoutException {
       open?.abort();
       throw const CloudFailure.offline();
     } on IOException {
       throw const CloudFailure.offline();
-    } on FormatException {
-      throw const CloudFailure.unexpected();
     }
     if (status == HttpStatus.ok || status == HttpStatus.created || status == HttpStatus.noContent) {
-      return json;
+      return found;
     }
-    throw switch (json) {
+    throw switch (_json(found)) {
       {'code': final String code, 'detail': final String detail} => CloudFailure(code, detail),
       _ => const CloudFailure.unexpected(),
     };
