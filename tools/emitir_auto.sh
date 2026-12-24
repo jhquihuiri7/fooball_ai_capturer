@@ -45,7 +45,7 @@ case "$SEG" in ''|*[!0-9]*) echo "segundos: un entero, no $SEG" >&2; exit 2 ;; e
 
 IZQ=${IZQ:-8FBBECC4-5239-59C4-BE22-5EEFB5958863}   # iPhone 17, el maestro
 DER=${DER:-11BE5E85-F450-5C4B-B19E-ADA3EF036831}   # iPhone 16 Pro
-FLUTTER=${FLUTTER:-/Users/alexander/flutter_3.44.8/bin/flutter}
+FLUTTER=${FLUTTER:-/Users/alexander/flutter_3.47.9/bin/flutter}
 APP=com.logicielapplab.zero
 RAIZ=$(cd "$(dirname "$0")/.." && pwd)
 RUNNER=${RUNNER:-"$RAIZ/build/ios/iphoneos/Runner.app"}

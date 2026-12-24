@@ -263,16 +263,38 @@ void main() {
 
 /// Una interfaz de red de mentira, con el nombre que da iOS y sus direcciones.
 class _Interfaz implements NetworkInterface {
-  _Interfaz(this.name, List<String> ips) : addresses = <InternetAddress>[for (final String ip in ips) InternetAddress(ip)];
+  _Interfaz(this.name, List<String> ips) : addresses = <InterfaceAddress>[for (final String ip in ips) _Direccion(ip)];
 
   @override
   final String name;
 
   @override
-  final List<InternetAddress> addresses;
+  final List<InterfaceAddress> addresses;
 
   @override
   int get index => 0;
+}
+
+/// Una dirección de esa interfaz: además de la IP llevan la máscara, que aquí no se mira.
+class _Direccion implements InterfaceAddress {
+  _Direccion(String ip) : _ip = InternetAddress(ip);
+
+  final InternetAddress _ip;
+
+  @override
+  String get address => _ip.address;
+
+  @override
+  InternetAddressType get type => _ip.type;
+
+  @override
+  bool get isLinkLocal => _ip.isLinkLocal;
+
+  @override
+  bool get isLoopback => _ip.isLoopback;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Future<void> _until(bool Function() condition) async {

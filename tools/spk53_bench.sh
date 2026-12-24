@@ -26,7 +26,7 @@ MODO=${1:?recursos, mac o iphone}
 RAIZ=$(cd "$(dirname "$0")/.." && pwd)
 STAGE="$RAIZ/build/spk53/bench-resources"
 APP=com.logicielapplab.zero
-FLUTTER=${FLUTTER:-/Users/alexander/flutter_3.44.8/bin/flutter}
+FLUTTER=${FLUTTER:-/Users/alexander/flutter_3.47.9/bin/flutter}
 ESPERA_S=${ESPERA_S:-600}   # tope por variante; el banco tarda segundos
 
 spec() {  # $1 fichero, $2.. variantes
