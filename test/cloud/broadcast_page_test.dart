@@ -202,8 +202,10 @@ void main() {
         await tocar(tester, 'Liga a');
         await tocar(tester, 'Liga b');
         expect(find.text('Al preparar, Zero crea el directo en Liga a y Liga b con ese título.'), findsOneWidget);
-        await tocar(tester, 'Quien tenga el enlace');
+        // El título, antes: al escribir, la página vuelve sola al campo y se come el siguiente toque.
         await tester.enterText(find.byType(TextField), 'Final');
+        await tester.pumpAndSettle();
+        await tocar(tester, 'Quien tenga el enlace');
         cloud.links = <String, String>{'a': 'https://y.ejemplo/1', 'b': 'https://y.ejemplo/2'};
         await tocar(tester, 'Preparar');
         expect(cloud.calls.first, contains('channels: [a, b, y1], privacy: unlisted}'));
@@ -223,6 +225,7 @@ void main() {
       final FakeZeroCloud cloud = await abrirCon(tester, <Channel>[cuenta('a'), cuenta('b', lost: true)]);
       expect(find.text('Liga b · hay que volver a conectarlo'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'Final');
+      await tester.pumpAndSettle();
       await tocar(tester, 'Preparar');
       expect(cloud.calls.first, endsWith('channels: [y1]}'));
       cloud.move('t1', BroadcastState.ready);
