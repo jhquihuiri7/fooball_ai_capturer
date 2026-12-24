@@ -153,23 +153,15 @@ def estado(lista: dict[str, int], desde: int) -> str:
     return f"emitiendo {sorted(latidos)[-1]} 0" if latidos else "nada"
 
 
-# Lo que EMITIR necesita en el móvil y no viene con la app (IOS-58).
-DETECTOR = "bench-resources/players-centernet-mnv4.mlpackage/"
+# Lo que EMITIR necesita en el móvil y no viene con la app (IOS-58). El detector sí (IOS-134).
 RIG = "rig.json"
 
 
 def recursos(lista: dict[str, int]) -> list[str]:
-    """✅/⚠️ de la calibración y del detector que busca EMITIR."""
-    salida = []
+    """✅/⚠️ de la calibración que busca EMITIR."""
     if RIG in lista:
-        salida.append("✅ Documents/rig.json (la calibración del soporte)")
-    else:
-        salida.append("⚠️  sin Documents/rig.json: el cosido va con el soporte NOMINAL")
-    if any(r.startswith(DETECTOR) for r in lista):
-        salida.append("✅ el detector players-centernet-mnv4.mlpackage")
-    else:
-        salida.append("⚠️  sin bench-resources/players-centernet-mnv4.mlpackage: el director va sin detecciones")
-    return salida
+        return ["✅ Documents/rig.json (la calibración del soporte)"]
+    return ["⚠️  sin Documents/rig.json: el cosido va con el soporte NOMINAL"]
 
 
 def _gb(b: float) -> str:

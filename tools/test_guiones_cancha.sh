@@ -97,7 +97,6 @@ informe "$FIX/viejo.json" master production left "$VIEJO" true
 pon "$IZQ" "$FIX/viejo.json" "bench/program-split-left-$VIEJO.json"
 pon "$IZQ" "$FIX/entero.mov" "left-$VIEJO.mov"
 pon "$IZQ" "$FIX/viejo.json" "rig.json"
-pon "$IZQ" "$FIX/viejo.json" "bench-resources/players-centernet-mnv4.mlpackage/Manifest.json"
 informe "$FIX/live-l.json" master production left "$AHORA" false latido
 informe "$FIX/final-l.json" master production left "$AHORA" true
 informe "$FIX/final-r.json" slave production right "$AHORA" true
@@ -140,7 +139,7 @@ espera_que "veredicto en orden" tiene "$OUT/salida.txt" "VEREDICTO: ✅ en orden
 espera_que "la batería por hora" tiene "$OUT/salida.txt" "%/h"
 espera_que "la recogida no se queja" no_tiene "$OUT/salida.txt" "falló a medias"
 espera_que "mira rig.json en cada móvil" tiene "$OUT/salida.txt" "izquierdo: ✅ Documents/rig.json"
-espera_que "y avisa si falta el detector" tiene "$OUT/salida.txt" "derecho: ⚠️  sin bench-resources/players-centernet"
+espera_que "y avisa en el que no lo tiene" tiene "$OUT/salida.txt" "derecho: ⚠️  sin Documents/rig.json"
 
 echo "sesion_emitir.sh: sin el 16 Pro conectado no empieza"
 nuevo_fake

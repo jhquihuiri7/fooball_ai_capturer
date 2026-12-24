@@ -25,14 +25,15 @@ final class RigLinkSessionTests: XCTestCase {
         private var inbox: [(LinkFrame, LinkChannel)] = []
         private let lock = NSLock()
 
+        /// Avisa antes de abrir y entrega lo pendiente antes que lo nuevo, como el de verdad. Si no,
+        /// la sesión puede atender el `hello` del otro sin haber mandado el suyo, y no se entienden.
         func start() {
-            state = .connected
             onState?(.connected)
             lock.lock()
-            let pendientes = inbox
+            defer { lock.unlock() }
+            state = .connected
+            inbox.forEach { onFrame?($0.0, $0.1) }
             inbox.removeAll()
-            lock.unlock()
-            pendientes.forEach { onFrame?($0.0, $0.1) }
         }
 
         func stop() {
@@ -90,7 +91,8 @@ final class RigLinkSessionTests: XCTestCase {
         return (left, right, cableLeft, cableRight)
     }
 
-    private func waitUntil(_ timeoutS: Double = 5, _ condition: @escaping () -> Bool) {
+    /// Lo que tarda depende de la máquina: 20 s son para la de GitHub, que a veces va muy cargada.
+    private func waitUntil(_ timeoutS: Double = 20, _ condition: @escaping () -> Bool) {
         let tope = Date().addingTimeInterval(timeoutS)
         while !condition(), Date() < tope { usleep(10_000) }
         XCTAssertTrue(condition())

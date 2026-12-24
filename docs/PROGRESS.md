@@ -12,6 +12,28 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · IOS-134 — el detector va dentro de la app · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Es de la versión comercial (D-02 del encargo de Jhonatan): un detector que se pueda vender, y que no haya que
+copiar por cable.
+
+- **`players-centernet-mnv4` 0.1.0,** 2,7 MB, en `ios/Runner/Models/` con su ficha. Lo entrenó ML-61 solo con fotos
+  que permiten uso comercial (ADR 0039 de `fooball_ai_streaming`). Se cambia con `tools/fetch_models.sh`.
+- **El que se copiaba por cable ya no se usa,** salvo en el banco, con `RIG_DETECT`.
+- **Lo que ve,** en 492 fotos que no entrenaron: la mitad de las personas más lejanas y tres de cada cuatro de las
+  cercanas. **No distingue porteros ni árbitros,** y puede seguir a público pegado a la banda.
+- Una prueba pasa el modelo de la app por una foto de un partido y comprueba que ve a los mismos que el
+  entrenamiento.
+- Tres pruebas que fallaban a veces en GitHub ya no dependen de la suerte: dos medían tiempos, y en la del enlace el
+  cable de mentira podía entregar un mensaje antes de avisar de que estaba conectado. El de verdad no puede.
+
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y el modelo está dentro de la app compilada.
+**Sin probar en un iPhone:** si sigue bien el juego, a cuántas veces por segundo corre y cuánto calienta. Los pesos no cambian la red que se midió en octubre.
+
+**Queda fuera:** la lista de autores de las fotos, que tiene que poder verse desde la app antes del piloto.
+
+**Siguiente paso:** una versión de TestFlight, y el punto 4.4 de `docs/PRUEBA-1X.md`.
+
 ## 2026-12-24 · IOS-133 — Xcode 27 y Flutter 3.47.9 · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Lo pidió Jhonatan. Apple exige el SDK de iOS 27 desde abril de 2027, y el piloto cae en esas fechas. No

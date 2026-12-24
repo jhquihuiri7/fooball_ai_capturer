@@ -34,8 +34,9 @@ jobs:
       - name: Pruebas
         if: ${{ !cancelled() }}
         # Sin las imágenes de referencia: se hicieron en otra máquina y el texto se dibuja
-        # distinto en cada una (docs/PROGRESS.md). Se comprueban donde se generaron.
-        run: flutter test --reporter failures-only --name '^(?!.*(dorado propio|dorados de imagen))'
+        # distinto en cada una (docs/PROGRESS.md). Se comprueban donde se generaron. Tampoco la
+        # que mide milisegundos: la máquina de GitHub a veces va al doble de lenta.
+        run: flutter test --reporter failures-only --name '^(?!.*(dorado propio|dorados de imagen|se pinta en))'
       - name: Dibujar las pantallas de la cuenta
         if: ${{ !cancelled() }}
         run: flutter test --update-goldens tools/capturas_cuentas_test.dart
@@ -94,5 +95,8 @@ jobs:
       # En release, que es lo que se sube a TestFlight.
       - name: Compilar para iPhone, sin firmar
         run: flutter build ipa --release --no-codesign
+      # Si faltara, la app abriría igual y la cámara no seguiría el juego.
+      - name: El detector va dentro
+        run: diff -r ios/Runner/Models build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Models
       - name: Ensayar la firma con una de mentira
         run: python3 tools/test_firma_testflight.py

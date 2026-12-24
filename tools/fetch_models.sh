@@ -1,8 +1,9 @@
 #!/bin/bash
 # Baja los modelos del móvil (IOS-22): el .mlpackage.zip de cada entrada, comprueba su
-# SHA-256 contra el manifiesto y lo deja descomprimido en ios/Runner/Models/.
+# SHA-256 contra el manifiesto y lo deja descomprimido en ios/Runner/Models/, que va en git y
+# dentro de la app (IOS-134). Solo hace falta al cambiar de modelo, desde la rama de su entrega:
 #
-#   tools/fetch_models.sh <url_base>     # p. ej. la carpeta del bucket de ML-04
+#   tools/fetch_models.sh https://raw.githubusercontent.com/jhquihuiri7/fooball_ai_training/entrega/players-v0.1.0
 #
 # El manifiesto (ios/Runner/Models/manifest.json) es el espejo del bloque coreml de
 # models/registry.yaml de football-ai; aquí solo se lee. Un SHA que no cuadra para todo.

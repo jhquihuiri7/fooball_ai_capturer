@@ -9,6 +9,7 @@ import CoreML
 import Foundation
 
 public struct ModelManifest: Equatable, Sendable {
+    /// El `schema` que escribe tools/export_model_manifest.py.
     public static let fileVersion = 1
 
     public struct Tensor: Equatable, Sendable {
@@ -65,8 +66,8 @@ public struct ModelManifest: Equatable, Sendable {
     }
 
     public static func parse(_ raiz: [String: Any]) throws -> ModelManifest {
-        guard raiz["version"] as? Int == fileVersion else {
-            throw ManifestError.invalid("manifiesto de versión \(raiz["version"] ?? "?"), se esperaba \(fileVersion)")
+        guard raiz["schema"] as? Int == fileVersion else {
+            throw ManifestError.invalid("manifiesto de versión \(raiz["schema"] ?? "?"), se esperaba \(fileVersion)")
         }
         guard let modelos = raiz["models"] as? [String: Any] else {
             throw ManifestError.invalid("falta `models`")
