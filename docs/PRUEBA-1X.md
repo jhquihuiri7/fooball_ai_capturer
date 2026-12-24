@@ -23,7 +23,8 @@ Más cerca se puede transmitir igual, pero esas dos esquinas no se ven. Es lo qu
 
 ## Antes de ir
 
-- Instala la versión nueva de Zero en los dos desde TestFlight, encima de la que hay. No la borres.
+- Instala la **1.0.0 (201)** en los dos desde TestFlight, encima de la que hay. No borres Zero.
+- **Pásala antes en casa:** las partes C y D de `docs/PRUEBAS-IPHONE.md`. Si algo no arranca, mejor saberlo antes del viaje.
 - VPS encendido y el directo de YouTube **en privado**: el VPS emite en cuanto llega el programa.
 - El QR Soporte de `/pair`, abierto ese mismo día: caduca a las 12 h.
 - Los dos iPhone cargados, con 20 GB libres y con internet.
@@ -67,7 +68,7 @@ Más cerca se puede transmitir igual, pero esas dos esquinas no se ven. Es lo qu
 - **4.2** En el mando, lleva el encuadre a un extremo y al otro → El horizonte sigue recto en los dos.
 - **4.3** Encuadra el fondo de la cancha → La banda de lejos se ve entera, no se corta por arriba.
 - **4.4** «Automático», con gente jugando → La cámara sigue el juego. En la pantalla del principal, en
-  Programa, la fila **Detector** sube. Solo con la versión que ya lleva el detector dentro.
+  Programa, la fila **Detector** sube.
 - **4.5** Compara con un directo viejo a 0,5× → ¿Se ven mejor los jugadores del fondo? Es la pregunta que
   decide si nos quedamos con 1×.
 
