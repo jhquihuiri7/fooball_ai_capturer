@@ -1,4 +1,4 @@
-# Rama temporal: solo dibuja las pantallas y las deja en el registro. No se fusiona.
+# Rama temporal: arranca la app de verdad en un simulador y recorre las primeras pantallas. No se fusiona.
 name: comprobar
 
 on:
@@ -13,18 +13,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  capturas:
+  arrancar:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: tools/ci_flutter.sh
-      - run: flutter pub get --enforce-lockfile
-      - run: flutter test --update-goldens tools/capturas_cuentas_test.dart || true
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - run: flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+      # Valores inventados con la forma de los de Firebase: solo para que la app llegue a la entrada.
       - run: |
-          cd tools/capturas
-          for f in *.png; do
-            sips -Z 1100 "$f" --out "/tmp/$f" > /dev/null
-            echo "@@INICIO $f"; base64 -i "/tmp/$f" | fold -w 4000; echo "@@FIN"
-          done
+          python3 - <<'P'
+          import random, string
+          r = random.SystemRandom()
+          clave = "AI" + "za" + "".join(r.choice(string.ascii_letters + string.digits) for _ in range(35))
+          open("ios/Flutter/Cuentas.xcconfig", "w").write(f"""ZERO_FIREBASE_API_KEY = {clave}
+          ZERO_FIREBASE_APP_ID = 1:123456789012:ios:0123456789abcdef012345
+          ZERO_FIREBASE_PROJECT_ID = prueba-de-arranque
+          ZERO_FIREBASE_SENDER_ID = 123456789012
+          ZERO_GOOGLE_CLIENT_ID = 123456789012-prueba.apps.googleusercontent.com
+          ZERO_GOOGLE_URL_SCHEME = com.googleusercontent.apps.123456789012-prueba
+          """.replace("          ", ""))
+          P
+      - name: Un iPhone de mentira
+        run: |
+          xcrun simctl list runtimes
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          c = [(k, x) for k, v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")]
+          c.sort(key=lambda t: ([int(n) for n in t[0].split("iOS-")[1].split("-")], t[1]["name"] == "iPhone 17"))
+          print(c[-1][1]["udid"]); print(c[-1], file=sys.stderr)')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          for p in camera microphone location photos; do xcrun simctl privacy "$UDID" grant $p com.logicielapplab.zero || true; done
+      - name: Arrancar y recorrer
+        timeout-minutes: 40
+        run: |
+          mkdir -p /tmp/t
+          ( n=0; while true; do xcrun simctl io "$UDID" screenshot --type=png "/tmp/t/$(printf %04d $n).png" > /dev/null 2>&1; n=$((n+1)); sleep 2; done ) &
+          fotos=$!
+          flutter test integration_test/arranque_test.dart -d "$UDID" --reporter expanded; bien=$?
+          kill $fotos || true
+          echo "resultado $bien"
+          exit $bien
+      - name: Fotos y caídas
+        if: ${{ !cancelled() }}
+        run: |
+          ls -la ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -5
+          for f in ~/Library/Logs/DiagnosticReports/Runner*; do [ -f "$f" ] && head -c 6000 "$f"; done
+          python3 - <<'P'
+          import hashlib, glob, os, subprocess
+          fotos = sorted(glob.glob("/tmp/t/*.png")); antes = None; quedan = []
+          for f in fotos:
+              g = f.replace(".png", ".jpg")
+              subprocess.run(["sips", "-Z", "900", "-s", "format", "jpeg", "-s", "formatOptions", "60", f, "--out", g], capture_output=True)
+              if not os.path.exists(g): continue
+              t = os.path.getsize(g)
+              if antes is None or abs(t - antes) > 400: quedan.append(g)
+              antes = t
+          print(len(fotos), "fotos,", len(quedan), "distintas")
+          paso = max(1, len(quedan) // 40)
+          for g in quedan[::paso]:
+              print("@@INICIO", os.path.basename(g)); print(subprocess.run(f"base64 -i {g} | fold -w 4000", shell=True, capture_output=True, text=True).stdout.strip()); print("@@FIN")
+          P
