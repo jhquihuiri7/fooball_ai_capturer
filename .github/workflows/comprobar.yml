@@ -88,3 +88,19 @@ jobs:
           for g in quedan[::paso]:
               print("@@INICIO", os.path.basename(g)); print(subprocess.run(f"base64 -i {g} | fold -w 4000", shell=True, capture_output=True, text=True).stdout.strip()); print("@@FIN")
           P
+
+  capturas:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: tools/ci_flutter.sh
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test --update-goldens tools/capturas_cuentas_test.dart || true
+      - run: |
+          cd tools/capturas
+          for f in *.png; do
+            sips -Z 1100 "$f" --out "/tmp/$f" > /dev/null
+            echo "@@INICIO $f"; base64 -i "/tmp/$f" | fold -w 4000; echo "@@FIN"
+          done
