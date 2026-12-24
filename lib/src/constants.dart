@@ -604,6 +604,10 @@ const Duration cloudPollInterval = Duration(seconds: 3);
 /// Lo que se espera a un servidor de repuesto antes de poder pedir otro (`REPLACING` de `zero_nube`).
 const Duration serverReplaceWait = Duration(minutes: 5);
 
+/// Desde que se pulsó EMITIR, hasta cuándo se ofrece volver al abrir la app: un partido entero, con su
+/// gracia.
+const Duration onAirMemoryLife = Duration(hours: 4);
+
 /// Caracteres mínimos de una contraseña nueva. Firebase acepta 6; se pide algo más.
 const int accountPasswordMinChars = 8;
 

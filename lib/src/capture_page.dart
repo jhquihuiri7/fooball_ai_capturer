@@ -27,6 +27,7 @@ import 'package:football_ai_capture/src/ads/ad_pack_downloader.dart';
 import 'package:football_ai_capture/src/capture_labels.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/capture_session.dart';
+import 'package:football_ai_capture/src/cloud/cloud_page.dart' show CloudText;
 import 'package:football_ai_capture/src/cloud/server_lost_card.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
@@ -35,6 +36,7 @@ import 'package:football_ai_capture/src/generated/rig_api.g.dart';
 import 'package:football_ai_capture/src/graphics/rig_overlay_sink.dart';
 import 'package:football_ai_capture/src/mando_qr_sheet.dart';
 import 'package:football_ai_capture/src/match_state.dart' show matchStateKey;
+import 'package:football_ai_capture/src/on_air_memory.dart';
 import 'package:football_ai_capture/src/preflight.dart';
 import 'package:football_ai_capture/src/server/camera_control.dart';
 import 'package:football_ai_capture/src/server/master_host.dart';
@@ -332,6 +334,8 @@ class _CapturePageState extends State<CapturePage> {
 
   @override
   void dispose() {
+    // Se sale a propósito: emitiendo no se puede.
+    unawaited(OnAirMemory.forget());
     _auto?.dispose();
     _peekTimer?.cancel();
     _refresh?.cancel();
@@ -372,7 +376,39 @@ class _CapturePageState extends State<CapturePage> {
     }());
   }
 
+  bool _wasOnAir = false;
+
+  /// Mientras se emite queda apuntado, por si la app se cierra (A-06).
+  Future<void> _remember() async {
+    final bool onAir = _session.programMode && _session.recording;
+    if (onAir == _wasOnAir) return;
+    _wasOnAir = onAir;
+    if (!onAir) return OnAirMemory.forget();
+    final DateTime since = DateTime.now();
+    String rigId = '';
+    try {
+      rigId = (await VpsPairing.load(_api))?.rigId ?? '';
+    } on Exception {
+      // Sin nativo no hay Keychain.
+    }
+    // Pudo parar mientras tanto.
+    if (!_wasOnAir) return;
+    await OnAirMemory(
+      kind: widget.eventKind,
+      role: _session.role,
+      linkMode: _session.linkMode,
+      resolution: _session.resolution,
+      zoom: _session.zoom,
+      directs: _session.isRigMaster,
+      saveVideo: _session.saveVideo,
+      rigId: rigId,
+      inCloud: widget.replaceServer != null,
+      since: since,
+    ).save();
+  }
+
   void _onChanged() {
+    unawaited(_remember());
     _tunnel?.update();
     if (_canMeasure) {
       _uplink.start();
@@ -481,6 +517,10 @@ class _CapturePageState extends State<CapturePage> {
                     _Preview(readout: r),
                   const SizedBox(height: 16),
                   _RecordButton(session: _session),
+                  if (_auto?.step case AutoEmitirStep.esperando || AutoEmitirStep.asentando) ...<Widget>[
+                    const SizedBox(height: ZeroMetrics.cardGap),
+                    const CloudText('Sale al aire sola en cuanto la cámara esté lista.'),
+                  ],
                   if (widget.replaceServer case final Future<void> Function() replace
                       when _tunnel?.serverLost ?? false) ...<Widget>[
                     const SizedBox(height: ZeroMetrics.cardGap),

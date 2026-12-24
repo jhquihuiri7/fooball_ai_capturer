@@ -9,14 +9,17 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
+import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_card.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
-import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Broadcast;
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Broadcast, CloudFailure;
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/mando_page.dart' show PanelControlFactory;
+import 'package:football_ai_capture/src/on_air_memory.dart';
+import 'package:football_ai_capture/src/resume_gate.dart';
 import 'package:football_ai_capture/src/role_page.dart';
 import 'package:football_ai_capture/src/theme/zero_colors.dart';
 import 'package:football_ai_capture/src/theme/zero_mark.dart';
@@ -24,6 +27,7 @@ import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/theme/zero_type.dart';
 import 'package:football_ai_capture/src/vps_pairing.dart' show wallClockS;
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
+import 'package:football_ai_capture/src/zero_shell.dart';
 
 class EventPage extends StatelessWidget {
   const EventPage({this.api, this.mandoControl, this.clockS, super.key});
@@ -39,6 +43,27 @@ class EventPage extends StatelessWidget {
     EventKind.show: 'UNA CÁMARA · EN VIVO, RÓTULOS, FRANJAS Y VÍDEOS',
     EventKind.volleyball: 'UNO O DOS MÓVILES · SIN GRÁFICOS POR AHORA',
   };
+
+  /// Como estaba cuando la app se cerró (A-06).
+  void _resume(BuildContext context, OnAirMemory last) {
+    final CloudSession? session = AccountScope.maybeOf(context)?.cloud;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ZeroShell(
+          role: last.role,
+          prefersMaster: last.directs,
+          linkMode: last.linkMode,
+          resolution: last.resolution,
+          zoom: last.zoom,
+          eventKind: last.kind,
+          autoEmitir: last.directs ? AutoEmitirConfig(save4k: last.saveVideo) : null,
+          replaceServer: last.inCloud
+              ? () async => await (session?.desk ?? (throw const CloudFailure.offline())).replaceServer(last.rigId)
+              : null,
+        ),
+      ),
+    );
+  }
 
   void _openCamera(NavigatorState nav, EventKind kind, [Broadcast? broadcast, BroadcastDesk? desk]) => nav.push(
     MaterialPageRoute<void>(
@@ -76,6 +101,14 @@ class EventPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AccountScope? scope = AccountScope.maybeOf(context);
+    return ResumeGate(
+      api: api ?? CaptureHostApi(),
+      openCamera: (OnAirMemory last) => _resume(context, last),
+      child: _page(context, scope),
+    );
+  }
+
+  Widget _page(BuildContext context, AccountScope? scope) {
     return Scaffold(
       body: SafeArea(
         minimum: const EdgeInsets.only(bottom: 34),
