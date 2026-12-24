@@ -223,7 +223,11 @@ void main() {
     };
     final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
       (201, partido('draft')),
-      (200, partido('preparing')),
+      (200, <String, Object?>{
+        ...partido('preparing'),
+        'privacy': 'unlisted',
+        'links': <String, Object?>{'c1': 'https://y.ejemplo/1', 'c2': null},
+      }),
       (200, partido('ready')),
       (200, <String, Object?>{'v': 1, 'rig_id': 't1'}),
       (200, <String, Object?>{...partido('live'), 'server': 'replacing'}),
@@ -242,8 +246,11 @@ void main() {
     const List<String> uno = <String>['c1'];
     const BroadcastPlan plan = BroadcastPlan(title: ' Final ', kind: EventKind.volleyball, cameras: 2, channels: uno);
     expect((await cliente.createBroadcast('a1', plan)).plan.kind, EventKind.volleyball);
-    expect((await cliente.prepare('a1', 't1')).isRunning, isTrue);
-    expect((await cliente.broadcast('a1', 't1')).isReady, isTrue);
+    final Broadcast pedida = await cliente.prepare('a1', 't1');
+    expect((pedida.isRunning, pedida.plan.privacy), (true, BroadcastPrivacy.unlisted));
+    expect(pedida.links, <String, String>{'c1': 'https://y.ejemplo/1'});
+    final Broadcast lista = await cliente.broadcast('a1', 't1');
+    expect((lista.isReady, lista.plan.privacy, lista.links.isEmpty), (true, BroadcastPrivacy.public, true));
     expect(await cliente.access('a1', 't1'), '{"v":1,"rig_id":"t1"}');
     final Broadcast otro = await cliente.replaceServer('a1', 't1');
     expect((otro.isReady, otro.server, otro.isWaiting), (true, BroadcastServer.replacing, true));

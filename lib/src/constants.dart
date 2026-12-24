@@ -613,6 +613,10 @@ const Duration accountOpenTimeout = Duration(seconds: 4);
 /// en despertar, y en la cancha internet va lento.
 const Duration cloudRequestTimeout = Duration(seconds: 15);
 
+/// Preparar un partido crea antes el directo en cada canal conectado con su cuenta, y son unos segundos
+/// por canal. La nube corta a los 60 s.
+const Duration cloudPrepareTimeout = Duration(seconds: 50);
+
 /// Con lo que vuelve la página donde se conecta un canal con su cuenta (`web/canal.html`, en zero_nube).
 const String signInScheme = 'zero-canal';
 

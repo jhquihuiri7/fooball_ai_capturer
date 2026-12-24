@@ -32,9 +32,25 @@ enum BroadcastServer {
   replacing,
 }
 
+/// Quién puede ver el directo en los canales conectados con su cuenta. En los demás se elige allí.
+enum BroadcastPrivacy {
+  public('Todos'),
+  unlisted('Quien tenga el enlace'),
+  private('Solo tú');
+
+  const BroadcastPrivacy(this.label);
+  final String label;
+}
+
 /// Lo que se elige antes de prepararla.
 class BroadcastPlan {
-  const BroadcastPlan({required this.title, required this.kind, required this.cameras, required this.channels});
+  const BroadcastPlan({
+    required this.title,
+    required this.kind,
+    required this.cameras,
+    required this.channels,
+    this.privacy = BroadcastPrivacy.public,
+  });
 
   final String title;
   final EventKind kind;
@@ -44,12 +60,15 @@ class BroadcastPlan {
 
   /// Los identificadores de sus canales. Sin ninguno, el partido solo se graba.
   final List<String> channels;
+  final BroadcastPrivacy privacy;
 
   Map<String, Object?> toJson() => <String, Object?>{
     'title': title.trim(),
     'kind': kind.wire,
     'cameras': cameras,
     'channels': channels,
+    // Sin decirlo, la nube lo hace público.
+    if (privacy != BroadcastPrivacy.public) 'privacy': privacy.name,
   };
 }
 
@@ -80,6 +99,7 @@ class Broadcast {
     this.liveAt,
     this.closedBy,
     this.recording,
+    this.links = const <String, String>{},
   });
 
   factory Broadcast.fromJson(Object? json) {
@@ -97,6 +117,7 @@ class Broadcast {
           kind: EventKind.fromWire(json['kind']),
           cameras: cameras,
           channels: channels.whereType<String>().toList(),
+          privacy: BroadcastPrivacy.values.asNameMap()[json['privacy']] ?? BroadcastPrivacy.public,
         ),
         // Con uno que esta versión no conoce no se puede hacer nada.
         state: BroadcastState.values.asNameMap()[state] ?? BroadcastState.ended,
@@ -104,6 +125,11 @@ class Broadcast {
         liveAt: DateTime.tryParse('${json['live_at']}')?.toLocal(),
         closedBy: json['closed_by'] as String?,
         recording: MatchRecording.fromJson(json['recording']),
+        links: <String, String>{
+          if (json['links'] case final Map<String, Object?> links)
+            for (final MapEntry<String, Object?>(:String key, :Object? value) in links.entries)
+              if (value is String) key: value,
+        },
       );
     }
     throw const CloudFailure.unexpected();
@@ -120,6 +146,9 @@ class Broadcast {
   /// Si se cerró sola, por qué: `idle`, nadie transmitía; `hours`, se pasó de sus horas.
   final String? closedBy;
   final MatchRecording? recording;
+
+  /// El directo en cada canal conectado con su cuenta, para compartirlo. Lo hay desde que se prepara.
+  final Map<String, String> links;
 
   /// Ya tiene servidor: se puede abrir la cámara y emitir.
   bool get isReady => state == BroadcastState.ready || state == BroadcastState.live;

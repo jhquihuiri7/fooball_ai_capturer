@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:football_ai_capture/src/account/login_page.dart' show AccountField, AccountMessage;
 import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
@@ -49,6 +50,10 @@ class BroadcastPage extends StatefulWidget {
 class _BroadcastPageState extends State<BroadcastPage> with CloudAction<BroadcastPage> {
   final TextEditingController _title = TextEditingController();
   int _cameras = 1;
+  BroadcastPrivacy _privacy = BroadcastPrivacy.public;
+
+  /// El último enlace que se copió.
+  String? _copied;
   List<Channel>? _channels;
   CloudUsage? _usage;
 
@@ -116,6 +121,11 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
       }
     });
     if (mounted && failure == null) widget.openCamera(broadcast.plan.kind, broadcast);
+  }
+
+  Future<void> _copy(String link) async {
+    await Clipboard.setData(ClipboardData(text: link));
+    if (mounted) setState(() => _copied = link);
   }
 
   Future<void> _finish(Broadcast broadcast) async {
@@ -188,6 +198,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
         height: ZeroMetrics.primaryHeight,
       ),
     ],
+    if (broadcast.links.isNotEmpty) ...<Widget>[const SizedBox(height: 20), _share(broadcast.links)],
     const SizedBox(height: 10),
     ZeroButton.secondary(
       label: broadcast.isReady ? 'Terminar el partido' : 'Cancelar',
@@ -195,6 +206,57 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
       onPressed: busy ? null : () => _finish(broadcast),
     ),
   ];
+
+  Widget _share(Map<String, String> links) => ZeroCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const ZeroSectionHeader('Para compartir'),
+        CloudText(
+          links.containsValue(_copied)
+              ? 'Enlace copiado. Pégalo donde quieras.'
+              : 'El directo ya tiene su enlace: mándalo antes de empezar.',
+        ),
+        for (final MapEntry<String, String>(:String key, :String value) in links.entries) ...<Widget>[
+          const SizedBox(height: 12),
+          ZeroButton.secondary(
+            label: links.length == 1 ? 'Copiar el enlace' : 'Copiar el de ${_nameOf(key)}',
+            onPressed: () => _copy(value),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  String _nameOf(String channel) =>
+      _channels?.where((Channel c) => c.id == channel).firstOrNull?.name ?? 'un canal';
+
+  /// Lo que Zero va a hacer en el canal de alguien se dice antes de hacerlo, y quién lo verá.
+  List<Widget> _byAccount(List<Channel> channels) => <Widget>[
+    CloudText('Al preparar, Zero crea el directo en ${_and(channels.map((Channel c) => c.name))} con ese título.'),
+    const SizedBox(height: 14),
+    const ZeroSectionHeader('Quién lo ve'),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
+        for (final BroadcastPrivacy privacy in BroadcastPrivacy.values)
+          ZeroPill(
+            label: privacy.label,
+            selected: privacy == _privacy,
+            expand: false,
+            onTap: busy ? null : () => setState(() => _privacy = privacy),
+          ),
+      ],
+    ),
+    const SizedBox(height: 14),
+  ];
+
+  static String _and(Iterable<String> names) {
+    final List<String> all = names.toList();
+    if (all.length < 2) return all.join();
+    return '${all.take(all.length - 1).join(', ')} y ${all.last}';
+  }
 
   Widget _camerasPill(int count, String label) => ZeroPill(
     label: label,
@@ -205,6 +267,10 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
   List<Widget> _form() {
     final List<Channel> channels = _channels ?? const <Channel>[];
     final Set<String> chosen = _chosen ?? const <String>{};
+    final List<Channel> byAccount = <Channel>[
+      for (final Channel c in channels)
+        if (c.byAccount && chosen.contains(c.id)) c,
+    ];
     final DateTime now = DateTime.now();
     return <Widget>[
       AccountField(controller: _title, label: 'Título', enabled: !busy, onSubmitted: () {}),
@@ -239,6 +305,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
             if (_channels != null && chosen.isEmpty)
               const CloudText('Sin ningún canal, el partido solo se graba en el servidor.'),
             const SizedBox(height: 8),
+            if (byAccount.isNotEmpty) ..._byAccount(byAccount),
             ZeroButton.secondary(label: 'Ver los canales', onPressed: busy ? null : _openChannels),
           ],
         ),
@@ -266,6 +333,7 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
                   kind: widget.kind,
                   cameras: widget.kind.usesRig ? _cameras : 1,
                   channels: <String>[for (final Channel c in channels) if (chosen.contains(c.id)) c.id],
+                  privacy: byAccount.isEmpty ? BroadcastPrivacy.public : _privacy,
                 ),
               ),
       ),

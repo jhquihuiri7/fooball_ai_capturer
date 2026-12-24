@@ -72,8 +72,9 @@ List<Channel> conCuenta() => <Channel>[
 /// La de la captura en curso: mientras prepara, pregunta cada poco y hay que cerrarla.
 BroadcastDesk? mesa;
 
-Widget transmision(List<Broadcast> matches) {
+Widget transmision(List<Broadcast> matches, [List<Channel>? channels]) {
   final FakeZeroCloud cloud = nubeConCanales(matches);
+  if (channels != null) cloud.connected = channels;
   final BroadcastDesk desk = mesa = BroadcastDesk(cloud, FakeZeroCloud.liga);
   return BroadcastPage(
     cloud: cloud,
@@ -152,6 +153,15 @@ void main() {
     'tiktok': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga, channel: canales().connected.last),
     'transmision': () => transmision(<Broadcast>[]),
     'preparando': () => transmision(<Broadcast>[partido(BroadcastState.preparing)]),
+    'compartir': () => transmision(<Broadcast>[
+      Broadcast(
+        id: 'rig-01',
+        plan: partido(BroadcastState.ready).plan,
+        state: BroadcastState.ready,
+        links: const <String, String>{'y1': 'https://y.ejemplo/1'},
+      ),
+    ]),
+    'transmision-cuenta': () => transmision(<Broadcast>[], conCuenta()),
     'lista': () => transmision(<Broadcast>[partido(BroadcastState.ready)]),
     'partidos': () => MatchesPage(cloud: nubeConCanales(partidosHechos()), org: FakeZeroCloud.liga),
     'callado': () => transmision(<Broadcast>[partido(BroadcastState.live, server: BroadcastServer.silent)]),
