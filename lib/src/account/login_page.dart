@@ -210,6 +210,11 @@ class _LoginPageState extends State<LoginPage> {
                     ] else
                       _Link('Ya tengo cuenta', _busy ? null : () => _show(LoginMode.signIn)),
                     _Link('Continuar sin cuenta', _busy ? null : widget.onSkip, quiet: true),
+                    Text(
+                      'Sin cuenta solo se graba en este iPhone.',
+                      textAlign: TextAlign.center,
+                      style: ZeroType.plex(size: 13, weight: FontWeight.w400, color: ZeroColors.inkTertiary),
+                    ),
                   ],
                 ),
               ),

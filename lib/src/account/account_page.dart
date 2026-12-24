@@ -5,15 +5,18 @@ import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/account_service.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
+import 'package:football_ai_capture/src/cloud/cloud_session.dart';
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/theme/zero_colors.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/theme/zero_type.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 
 class AccountPage extends StatefulWidget {
-  const AccountPage({required this.account, super.key});
+  const AccountPage({required this.account, this.cloud, super.key});
 
   final AccountService account;
+  final CloudSession? cloud;
 
   @override
   State<AccountPage> createState() => _AccountPageState();
@@ -34,12 +37,18 @@ class _AccountPageState extends State<AccountPage> {
       await action();
       if (mounted) Navigator.of(context).pop();
     } on AccountFailure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = e.kind.message.isEmpty ? null : e.kind.message;
-      });
+      _failed(e.kind.message);
+    } on CloudFailure catch (e) {
+      _failed(e.message);
     }
+  }
+
+  void _failed(String message) {
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = message.isEmpty ? null : message;
+    });
   }
 
   Future<void> _delete() async {
@@ -49,7 +58,10 @@ class _AccountPageState extends State<AccountPage> {
       builder: (_) => _DeleteDialog(asksPassword: asks),
     );
     if (password == null || !mounted) return;
-    await _run(() => widget.account.delete(password: asks ? password : null));
+    // Primero la nube, con la sesión todavía viva: si no puede, la cuenta no se borra a medias.
+    await _run(
+      () => widget.account.delete(password: asks ? password : null, before: widget.cloud?.cloud.forgetMe),
+    );
   }
 
   @override
@@ -75,6 +87,7 @@ class _AccountPageState extends State<AccountPage> {
                   if (user?.name case final String name when name.isNotEmpty) ZeroDataRow('Nombre', name),
                   ZeroDataRow('Correo', user?.email ?? 'Sin correo'),
                   ZeroDataRow('Entras con', user?.provider.label ?? '—'),
+                  if (widget.cloud?.org case final Org org) ZeroDataRow(org.role, org.name),
                 ],
               ),
             ),
