@@ -1,8 +1,9 @@
 /// Lo que va antes de «¿Qué vas a transmitir?»: la bienvenida, la primera vez, e iniciar sesión.
 ///
-/// Nunca deja a nadie sin transmitir. Sin configuración, sin respuesta de Firebase o con
-/// «Continuar sin cuenta», se pasa a la app; y si la sesión se cierra a mitad de partido,
-/// lo que cambia es la primera pantalla, no la de captura que está abierta encima.
+/// Nunca deja a nadie sin grabar. Sin configuración, sin respuesta de Firebase o con «Continuar
+/// sin cuenta», se pasa a la app; y si la sesión se cierra a mitad de partido, lo que cambia es la
+/// primera pantalla, no la de captura que está abierta encima. Para emitir por la nube sí hace
+/// falta la cuenta (A-01): quien lo exige es Zero Nube, y el inicio lo dice.
 library;
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/account_service.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
+import 'package:football_ai_capture/src/cloud/cloud_session.dart';
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/onboarding/onboarding_page.dart';
 import 'package:football_ai_capture/src/theme/zero_mark.dart';
@@ -23,9 +26,12 @@ const String onboardingSeenKey = 'onboarding.seen';
 
 /// Deja a la primera pantalla abrir la cuenta. Fuera de un [StartGate] no hay ninguno.
 class AccountScope extends InheritedWidget {
-  const AccountScope({required this.open, required super.child, super.key});
+  const AccountScope({required this.open, required super.child, this.cloud, super.key});
 
   final VoidCallback open;
+
+  /// La nube; `null` si esta compilación no habla con ninguna.
+  final CloudSession? cloud;
 
   static AccountScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AccountScope>();
@@ -35,9 +41,10 @@ class AccountScope extends InheritedWidget {
 }
 
 class StartGate extends StatefulWidget {
-  const StartGate({required this.openAccount, required this.child, super.key});
+  const StartGate({required this.openAccount, required this.child, this.openCloud, super.key});
 
   final Future<AccountService?> Function() openAccount;
+  final Future<ZeroCloud?> Function(AccountService account)? openCloud;
   final Widget child;
 
   @override
@@ -49,6 +56,7 @@ class _StartGateState extends State<StartGate> {
   bool _welcome = false;
   bool _skipped = false;
   AccountService? _account;
+  CloudSession? _cloud;
 
   @override
   void initState() {
@@ -60,11 +68,13 @@ class _StartGateState extends State<StartGate> {
     bool skipped = false;
     bool welcome = false;
     AccountService? account;
+    ZeroCloud? cloud;
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       skipped = prefs.getBool(accountSkippedKey) ?? false;
       welcome = !(prefs.getBool(onboardingSeenKey) ?? false);
       account = await widget.openAccount().timeout(accountOpenTimeout);
+      if (account != null) cloud = await widget.openCloud?.call(account);
     } catch (e) {
       debugPrint('[cuentas] sin cuentas en este arranque: ${e.runtimeType}');
     }
@@ -75,12 +85,14 @@ class _StartGateState extends State<StartGate> {
       _skipped = skipped;
       _welcome = welcome;
       _account = account;
+      _cloud = account == null || cloud == null ? null : CloudSession(account, cloud);
     });
   }
 
   @override
   void dispose() {
     _account?.user.removeListener(_changed);
+    _cloud?.dispose();
     super.dispose();
   }
 
@@ -112,7 +124,9 @@ class _StartGateState extends State<StartGate> {
     if (account.user.value == null) {
       _setSkipped(false);
     } else {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AccountPage(account: account)));
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => AccountPage(account: account, cloud: _cloud)),
+      );
     }
   }
 
@@ -129,7 +143,7 @@ class _StartGateState extends State<StartGate> {
     } else if (account.user.value == null && !_skipped) {
       page = LoginPage(account: account, onSkip: () => _setSkipped(true));
     } else {
-      page = AccountScope(open: _open, child: widget.child);
+      page = AccountScope(open: _open, cloud: _cloud, child: widget.child);
     }
     return AnimatedSwitcher(
       duration: onboardingTurn,
