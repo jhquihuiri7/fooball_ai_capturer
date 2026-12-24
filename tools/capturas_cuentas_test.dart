@@ -122,6 +122,8 @@ void main() {
     'transmision': () => transmision(<Broadcast>[]),
     'preparando': () => transmision(<Broadcast>[partido(BroadcastState.preparing)]),
     'lista': () => transmision(<Broadcast>[partido(BroadcastState.ready)]),
+    'callado': () => transmision(<Broadcast>[partido(BroadcastState.live, server: BroadcastServer.silent)]),
+    'repuesto': () => transmision(<Broadcast>[partido(BroadcastState.live, server: BroadcastServer.replacing)]),
     'camara-uno': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready)),
     'camara-dos': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready, cameras: 2)),
     'previa-bien': () => camara(

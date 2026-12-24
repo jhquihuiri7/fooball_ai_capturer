@@ -63,7 +63,7 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  RigTunnel abre({VpsPairing? Function()? pairing}) => tunnel = RigTunnel(
+  RigTunnel abre({VpsPairing? Function()? pairing, Duration lostAfter = serverLostAfter}) => tunnel = RigTunnel(
     host: host,
     camera: CameraRole.left,
     isSlave: () => esclavo,
@@ -78,6 +78,7 @@ void main() {
     emitting: () => emite,
     connect: (_, Map<String, String> h) => WebSocket.connect('${hub.url}', headers: h),
     retryUnit: const Duration(milliseconds: 5),
+    lostAfter: lostAfter,
   );
 
   test('el maestro se presenta, atiende al panel remoto y sabe del relé', () async {
@@ -217,6 +218,32 @@ void main() {
     expect(t.tunnel, isNull);
     expect(host.vpsUrl, isNull);
     expect(t.reading, isNull);
+  });
+
+  test('un rato sin servidor es que se perdió; si contesta para decir que no, no', () async {
+    const Duration rato = Duration(milliseconds: 80);
+    final RigTunnel t = abre(lostAfter: rato);
+    await host.becomeMaster('m_1');
+    final HubPeer p = await hub.welcome();
+    await p.next('state');
+    await Future<void>.delayed(rato * 1.5);
+    expect(t.serverLost, isFalse, reason: 'conectado');
+
+    hub.refuse = List<int>.filled(500, 503);
+    await p.close(1001);
+    await Future<void>.delayed(rato * 0.5);
+    expect(t.serverLost, isFalse, reason: 'acaba de caer');
+    await Future<void>.delayed(rato);
+    expect(t.serverLost, isTrue);
+
+    hub.refuse = <int>[];
+    final HubPeer otra = await hub.welcome();
+    await otra.next('state');
+    expect(t.serverLost, isFalse);
+    await otra.close(TunnelClose.token);
+    await Future<void>.delayed(rato * 1.5);
+    expect(t.tunnel!.phase, TunnelPhase.rejected);
+    expect(t.serverLost, isFalse);
   });
 
   test('sin QR Soporte no se llama a nadie y se dice', () async {

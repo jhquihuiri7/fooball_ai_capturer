@@ -53,6 +53,9 @@ class BroadcastDesk extends ChangeNotifier {
     }
   }
 
+  /// Otro servidor en lugar del que dejó de contestar. Lanza [CloudFailure] si la nube no quiere.
+  Future<void> replaceServer(String broadcast) async => _show(await _cloud.replaceServer(org.id, broadcast));
+
   /// Termina el partido, o cancela lo que se estaba preparando.
   Future<void> finish() async {
     final Broadcast? running = _current;
@@ -87,8 +90,8 @@ class BroadcastDesk extends ChangeNotifier {
   void _schedule() {
     _next?.cancel();
     final Broadcast? waiting = _current;
-    if (_disposed || waiting?.state != BroadcastState.preparing) return;
-    _next = Timer(cloudPollInterval, () => _look(() => _cloud.broadcast(org.id, waiting!.id)));
+    if (_disposed || waiting == null || !waiting.isWaiting) return;
+    _next = Timer(cloudPollInterval, () => _look(() => _cloud.broadcast(org.id, waiting.id)));
   }
 
   void _changed() {

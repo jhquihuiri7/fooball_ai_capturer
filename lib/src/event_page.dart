@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
+import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_card.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
@@ -39,7 +40,7 @@ class EventPage extends StatelessWidget {
     EventKind.volleyball: 'UNO O DOS MÓVILES · SIN GRÁFICOS POR AHORA',
   };
 
-  void _openCamera(NavigatorState nav, EventKind kind, Broadcast? broadcast) => nav.push(
+  void _openCamera(NavigatorState nav, EventKind kind, [Broadcast? broadcast, BroadcastDesk? desk]) => nav.push(
     MaterialPageRoute<void>(
       builder: (_) => RolePage(
         api: api,
@@ -47,6 +48,7 @@ class EventPage extends StatelessWidget {
         clockS: clockS,
         eventKind: kind,
         broadcast: broadcast,
+        replaceServer: broadcast == null ? null : () => desk!.replaceServer(broadcast.id),
       ),
     ),
   );
@@ -54,16 +56,17 @@ class EventPage extends StatelessWidget {
   /// Con una organización se prepara la transmisión en la nube; si no, se va a la cámara (A-03).
   void _open(BuildContext context, EventKind kind, CloudSession? session) {
     final NavigatorState nav = Navigator.of(context);
-    if (session == null || session.step != CloudStep.ready) return _openCamera(nav, kind, null);
+    if (session == null || session.step != CloudStep.ready) return _openCamera(nav, kind);
+    final BroadcastDesk desk = session.desk!;
     nav.push(
       MaterialPageRoute<void>(
         builder: (_) => BroadcastPage(
           cloud: session.cloud,
           org: session.org!,
-          desk: session.desk!,
+          desk: desk,
           kind: kind,
           api: api ?? CaptureHostApi(),
-          openCamera: (EventKind kind, Broadcast? broadcast) => _openCamera(nav, kind, broadcast),
+          openCamera: (EventKind kind, Broadcast? broadcast) => _openCamera(nav, kind, broadcast, desk),
           clockS: clockS ?? wallClockS,
         ),
       ),

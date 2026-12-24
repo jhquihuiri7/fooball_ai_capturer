@@ -9,6 +9,7 @@ import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/channels_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_action.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart';
+import 'package:football_ai_capture/src/cloud/server_lost_card.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
@@ -158,20 +159,27 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
   }
 
   List<Widget> _running(Broadcast broadcast) => <Widget>[
-    if (broadcast.state == BroadcastState.preparing) ...<Widget>[
+    if (broadcast.isWaiting) ...<Widget>[
       const LinearProgressIndicator(color: ZeroColors.accent, backgroundColor: ZeroColors.surface),
       const SizedBox(height: 20),
-      const CloudText('Encendiendo tu servidor. Suele tardar unos dos minutos: mientras tanto, monta el trípode.'),
+      CloudText(
+        broadcast.isReady
+            ? 'Encendiendo otro servidor. Suele tardar unos dos minutos, y los iPhone y los canales vuelven solos.'
+            : 'Encendiendo tu servidor. Suele tardar unos dos minutos: mientras tanto, monta el trípode.',
+      ),
       const SizedBox(height: 10),
-    ] else if (broadcast.isReady) ...<Widget>[
+    ] else if (broadcast.server == BroadcastServer.silent)
+      ServerLostCard(replace: () => widget.desk.replaceServer(broadcast.id))
+    else if (broadcast.isReady)
       const CloudText('Tu servidor está listo. Abre la cámara y pulsa EMITIR cuando quieras salir al aire.'),
+    if (broadcast.isReady) ...<Widget>[
       const SizedBox(height: 20),
       ZeroButton.primary(
         label: busy ? 'Un momento…' : 'Abrir la cámara',
         onPressed: busy ? null : () => _open(broadcast),
         height: ZeroMetrics.primaryHeight,
       ),
-    ] else ...<Widget>[
+    ] else if (!broadcast.isWaiting) ...<Widget>[
       const CloudText('No se pudo encender el servidor. No cuenta como partido.'),
       const SizedBox(height: 20),
       ZeroButton.primary(

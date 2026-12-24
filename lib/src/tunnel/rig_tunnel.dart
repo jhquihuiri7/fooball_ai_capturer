@@ -53,6 +53,7 @@ class RigTunnel extends ChangeNotifier {
     this.adPacks,
     this.connect,
     this.retryUnit = const Duration(seconds: 1),
+    this.lostAfter = serverLostAfter,
   }) {
     host.addListener(update);
     _tick = Timer.periodic(tunnelTelemetryInterval, (_) => _onTick());
@@ -89,6 +90,7 @@ class RigTunnel extends ChangeNotifier {
   final AdPackDownloader? adPacks;
   final TunnelConnect? connect;
   final Duration retryUnit;
+  final Duration lostAfter;
 
   /// Para el esclavo, que no tiene motor del partido.
   final String _slaveBoot = <String>[
@@ -106,6 +108,7 @@ class RigTunnel extends ChangeNotifier {
   /// Sin QR Soporte guardado no hay a quién llamar.
   bool _unpaired = false;
 
+  int? _downSinceMs;
   int? _linkDownSinceMs;
   int? _masterLostSinceMs;
   bool _toldLost = false;
@@ -136,6 +139,12 @@ class RigTunnel extends ChangeNotifier {
         hub != null &&
         ahora - hub >= masterLostHubSays.inMilliseconds;
   }
+
+  /// Quien dirige lleva un rato sin túnel. Puede ser el servidor, o el internet de este iPhone.
+  bool get serverLost =>
+      _target?.role == TunnelSender.master &&
+      _downSinceMs != null &&
+      _clock.elapsedMilliseconds - _downSinceMs! >= lostAfter.inMilliseconds;
 
   /// La fila «Servidor» de la pantalla; null si no hay nada que contar.
   (String, ZeroTone)? get reading {
@@ -289,6 +298,9 @@ class RigTunnel extends ChangeNotifier {
 
   void _onPhase() {
     final bool arriba = _tunnel?.isUp ?? false;
+    // Si no deja entrar, contesta: otro servidor no arregla eso.
+    final bool contesta = arriba || _tunnel?.phase == TunnelPhase.rejected;
+    _downSinceMs = contesta ? null : _downSinceMs ?? _clock.elapsedMilliseconds;
     if (!arriba) {
       _masterLostSinceMs = null;
       // Sin oír al servidor no se sabe cómo van: no se enseña un «Al aire» viejo.
@@ -398,6 +410,7 @@ class RigTunnel extends ChangeNotifier {
     final VpsTunnel? t = _tunnel;
     _tunnel = null;
     _unpaired = false;
+    _downSinceMs = null;
     _masterLostSinceMs = null;
     if (t != null) {
       host
