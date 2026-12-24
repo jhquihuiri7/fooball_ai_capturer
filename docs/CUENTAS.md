@@ -26,7 +26,8 @@ compila y transmite igual, pero sin pantalla de inicio de sesión.
 
 - Para emitir por la nube hacen falta la cuenta y una organización. Quien lo exige es Zero Nube; la app dice qué
   falta en la tarjeta del inicio. Sin cuenta solo se graba en el iPhone.
-- A una organización se entra con el enlace de una invitación. Quien tiene permiso de Zero puede crear la suya.
+- Cada cuenta crea su organización desde la app, sin que nadie le dé permiso: una por cuenta, con el correo confirmado.
+  A la de otro se entra con el enlace de una invitación.
 - La app abre sin internet con la última organización que se eligió en ese iPhone.
 - Borrar la cuenta borra antes lo que la nube guarda de esa persona. Si la nube no puede, no se borra nada.
 - La dirección de la nube está en `ios/Flutter/*.xcconfig`, en `ZERO_NUBE_HOST`. **Hoy es la de ensayo:** antes del

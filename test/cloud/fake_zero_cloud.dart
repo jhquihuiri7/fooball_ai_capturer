@@ -38,6 +38,9 @@ class FakeZeroCloud implements ZeroCloud {
   @override
   Future<Org> createOrg(String name) => _do('crear $name', () => Org(id: 'c3', name: name, isOwner: true));
   @override
+  Future<Org> renameOrg(String org, String name) =>
+      _do('renombrar $org $name', () => Org(id: org, name: name, isOwner: true));
+  @override
   Future<void> forgetMe() => _do('olvidar', () {});
 
   /// El logo de cada organización.

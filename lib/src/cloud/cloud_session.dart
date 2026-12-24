@@ -25,7 +25,7 @@ enum CloudStep {
   /// La nube no contestó y no hay nada guardado. [CloudSession.failure] dice por qué.
   failed,
 
-  /// Con cuenta y sin organización: le falta una invitación.
+  /// Con cuenta y sin organización: le falta crear la suya, o entrar en la de otro.
   noOrg,
   ready,
 }
@@ -112,14 +112,18 @@ class CloudSession extends ChangeNotifier {
 
   Future<void> setLogo(Org org, List<int>? png) async => _branded(org, await cloud.setLogo(org.id, png));
 
-  void _branded(Org org, OrgBrand brand) {
-    final Org painted = org.withBrand(brand);
-    _orgs = <Org>[for (final Org o in orgs) o.id == org.id ? painted : o];
+  void _branded(Org org, OrgBrand brand) => _changedOrg(org.withBrand(brand));
+
+  /// Le cambia el nombre a [org]. Solo el dueño.
+  Future<void> rename(Org org, String name) async => _changedOrg(await cloud.renameOrg(org.id, name));
+
+  void _changedOrg(Org org) {
+    _orgs = <Org>[for (final Org o in orgs) o.id == org.id ? org : o];
     // Mientras se guardaba pudo elegir otra.
-    if (_org?.id == org.id) _use(painted);
+    if (_org?.id == org.id) _use(org);
   }
 
-  /// Otro correo para confirmar la dirección: la nube no acepta invitaciones sin eso.
+  /// Otro correo para confirmar la dirección: sin eso, la nube no deja crear una organización ni entrar en otra.
   Future<void> sendEmailAgain() async {
     try {
       await account.sendEmailVerification();

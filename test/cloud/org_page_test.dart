@@ -36,7 +36,9 @@ void main() {
     ) async {
       final FakeZeroCloud cloud = FakeZeroCloud();
       await abrirApp(tester, conAna(), cloud, size: size);
-      await tester.tap(find.text('Te falta tu organización'));
+      await tester.tap(find.text('Crea tu organización'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Me invitaron a una'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Entrar con la invitación'));
       await tester.pumpAndSettle();
@@ -55,11 +57,11 @@ void main() {
     final FakeAccountService account = conAna();
     final FakeZeroCloud cloud = FakeZeroCloud();
     await abrirApp(tester, account, cloud);
-    await tester.tap(find.text('Te falta tu organización'));
+    await tester.tap(find.text('Crea tu organización'));
     await tester.pumpAndSettle();
     cloud.fail = const CloudFailure('email_not_verified', 'Confirma tu correo antes de seguir.');
-    await tester.enterText(find.byType(TextField), 'enlace');
-    await tester.tap(find.text('Entrar con la invitación'));
+    await tester.enterText(find.byType(TextField), 'Mi canal');
+    await tester.tap(find.text('Crear'));
     await tester.pumpAndSettle();
     expect(find.text('Confirma tu correo antes de seguir.'), findsOneWidget);
 
@@ -69,24 +71,44 @@ void main() {
     expect(find.textContaining('Te lo enviamos'), findsOneWidget);
   });
 
-  testWidgets('crear la organización, y lo que diga la nube si no puede', (WidgetTester tester) async {
+  testWidgets('lo primero es crear la suya, y se dice lo que diga la nube si no puede', (WidgetTester tester) async {
     final FakeZeroCloud cloud = FakeZeroCloud();
     await abrirApp(tester, conAna(), cloud);
-    await tester.tap(find.text('Te falta tu organización'));
+    await tester.tap(find.text('Crea tu organización'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Crear una organización'));
-    await tester.pumpAndSettle();
+    expect(find.textContaining('permiso'), findsNothing, reason: 'nadie tiene que darlo');
     await tester.enterText(find.byType(TextField), 'Mi canal');
-    cloud.fail = const CloudFailure('pilot_only', 'Zero está en piloto.');
+    cloud.fail = const CloudFailure('one_per_account', 'Con esta cuenta ya creaste la tuya.');
     await tester.tap(find.text('Crear'));
     await tester.pumpAndSettle();
-    expect(find.text('Zero está en piloto.'), findsOneWidget);
+    expect(find.text('Con esta cuenta ya creaste la tuya.'), findsOneWidget);
 
     cloud.fail = null;
     await tester.tap(find.text('Crear'));
     await tester.pumpAndSettle();
     expect(find.text('Mi canal'), findsOneWidget);
     expect(find.text('Dueño'), findsOneWidget);
+  });
+
+  testWidgets('el dueño le cambia el nombre, y se ve al momento', (WidgetTester tester) async {
+    final FakeZeroCloud cloud = FakeZeroCloud(<Org>[FakeZeroCloud.liga]);
+    await abrirApp(tester, conAna(), cloud);
+    await tester.tap(find.text('Liga Barrial'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Nombre'));
+    await tester.tap(find.text('Nombre'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Liga Barrial'), findsOneWidget, reason: 'parte del que tiene');
+
+    await tester.enterText(find.byType(TextField), 'Liga del Sur');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(cloud.calls.last, 'renombrar a1 Liga del Sur');
+    expect(find.text('Liga del Sur'), findsOneWidget);
+    expect(find.text('Canales'), findsOneWidget, reason: 'vuelve a la lista');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Liga del Sur'), findsOneWidget);
   });
 
   testWidgets('con varias se elige con cuál se transmite', (WidgetTester tester) async {
@@ -98,6 +120,7 @@ void main() {
     await tester.tap(find.text('Club Norte · Operador'));
     await tester.pumpAndSettle();
     expect(find.text('Marca'), findsNothing, reason: 'la cambia el dueño');
+    expect(find.text('Nombre'), findsNothing, reason: 'también');
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Club Norte'), findsOneWidget);

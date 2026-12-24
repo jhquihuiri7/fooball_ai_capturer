@@ -12,6 +12,20 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-01 — crear la organización, sin invitación · 🚧 falta en los iPhone
+
+Jhonatan decidió que nadie tenga que pedir permiso para empezar, tampoco durante el piloto (PR #40 y #41 de `zero_nube`).
+
+- **Lo primero es crear la suya.** La tarjeta del inicio dice «Crea tu organización» y abre el nombre directamente. Entrar en
+  la de otro queda detrás de «Me invitaron a una».
+- **El dueño le cambia el nombre** desde su organización, en «Nombre»: cada cuenta crea una, y un error al escribirlo no puede
+  quedarse para siempre.
+- La 201 también puede crearla, porque la regla está en la nube. Solo su texto sigue hablando del permiso.
+
+**Comprobado:** en GitHub. **Sin probar** en un iPhone.
+
+**Siguiente paso:** entra en la próxima versión, con lo que salga de las pruebas de la 201.
+
 ## 2026-12-24 · P-04 — las pruebas de Dart ya no gastan un Mac · ✅ en GitHub
 
 Con el repo público da igual. Con el repo privado, GitHub cobra el minuto de Mac a 0,062 USD y el de Linux a 0,006, y las
