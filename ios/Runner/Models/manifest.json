@@ -1,5 +1,78 @@
 {
-  "models": {},
+  "models": {
+    "players-centernet-mnv4": {
+      "box_format": "heatmap_stride",
+      "classes": [
+        "goalkeeper",
+        "player",
+        "referee"
+      ],
+      "file": "players-centernet-mnv4.mlpackage",
+      "heatmap_stride": 4,
+      "input": {
+        "color": "RGB",
+        "frames": 1,
+        "layout": "NCHW",
+        "mean": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "name": "image",
+        "region": "playable_band",
+        "scale": 255.0,
+        "shape": [
+          1,
+          3,
+          576,
+          1920
+        ],
+        "std": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "min_ios": 18,
+      "outputs": [
+        {
+          "meaning": "heatmap",
+          "name": "heatmap",
+          "shape": [
+            1,
+            3,
+            144,
+            480
+          ]
+        },
+        {
+          "meaning": "size",
+          "name": "size",
+          "shape": [
+            1,
+            2,
+            144,
+            480
+          ]
+        },
+        {
+          "meaning": "offset",
+          "name": "offset",
+          "shape": [
+            1,
+            2,
+            144,
+            480
+          ]
+        }
+      ],
+      "postprocess": "heatmap",
+      "precision": "fp16",
+      "sha256": "452c1af97208aa9687fc71563ba238ed6e4897b7f715e0c253eea9b8c567a45b",
+      "task": "detection",
+      "version": "0.1.0"
+    }
+  },
   "schema": 1,
   "warning": "NO EDITAR: generado por tools/export_model_manifest.py del repo football-ai desde models/registry.yaml. Se regenera alli y se vuelve a sincronizar."
 }

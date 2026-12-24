@@ -56,9 +56,8 @@ mayor que el último.
 
 ## Lo que conviene saber
 
-- **El detector de jugadores todavía no va dentro de la app.** Se copia a cada iPhone por cable, y los
-  que ya lo tienen lo conservan al actualizar. En un iPhone nuevo Zero transmite, pero la cámara no
-  sigue el juego.
+- **El detector de jugadores va dentro de la app** desde la versión 201 (IOS-134): también en un iPhone nuevo
+  la cámara sigue el juego. El que se copiaba por cable ya no se usa.
 - **Cada versión le llega sola a todo el grupo** y sustituye a la que tenga. Si un iPhone se usa para
   transmitir partidos de verdad, apaga en él las actualizaciones automáticas de Zero, dentro de TestFlight.
 - **Desde abril de 2027 Apple solo acepta apps hechas con el SDK de iOS 27.** Ya se compila con él: Xcode

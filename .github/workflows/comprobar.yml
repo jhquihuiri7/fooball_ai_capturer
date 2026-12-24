@@ -34,8 +34,9 @@ jobs:
       - name: Pruebas
         if: ${{ !cancelled() }}
         # Sin las imágenes de referencia: se hicieron en otra máquina y el texto se dibuja
-        # distinto en cada una (docs/PROGRESS.md). Se comprueban donde se generaron.
-        run: flutter test --reporter failures-only --name '^(?!.*(dorado propio|dorados de imagen))'
+        # distinto en cada una (docs/PROGRESS.md). Se comprueban donde se generaron. Tampoco la
+        # que mide milisegundos: la máquina de GitHub a veces va al doble de lenta.
+        run: flutter test --reporter failures-only --name '^(?!.*(dorado propio|dorados de imagen|se pinta en))'
       - name: Dibujar las pantallas de la cuenta
         if: ${{ !cancelled() }}
         run: flutter test --update-goldens tools/capturas_cuentas_test.dart
