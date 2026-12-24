@@ -27,7 +27,8 @@ jobs:
       - name: Pigeon al día
         run: |
           dart run pigeon --input pigeons/capture_api.dart
-          git diff --exit-code -- lib/src/generated ios/Runner/CaptureApi.g.swift
+          dart run pigeon --input pigeons/rig_api.dart
+          git diff --exit-code -- lib/src/generated ios/Runner/CaptureApi.g.swift ios/Runner/RigApi.g.swift
       - name: Analizar
         if: ${{ !cancelled() }}
         run: flutter analyze

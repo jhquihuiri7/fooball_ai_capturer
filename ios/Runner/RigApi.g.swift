@@ -543,6 +543,11 @@ protocol RigHostApi {
   func stopProgram() throws
   /// Cómo va. Con `running` a false si no hay pasada.
   func programStatus() throws -> ProgramStatus
+  /// Cuánto sube este iPhone al servidor del programa, antes de emitir (A-04): unos ocho
+  /// segundos y hasta 5 MB. Devuelve en JSON `{"confirmed_bps", "steps_passed", "resent",
+  /// "rtt_ms"}`, con los tramos de tres que pasó; `{"error"}` con `unreachable`, `rejected` o
+  /// `broken`; o `{}` si no hay servidor, si ya se emite o si EMITIR la cortó.
+  func measureUplink(resolution: ProgramResolution) async throws -> String
   /// Lanza un banco por nombre (IOS-08) y devuelve la ruta del informe JSON que dejó
   /// en Documents/bench/. `paramsJson` son los parámetros del banco, tal cual se
   /// guardan en el informe; `{}` si no hay.
@@ -656,6 +661,27 @@ class RigHostApiSetup {
       }
     } else {
       programStatusChannel.setMessageHandler(nil)
+    }
+    /// Cuánto sube este iPhone al servidor del programa, antes de emitir (A-04): unos ocho
+    /// segundos y hasta 5 MB. Devuelve en JSON `{"confirmed_bps", "steps_passed", "resent",
+    /// "rtt_ms"}`, con los tramos de tres que pasó; `{"error"}` con `unreachable`, `rejected` o
+    /// `broken`; o `{}` si no hay servidor, si ya se emite o si EMITIR la cortó.
+    let measureUplinkChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.RigHostApi.measureUplink\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      measureUplinkChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let resolutionArg = args[0] as! ProgramResolution
+        Task { @MainActor in
+          do {
+            let result = try await api.measureUplink(resolution: resolutionArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      measureUplinkChannel.setMessageHandler(nil)
     }
     /// Lanza un banco por nombre (IOS-08) y devuelve la ruta del informe JSON que dejó
     /// en Documents/bench/. `paramsJson` son los parámetros del banco, tal cual se
