@@ -110,4 +110,24 @@ void main() {
     expect(api.vpsPairing, isEmpty);
     expect(find.text('Nueva transmisión'), findsOneWidget);
   });
+
+  testWidgets('si el servidor no enciende, o la nube no quiere, se dice', (WidgetTester tester) async {
+    final FakeZeroCloud cloud = await abrir(tester, matches: <Broadcast>[partido(BroadcastState.preparing)]);
+    cloud.move('rig-01', BroadcastState.failed);
+    await tester.pump(cloudPollInterval);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No se pudo encender el servidor'), findsOneWidget);
+    cloud.failOn['preparar'] = const CloudFailure('month_used', 'Este mes ya se usaron los 4 partidos.');
+    await tocar(tester, 'Probar otra vez');
+    expect(find.text('Este mes ya se usaron los 4 partidos.'), findsOneWidget);
+  });
+
+  testWidgets('un acceso que no vale no abre la cámara', (WidgetTester tester) async {
+    final FakeZeroCloud cloud = await abrir(tester, matches: <Broadcast>[partido(BroadcastState.ready)]);
+    cloud.accessText = '{"v":2}';
+    await tocar(tester, 'Abrir la cámara');
+    expect(find.textContaining('No pudimos guardar el acceso'), findsOneWidget);
+    expect(api.vpsPairing, isEmpty);
+    expect(abiertas, isEmpty);
+  });
 }

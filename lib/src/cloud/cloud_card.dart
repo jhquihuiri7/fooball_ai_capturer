@@ -6,12 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:football_ai_capture/src/cloud/cloud_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
 import 'package:football_ai_capture/src/cloud/org_page.dart';
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
+import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 
 class CloudCard extends StatelessWidget {
-  const CloudCard({required this.session, required this.onSignIn, super.key});
+  const CloudCard({required this.session, required this.onSignIn, required this.onBroadcast, super.key});
 
   final CloudSession session;
   final VoidCallback onSignIn;
+
+  /// Vuelve a la transmisión en marcha.
+  final ValueChanged<Broadcast> onBroadcast;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +30,18 @@ class CloudCard extends StatelessWidget {
         CloudStep.loading => CloudTile('Tu organización', 'Un momento…', null),
         CloudStep.failed => CloudTile('No pudimos ver tu organización', session.failure!.message, session.refresh),
         CloudStep.noOrg => CloudTile('Te falta tu organización', 'Pega la invitación que te mandaron.', openOrg),
-        CloudStep.ready => CloudTile(session.org!.name, session.org!.role, openOrg),
+        CloudStep.ready => ListenableBuilder(
+          listenable: session.desk!,
+          builder: (BuildContext context, Widget? _) => Column(
+            children: <Widget>[
+              CloudTile(session.org!.name, session.org!.role, openOrg),
+              if (session.desk!.current case final Broadcast running) ...<Widget>[
+                const SizedBox(height: ZeroMetrics.cardGap),
+                CloudTile(running.plan.title, running.state.label, () => onBroadcast(running)),
+              ],
+            ],
+          ),
+        ),
       },
     );
   }

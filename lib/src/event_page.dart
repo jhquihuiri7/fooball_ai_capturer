@@ -9,8 +9,10 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
+import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_card.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Broadcast;
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/mando_page.dart' show PanelControlFactory;
@@ -19,6 +21,7 @@ import 'package:football_ai_capture/src/theme/zero_colors.dart';
 import 'package:football_ai_capture/src/theme/zero_mark.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/theme/zero_type.dart';
+import 'package:football_ai_capture/src/vps_pairing.dart' show wallClockS;
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 
 class EventPage extends StatelessWidget {
@@ -36,16 +39,40 @@ class EventPage extends StatelessWidget {
     EventKind.volleyball: 'UNO O DOS MÓVILES · SIN GRÁFICOS POR AHORA',
   };
 
-  void _open(BuildContext context, EventKind kind) {
-    Navigator.of(context).push(
+  void _openCamera(NavigatorState nav, EventKind kind, Broadcast? broadcast) => nav.push(
+    MaterialPageRoute<void>(
+      builder: (_) => RolePage(
+        api: api,
+        mandoControl: mandoControl,
+        clockS: clockS,
+        eventKind: kind,
+        broadcast: broadcast,
+      ),
+    ),
+  );
+
+  /// Con una organización se prepara la transmisión en la nube; si no, se va a la cámara (A-03).
+  void _open(BuildContext context, EventKind kind, CloudSession? session) {
+    final NavigatorState nav = Navigator.of(context);
+    if (session == null || session.step != CloudStep.ready) return _openCamera(nav, kind, null);
+    nav.push(
       MaterialPageRoute<void>(
-        builder: (_) => RolePage(api: api, mandoControl: mandoControl, clockS: clockS, eventKind: kind),
+        builder: (_) => BroadcastPage(
+          cloud: session.cloud,
+          org: session.org!,
+          desk: session.desk!,
+          kind: kind,
+          api: api ?? CaptureHostApi(),
+          openCamera: (EventKind kind, Broadcast? broadcast) => _openCamera(nav, kind, broadcast),
+          clockS: clockS ?? wallClockS,
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final AccountScope? scope = AccountScope.maybeOf(context);
     return Scaffold(
       body: SafeArea(
         minimum: const EdgeInsets.only(bottom: 34),
@@ -74,17 +101,21 @@ class EventPage extends StatelessWidget {
                               height: 1.0,
                             ),
                           ),
-                          if (AccountScope.maybeOf(context) case final AccountScope account)
+                          if (scope != null)
                             IconButton(
-                              onPressed: account.open,
+                              onPressed: scope.open,
                               tooltip: 'Tu cuenta',
                               icon: const Icon(Icons.person_outline, color: ZeroColors.ink),
                             ),
                         ],
                       ),
                     ),
-                    if (AccountScope.maybeOf(context) case AccountScope(:final CloudSession cloud, :final open)) ...[
-                      CloudCard(session: cloud, onSignIn: open),
+                    if (scope?.cloud case final CloudSession session) ...<Widget>[
+                      CloudCard(
+                        session: session,
+                        onSignIn: scope!.open,
+                        onBroadcast: (Broadcast b) => _open(context, b.plan.kind, session),
+                      ),
                       const SizedBox(height: 26),
                     ],
                     Text(
@@ -113,7 +144,7 @@ class EventPage extends StatelessWidget {
                       _EventBlock(
                         label: kind.label.toUpperCase(),
                         note: notes[kind]!,
-                        onTap: () => _open(context, kind),
+                        onTap: () => _open(context, kind, scope?.cloud),
                       ),
                     ],
                     const Spacer(),

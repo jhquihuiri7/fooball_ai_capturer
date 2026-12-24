@@ -20,6 +20,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:football_ai_capture/src/capture_session.dart';
+import 'package:football_ai_capture/src/cloud/cloud_page.dart' show CloudTile;
+import 'package:football_ai_capture/src/cloud/zero_cloud.dart' show Broadcast;
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
@@ -40,7 +42,18 @@ import 'package:football_ai_capture/src/zero_shell.dart';
 enum _ServerOrigin { none, saved, bonjour, typed, scanned }
 
 class RolePage extends StatefulWidget {
-  const RolePage({this.api, this.mandoControl, this.clockS, this.eventKind = EventKind.football, super.key});
+  const RolePage({
+    this.api,
+    this.mandoControl,
+    this.clockS,
+    this.eventKind = EventKind.football,
+    this.broadcast,
+    super.key,
+  });
+
+  /// La transmisión de la nube, con su acceso ya guardado en este iPhone (A-03). Con ella sobran el
+  /// servidor del pod y el QR Soporte, y el enlace lo decide cuántos iPhone lleva.
+  final Broadcast? broadcast;
 
   /// Lo que se va a transmitir (ADR 0031): el fútbol enseña todo; los demás, una cámara.
   final EventKind eventKind;
@@ -123,16 +136,18 @@ class _RolePageState extends State<RolePage> {
   bool _enrollFailed = false;
 
   /// El fútbol y el vóley van con el soporte (uno o dos móviles); el espectáculo, con una cámara.
-  bool get _rig => widget.eventKind.usesRig;
+  bool get _rig => widget.eventKind.usesRig && widget.broadcast?.plan.cameras != 1;
 
   @override
   void initState() {
     super.initState();
     // El servidor del pod (y su búsqueda por Bonjour) es de los dos móviles del soporte.
     if (_rig) {
-      unawaited(_loadServer());
+      if (widget.broadcast == null) unawaited(_loadServer());
       unawaited(_loadEnrolled());
     }
+    // Con la nube, el Multipeer del pod no sirve: no compone el programa.
+    if (widget.broadcast != null) _linkMode = LinkMode.aware;
     unawaited(_loadPreference());
     unawaited(_loadVps());
   }
@@ -255,7 +270,9 @@ class _RolePageState extends State<RolePage> {
       }
       final String? enlace = prefs.getString(linkModeKey);
       final LinkMode? modo = LinkMode.values.where((LinkMode m) => m.name == enlace).firstOrNull;
-      if (modo != null && mounted) {
+      final bool vale =
+          widget.broadcast == null || (modo != LinkMode.multipeer && modo != LinkMode.single);
+      if (modo != null && vale && mounted) {
         setState(() => _linkMode = modo);
       }
       final String? resolucion = prefs.getString(singleResolutionKey);
@@ -668,17 +685,19 @@ class _RolePageState extends State<RolePage> {
                       ),
                     ),
                     const SizedBox(height: 26),
-                    _ServerCard(
-                      controller: _server,
-                      searching: _searching,
-                      note: _serverNote,
-                      protocol: _protocol,
-                      onChanged: _onTyped,
-                      onFind: () => unawaited(_discoverServer()),
-                      onScan: () => unawaited(_scanServer()),
-                      onProtocol: _setProtocol,
-                    ),
-                    const SizedBox(height: ZeroMetrics.innerGap),
+                    if (widget.broadcast == null) ...<Widget>[
+                      _ServerCard(
+                        controller: _server,
+                        searching: _searching,
+                        note: _serverNote,
+                        protocol: _protocol,
+                        onChanged: _onTyped,
+                        onFind: () => unawaited(_discoverServer()),
+                        onScan: () => unawaited(_scanServer()),
+                        onProtocol: _setProtocol,
+                      ),
+                      const SizedBox(height: ZeroMetrics.innerGap),
+                    ],
                     _StandaloneRow(
                       value: _directs,
                       onChanged: () => unawaited(_toggleDirects()),
@@ -687,14 +706,17 @@ class _RolePageState extends State<RolePage> {
                       danger: false,
                     ),
                     const SizedBox(height: ZeroMetrics.innerGap),
-                    _StandaloneRow(
-                      value: _standalone,
-                      onChanged: () => setState(() => _standalone = !_standalone),
-                    ),
-                    const SizedBox(height: ZeroMetrics.innerGap),
+                    if (widget.broadcast == null) ...<Widget>[
+                      _StandaloneRow(
+                        value: _standalone,
+                        onChanged: () => setState(() => _standalone = !_standalone),
+                      ),
+                      const SizedBox(height: ZeroMetrics.innerGap),
+                    ],
                     // IOS-58: el enlace decide qué hace EMITIR. Va junto a lo que la
                     // arquitectura B necesita: emparejar sin cable y el VPS.
                     _LinkCard(
+                      cloud: widget.broadcast != null,
                       mode: _linkMode,
                       onMode: (LinkMode m) => unawaited(_setLinkMode(m)),
                       resolution: _resolution,
@@ -769,13 +791,7 @@ class _RolePageState extends State<RolePage> {
                     // El VPS, después del otro emparejado: se hace una vez por soporte y el
                     // QR se renueva cada 12 h (IOS-68).
                     const SizedBox(height: ZeroMetrics.innerGap),
-                    _VpsCard(
-                      pairing: _vps,
-                      nowS: _nowS(),
-                      problem: _vpsProblem,
-                      onScan: () => unawaited(_scanVps()),
-                      onUnpair: () => unawaited(_unpairVps()),
-                    ),
+                    _accessCard(),
                     const Spacer(),
                     const SizedBox(height: 20),
                     ZeroButton.primary(
@@ -792,7 +808,7 @@ class _RolePageState extends State<RolePage> {
                     const SizedBox(height: 10),
                     // Aparte de los dos lados: este móvil no va en el soporte y no abre la
                     // cámara. Lleva el marcador del panel desde la banda: es del fútbol.
-                    if (widget.eventKind.isFootball)
+                    if (widget.eventKind.isFootball && widget.broadcast == null)
                       ZeroButton.secondary(
                         label: 'Solo mando, sin cámara',
                         onPressed: () => unawaited(_openMando()),
@@ -823,11 +839,28 @@ class _RolePageState extends State<RolePage> {
 }
 
 extension on _RolePageState {
+  /// A dónde sale el programa: la transmisión de la nube, o el VPS del QR Soporte.
+  Widget _accessCard() => switch (widget.broadcast) {
+    final Broadcast broadcast => CloudTile(broadcast.plan.title, 'Sale por su servidor de Zero.', null),
+    null => _VpsCard(
+      pairing: _vps,
+      nowS: _nowS(),
+      problem: _vpsProblem,
+      onScan: () => unawaited(_scanVps()),
+      onUnpair: () => unawaited(_unpairVps()),
+    ),
+  };
+
   /// La pantalla del espectáculo (ADR 0031): una cámara, sin lado ni pareja. Solo la calidad y
   /// el VPS, que es a donde sale el programa.
   Widget _buildOneCamera(BuildContext context) {
-    const String nota = 'Este móvil emite solo, con EN VIVO. Los rótulos, las franjas y los vídeos '
-        'se sacan desde el mando web: el QR «Mando» de la pantalla de captura.';
+    final String nota = switch (widget.eventKind) {
+      EventKind.show =>
+        'Este móvil emite solo, con EN VIVO. Los rótulos, las franjas y los vídeos '
+            'se sacan desde el mando web: el QR «Mando» de la pantalla de captura.',
+      EventKind.football => 'Este iPhone emite solo. El marcador se lleva en la pestaña Partido.',
+      EventKind.volleyball => 'Este iPhone emite solo, sin gráficos por ahora.',
+    };
     return Scaffold(
       body: SafeArea(
         minimum: const EdgeInsets.only(bottom: 34),
@@ -870,13 +903,7 @@ extension on _RolePageState {
                       onZoom: (double z) => unawaited(_setZoom(z)),
                     ),
                     const SizedBox(height: ZeroMetrics.innerGap),
-                    _VpsCard(
-                      pairing: _vps,
-                      nowS: _nowS(),
-                      problem: _vpsProblem,
-                      onScan: () => unawaited(_scanVps()),
-                      onUnpair: () => unawaited(_unpairVps()),
-                    ),
+                    _accessCard(),
                     const Spacer(),
                     const SizedBox(height: 20),
                     ZeroButton.primary(
@@ -1250,6 +1277,7 @@ class _ServerCard extends StatelessWidget {
 /// arquitectura B con este móvil solo, sin enlace, cuando no hay forma de enlazar.
 class _LinkCard extends StatelessWidget {
   const _LinkCard({
+    required this.cloud,
     required this.mode,
     required this.onMode,
     required this.resolution,
@@ -1259,6 +1287,8 @@ class _LinkCard extends StatelessWidget {
     required this.onZoom,
   });
 
+  /// Con la nube siempre son dos iPhone y el programa sale por su servidor: ni pod ni una cámara.
+  final bool cloud;
   final LinkMode mode;
   final ValueChanged<LinkMode> onMode;
 
@@ -1308,24 +1338,26 @@ class _LinkCard extends StatelessWidget {
           const ZeroSectionHeader('Enlace y emisión'),
           Row(
             children: <Widget>[
-              for (final (LinkMode m, String label) in _choices) ...<Widget>[
-                if (m != _choices.first.$1) const SizedBox(width: 8),
+              for (final (LinkMode m, String label) in _choices.skip(cloud ? 1 : 0)) ...<Widget>[
+                if (m != _choices[cloud ? 1 : 0].$1) const SizedBox(width: 8),
                 // ZeroPill ya se expande en la fila.
                 ZeroPill(label: label, selected: mode == m, onTap: () => onMode(m)),
               ],
             ],
           ),
           // Aparte y a lo ancho: no es un enlace más, es no tener ninguno.
-          const SizedBox(height: 8),
-          Row(
-            children: <Widget>[
-              ZeroPill(
-                label: 'Una cámara (sin pareja)',
-                selected: mode == LinkMode.single,
-                onTap: () => onMode(LinkMode.single),
-              ),
-            ],
-          ),
+          if (!cloud) ...<Widget>[
+            const SizedBox(height: 8),
+            Row(
+              children: <Widget>[
+                ZeroPill(
+                  label: 'Una cámara (sin pareja)',
+                  selected: mode == LinkMode.single,
+                  onTap: () => onMode(LinkMode.single),
+                ),
+              ],
+            ),
+          ],
           // IOS-99 (ADR 0025): con una cámara, lo único que se elige es la resolución.
           if (mode == LinkMode.single) ...<Widget>[
             const SizedBox(height: 8),
