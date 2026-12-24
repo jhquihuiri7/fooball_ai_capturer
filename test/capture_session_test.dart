@@ -1021,7 +1021,8 @@ void main() {
       await session.toggleRecording();
       expect(enMarcha, isEmpty);
       await session.toggleRecording();
-      expect((enMarcha, rig.running), (<bool>[true], false));
+      expect(enMarcha, <bool>[true]);
+      expect(rig.running, isFalse);
     });
 
     test('«Guardar vídeo» antes de EMITIR solo cambia el ajuste: EMITIR lo lleva al esclavo', () async {
