@@ -159,14 +159,9 @@ void main() {
       (200, <String, Object?>{'running': 0, 'at_once': 1, 'matches': 2, 'matches_per_month': 4, 'hours_per_match': 3}),
     ]);
     final ZeroCloud cliente = nube.client();
-    const BroadcastPlan plan = BroadcastPlan(
-      title: ' Final ',
-      kind: EventKind.volleyball,
-      cameras: 2,
-      channels: <String>['c1'],
-    );
-    final Broadcast borrador = await cliente.createBroadcast('a1', plan);
-    expect(borrador.plan.kind, EventKind.volleyball);
+    const List<String> uno = <String>['c1'];
+    const BroadcastPlan plan = BroadcastPlan(title: ' Final ', kind: EventKind.volleyball, cameras: 2, channels: uno);
+    expect((await cliente.createBroadcast('a1', plan)).plan.kind, EventKind.volleyball);
     expect((await cliente.prepare('a1', 't1')).isRunning, isTrue);
     expect((await cliente.broadcast('a1', 't1')).isReady, isTrue);
     expect(await cliente.access('a1', 't1'), '{"v":1,"rig_id":"t1"}');
