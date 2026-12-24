@@ -5,7 +5,7 @@
 /// cancha, que el compositor nativo desenfoca mientras la tarjeta está fuera (enmienda del
 /// ADR 0027 del 2026-10-16). Comparte capa con la alineación. Lleva el título, la
 /// competición, el icono del campeonato grande en
-/// el centro (el isotipo de Gala Sports si no hay), los dos escudos con sus nombres y el
+/// el centro (el logo de quien transmite si no hay), los dos escudos con sus nombres y el
 /// marcador con las cajas inclinadas. Las medidas salen de OverlaySpec.halftime.
 library;
 
@@ -210,7 +210,7 @@ class HalftimeLayout {
 class HalftimeCardPainter extends CustomPainter {
   HalftimeCardPainter(
     this.state, {
-    required this.isotipo,
+    required this.house,
     this.icon,
     this.crests = const <String, ui.Image>{},
     this.title,
@@ -228,9 +228,11 @@ class HalftimeCardPainter extends CustomPainter {
   final NextMatchCard? next;
 
   final ScoreboardState state;
-  final ui.Image isotipo;
 
-  /// El icono del campeonato; sin él, el isotipo.
+  /// El logo de quien transmite, ya decodificado (`GalaBrand.house()`).
+  final ui.Image house;
+
+  /// El icono del campeonato; sin él, [house].
   final ui.Image? icon;
 
   /// Los escudos de los equipos que los tienen, por lado (ADR 0028).
@@ -252,18 +254,6 @@ class HalftimeCardPainter extends CustomPainter {
     )..layout();
     tp.paint(c, Offset(centred ? at.dx - tp.width / 2 : at.dx, at.dy - tp.height / 2));
     tp.dispose();
-  }
-
-  void _image(Canvas c, ui.Image imagen, Rect caja) {
-    final double escala = math.min(caja.width / imagen.width, caja.height / imagen.height);
-    final Size tam = Size(imagen.width * escala, imagen.height * escala);
-    final Rect destino = Rect.fromCenter(center: caja.center, width: tam.width, height: tam.height);
-    c.drawImageRect(
-      imagen,
-      Rect.fromLTWH(0, 0, imagen.width.toDouble(), imagen.height.toDouble()),
-      destino,
-      Paint()..filterQuality = FilterQuality.high,
-    );
   }
 
   @override
@@ -292,14 +282,14 @@ class HalftimeCardPainter extends CustomPainter {
     }
     _text(c, l, state.competition.toUpperCase(), 'comp', GalaBrand.token('gris-oceanico'), Offset(cx, l.h('comp_y')));
 
-    // ---------------- el icono del campeonato, o el isotipo ----------------
+    // ---------------- el icono del campeonato, o el logo de quien transmite ----------------
     final ui.Image? propio = icon;
     if (propio != null) {
-      _image(c, propio, l.boxes['icon']!);
+      GalaBrand.contain(c, propio, l.boxes['icon']!);
     } else {
       final double ih = l.h('isotipo_h');
-      final double iw = (isotipo.width * ih / isotipo.height).roundToDouble();
-      _image(c, isotipo, Rect.fromCenter(center: l.boxes['icon']!.center, width: iw, height: ih));
+      final double iw = (house.width * ih / house.height).roundToDouble();
+      GalaBrand.contain(c, house, Rect.fromCenter(center: l.boxes['icon']!.center, width: iw, height: ih));
     }
 
     // ---------------- la de entrevistas: quién habla, sin equipos ----------------
@@ -369,11 +359,11 @@ Future<ui.Image> paintHalftimeCard(
   NextMatchCard? next,
   InterviewCard? interview,
 }) async {
-  final ui.Image isotipo = await GalaBrand.isotipo();
+  final ui.Image casa = await GalaBrand.house();
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   HalftimeCardPainter(
     state,
-    isotipo: isotipo,
+    house: casa,
     icon: icon,
     crests: crests,
     title: title,

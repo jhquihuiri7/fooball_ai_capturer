@@ -4,7 +4,7 @@
 /// La cortinilla tapa el corte del directo a la repetición, y el de vuelta. Entran de izquierda a
 /// derecha dos bandas inclinadas a -30° (teal y azul deportivo) y detrás de ellas el azul
 /// profundo, que tapa la pantalla. En el centro, en grande, la esquina de arriba a la derecha:
-/// el icono de la copa y el isotipo de la casa en su chip, con «REPETICIÓN» debajo a la entrada.
+/// el icono de la copa y el logo de la casa en su chip, con «REPETICIÓN» debajo a la entrada.
 /// Se queda tapada (el corte va en el centro) y las bandas siguen y destapan lo nuevo.
 /// [stingerAt] da su punto en cada instante con los tiempos de OverlaySpec.replay.
 ///
@@ -162,15 +162,11 @@ class ReplayLayout {
     return ancho;
   }
 
-  /// El ancho del isotipo a `alto` px, como `brand.isotipo` de Python.
-  int isotipoWidth(int alto) =>
-      math.max(1, pyRound(OverlaySpec.strip['logo_src_w']! * alto / OverlaySpec.strip['logo_src_h']!));
-
   void _measure() {
     final double cx = width / 2;
     final int alto = px(_r('chip_logo_h').toDouble());
     final double pad = r('chip_pad'), hueco = r('chip_gap');
-    final int casaW = isotipoWidth(alto);
+    final int casaW = GalaBrand.houseWidth(alto);
     final double contenido = icon ? alto + hueco + casaW : casaW.toDouble();
     final double cy = r('chip_cy');
     double x = cx - contenido / 2;
@@ -241,14 +237,15 @@ Map<String, Path> stingerBands(int width, int height, Stinger stinger) {
 }
 
 /// Pinta la capa de la repetición sobre `c` (un lienzo de `width × height`): primero el rótulo y
-/// encima la cortinilla. `icon` es el icono del campeonato, si lo hay; `isotipo`, el de la casa.
-void paintReplay(Canvas c, int width, int height, ReplayGraphic g, {required ui.Image isotipo, ui.Image? icon}) {
+/// encima la cortinilla. `icon` es el icono del campeonato, si lo hay; `house`, el de quien
+/// transmite.
+void paintReplay(Canvas c, int width, int height, ReplayGraphic g, {required ui.Image house, ui.Image? icon}) {
   if (g.bug) {
     _paintBug(c, ReplayLayout(width, height, icon: false, title: false));
   }
   final Stinger? st = g.stinger;
   if (st != null) {
-    _paintStinger(c, width, height, st, isotipo: isotipo, icon: icon, title: g.title);
+    _paintStinger(c, width, height, st, house: house, icon: icon, title: g.title);
   }
 }
 
@@ -257,7 +254,7 @@ void _paintStinger(
   int width,
   int height,
   Stinger st, {
-  required ui.Image isotipo,
+  required ui.Image house,
   ui.Image? icon,
   required bool title,
 }) {
@@ -290,21 +287,11 @@ void _paintStinger(
     RRect.fromRectAndRadius(chip, Radius.circular(l.r('chip_radius'))),
     Paint()..color = GalaBrand.token('azul-marino'),
   );
-  void imagen(ui.Image img, Rect caja) {
-    final double e = math.min(caja.width / img.width, caja.height / img.height);
-    c.drawImageRect(
-      img,
-      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-      Rect.fromCenter(center: caja.center, width: img.width * e, height: img.height * e),
-      Paint()..filterQuality = FilterQuality.high,
-    );
-  }
-
   final Rect casa = l.boxes['broadcaster']!;
-  imagen(isotipo, casa);
+  GalaBrand.contain(c, house, casa);
   final Rect? copa = l.boxes['championship'];
   if (copa != null && icon != null) {
-    imagen(icon, copa);
+    GalaBrand.contain(c, icon, copa);
     final double x = (copa.right + casa.left) / 2;
     c.drawLine(
       Offset(x, copa.top),
@@ -368,9 +355,9 @@ void _paintBug(Canvas c, ReplayLayout l) {
 
 /// La capa de la repetición como ui.Image del tamaño del programa.
 Future<ui.Image> paintReplayImage(ReplayGraphic g, int width, int height, {ui.Image? icon}) async {
-  final ui.Image isotipo = await GalaBrand.isotipo();
+  final ui.Image casa = await GalaBrand.house();
   final ui.PictureRecorder recorder = ui.PictureRecorder();
-  paintReplay(Canvas(recorder), width, height, g, isotipo: isotipo, icon: icon);
+  paintReplay(Canvas(recorder), width, height, g, house: casa, icon: icon);
   final ui.Picture picture = recorder.endRecording();
   return picture.toImage(width, height).whenComplete(picture.dispose);
 }

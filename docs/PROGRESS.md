@@ -12,6 +12,19 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-05, segunda parte — el logo de la organización y la marca de Zero · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+- **El logo de quien transmite** va donde iba el de Gala Sports: la esquina, el entretiempo y la repetición. Si la
+  organización no ha puesto el suyo, va el de Zero.
+- **La marca pequeña de Zero** sale debajo de la esquina, a 22 px de alto en 1080p, en el video de un cliente. Si la
+  esquina ya enseña el logo de Zero, no se repite. En Gala Sports no sale.
+- Un logo grande se reduce sin dejar los bordes a dientes.
+- Se comprueba contra ocho dibujos de Python, `marca_*.png`, con un club inventado.
+
+**Comprobado:** `dart` (810 pruebas), `zerokit` y `app` en verde en GitHub. **Sin probar** en un iPhone.
+
+**Queda fuera:** nadie pone todavía otra marca. Falta bajarla de Zero Nube y la pantalla para elegirla.
+
 ## 2026-12-24 · A-05, primera parte — el gráfico con los colores de cada organización · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 El video de un cliente saldría con los colores de Gala Sports. Ahora el gráfico entero se pinta con siete papeles

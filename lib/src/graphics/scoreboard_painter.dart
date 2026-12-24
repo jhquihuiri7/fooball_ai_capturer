@@ -3,8 +3,8 @@
 ///
 /// El marcador es el `Scoreboard` del sistema de diseño arriba a la izquierda (ADR
 /// 0026): una fila de estado (EN VIVO, la competición y el reloj) y debajo la barra
-/// cortada a -30° con escudos, nombres y goles. Arriba a la derecha, el chip de
-/// cámara; abajo, la franja con el isotipo, el claim y el hueco vendible.
+/// cortada a -30° con escudos, nombres y goles. Arriba a la derecha, el logo de
+/// quien transmite; abajo, la franja con su imagen, su texto y el hueco vendible.
 ///
 /// Medir y dibujar salen de la MISMA medición (`ScoreboardLayout`), como en la
 /// referencia: dos aritméticas divergirían al primer retoque. Las medidas vienen de
@@ -252,7 +252,7 @@ class ScoreboardLayout {
     final double derecha = width - sb('margin') - pad;
     double izquierda = derecha;
     if (shown.contains('broadcaster')) {
-      final int casaW = math.max(1, pyRound(_st('logo_src_w') * alto / _st('logo_src_h')));
+      final int casaW = GalaBrand.houseWidth(alto);
       boxes['broadcaster'] = Rect.fromLTRB(derecha - casaW, yEstado + pad, derecha, yEstado + pad + alto);
       izquierda = derecha - casaW;
     }
@@ -263,6 +263,13 @@ class ScoreboardLayout {
     }
     if (izquierda < derecha) {
       boxes['corner'] = Rect.fromLTRB(izquierda - pad, yEstado, width - sb('margin'), yEstado + alto + 2 * pad);
+    }
+    // La marca pequeña de Zero, en el video de un cliente: debajo de la esquina, o en su sitio.
+    if (GalaBrand.needsZeroMark(houseShown: shown.contains('broadcaster'))) {
+      final int zeroH = px(_sb('zero_mark_h').toDouble());
+      final double arriba = (boxes['corner']?.bottom ?? yEstado - sb('zero_mark_gap')) + sb('zero_mark_gap');
+      final double borde = width - sb('margin');
+      boxes['zero'] = Rect.fromLTRB(borde - GalaBrand.zeroMarkWidth(zeroH), arriba, borde, arriba + zeroH);
     }
 
     final double liveW = sb('live_pad_l') +
@@ -482,7 +489,8 @@ class ScoreboardLayout {
 class ScoreboardPainter extends CustomPainter {
   ScoreboardPainter(
     this.state, {
-    required this.isotipo,
+    required this.house,
+    this.zeroMark,
     this.championship,
     this.crests = const <String, ui.Image>{},
     this.sponsorSlots = true,
@@ -506,8 +514,10 @@ class ScoreboardPainter extends CustomPainter {
   /// estado dice que hay (`iconRev`).
   final ui.Image? championship;
 
-  /// El isotipo de la franja, ya decodificado (`GalaBrand.isotipo()`).
-  final ui.Image isotipo;
+  /// El logo de quien transmite y la marca pequeña de Zero, ya decodificados (`GalaBrand.house()` y
+  /// `GalaBrand.zeroMark()`).
+  final ui.Image house;
+  final ui.Image? zeroMark;
 
   /// Sin ranuras cuando el panel reproduce anuncios de verdad: ocupan el hueco
   /// vendible y se superpondrían al anuncio.
@@ -545,7 +555,8 @@ class ScoreboardPainter extends CustomPainter {
   bool shouldRepaint(ScoreboardPainter old) =>
       old.state != state ||
       old.sponsorSlots != sponsorSlots ||
-      old.isotipo != isotipo ||
+      old.house != house ||
+      old.zeroMark != zeroMark ||
       old.championship != championship ||
       old.crests != crests ||
       old.stripImage != stripImage ||
@@ -626,28 +637,23 @@ class ScoreboardPainter extends CustomPainter {
 
   // ---------------- la esquina: la copa y el logo de la casa ----------------
   void _paintCorner(Canvas c, ScoreboardLayout l) {
-    void imagen(ui.Image img, Rect caja) {
-      final double escala = math.min(caja.width / img.width, caja.height / img.height);
-      c.drawImageRect(
-        img,
-        Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-        Rect.fromCenter(center: caja.center, width: img.width * escala, height: img.height * escala),
-        Paint()..filterQuality = FilterQuality.high,
-      );
-    }
-
     final Rect? casa = l.boxes['broadcaster'];
     if (casa != null) {
-      imagen(isotipo, casa);
+      GalaBrand.contain(c, house, casa);
     }
     final Rect? copa = l.boxes['championship'];
     final ui.Image? icono = championship;
     if (copa != null && icono != null) {
-      imagen(icono, copa);
+      GalaBrand.contain(c, icono, copa);
     }
     if (copa != null && casa != null) {
       final double x = (copa.right + casa.left) / 2;
       _line(c, Offset(x, copa.top), Offset(x, copa.bottom), GalaBrand.token('gris-oceanico').withValues(alpha: _lineaAlfa), math.max(1, l.s));
+    }
+    final Rect? marca = l.boxes['zero'];
+    final ui.Image? zero = zeroMark;
+    if (marca != null && zero != null) {
+      GalaBrand.paintZeroMark(c, zero, marca, l.s);
     }
   }
 
@@ -830,12 +836,13 @@ Future<ui.Image> paintScoreboard(
   ui.Image? stripImage,
   ui.Image? goalCrest,
 }) async {
-  final ui.Image isotipo = await GalaBrand.isotipo();
+  final ui.Image casa = await GalaBrand.house(), zero = await GalaBrand.zeroMark();
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   final Canvas canvas = Canvas(recorder);
   ScoreboardPainter(
     state,
-    isotipo: isotipo,
+    house: casa,
+    zeroMark: zero,
     championship: championship,
     crests: crests,
     sponsorSlots: sponsorSlots,
