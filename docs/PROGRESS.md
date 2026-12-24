@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · IOS-136 — términos, privacidad y licencias desde la app · 🚧 @ESTADOLIC@; falta en los iPhone
+## 2026-12-24 · IOS-136 — términos, privacidad y licencias desde la app · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Antes de que la use alguien de fuera, la app tenía que enseñar tres cosas que no enseñaba:
 
@@ -22,7 +22,7 @@ Antes de que la use alguien de fuera, la app tenía que enseñar tres cosas que 
   Una letra o un paquete de Swift nuevo sin su licencia hace fallar las pruebas.
 - Y de paso, **qué versión es,** para que quien pida ayuda pueda decirlo.
 
-**Comprobado:** @COMPROBADOLIC@
+**Comprobado:** `dart` (874 pruebas), `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone.
 
 **Siguiente paso:** publicar la web con la lista de autores de las fotos, `creditos.csv`. Está en el bucket del
 entrenamiento, no en git.
