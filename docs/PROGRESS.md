@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · A-04 y C-06 — la lista previa y cada canal en palabras claras · 🚧 @ESTADOA04@; falta en los iPhone
+## 2026-12-24 · A-04 y C-06 — la lista previa y cada canal en palabras claras · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Debajo de EMITIR, según el momento:
 
@@ -35,7 +35,8 @@ Wi-Fi. EMITIR la corta. No le quita el sitio a quien esté emitiendo.
 Eso se midió en Linux con libsrt 1.5.3 y MediaMTX 1.21.1, con la misma cuenta escrita en C. La de Swift tiene sus
 pruebas en GitHub, contra una red simulada y contra un servidor SRT dentro de la prueba.
 
-**Comprobado:** @COMPROBADOA04@ **Sin probar** en un iPhone ni con el servidor de verdad.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone ni con el servidor de verdad.
 
 **Queda fuera:** saber si está cargando. La lista solo se pone en rojo por la batería cuando queda menos del 30 %.
 
