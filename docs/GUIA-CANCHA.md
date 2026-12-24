@@ -74,9 +74,11 @@ pantalla del lado, junto al enlace.
   del sensor. Es la lente de verdad, no un recorte. El zoom fino del directo sigue siendo el del
   mando.
 - **Con una cámara**, la que quieras.
-- **Con dos**, la misma en los dos móviles. Con 0,5× no cambia nada. Con 1× o 2×:
-  - gira los dos móviles hacia dentro (unos ±25° con 1×) hasta que sus imágenes se solapen;
-  - calibra el cosido desde el mando con esa lente; se guarda aparte de la de 0,5×.
+- **Con dos**, la misma en los dos móviles. Se empieza a 1× (desde el 2026-12-24):
+  - pon los dos móviles a unos 55° entre ellos (entre 50° y 60°), para que sus imágenes se solapen;
+  - calibra el cosido desde el mando con esa lente; se guarda aparte de la de 0,5×;
+  - al calibrar y al empezar a emitir, el principal mide su inclinación y nivela el soporte.
+  La prueba completa, con dónde poner el trípode: `docs/PRUEBA-1X.md`. A 2× no se ha probado.
 - **Si algo no cuadra**, la pantalla de captura y la tarjeta Soporte del mando (pestaña Cámara) dicen «Aviso del
   soporte»: sin calibrar con esa lente, las lentes no se tocan o los dos móviles llevan lentes
   distintas.

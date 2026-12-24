@@ -3346,9 +3346,9 @@ final class CalibrationPairs {
 // MARK: - «Calibrar cosido» desde el mando (ADR 0035, IOS-122)
 
 // El mando lo pide (`camera/calibrate`). Los dos móviles hacen sus fotos (`CalibrationPairs`) y
-// cada uno sube las suyas a NUBE-09 con su `rig_key`. El maestro pide el cálculo, guarda el
-// `rig.json` y se lo manda al otro. Se aplica al volver a EMITIR: la pasada carga la geometría al
-// arrancar, y rehacer los renderers de los dos móviles con el programa al aire es otra decisión.
+// cada uno sube las suyas a NUBE-09 con su `rig_key`. El maestro pide el cálculo, lo nivela, guarda
+// el `rig.json` y se lo manda al otro. Se aplica al momento en los dos (`FramingHub.applyLive`),
+// también con el programa al aire.
 
 enum RigFile {
     /// Guarda `text` como la geometría de la lente abierta (`rig.json` la ultra; `rig-1x.json`…

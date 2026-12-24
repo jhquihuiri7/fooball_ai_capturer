@@ -12,6 +12,25 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · IOS-132 — nivelar el soporte con el acelerómetro · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Calibrar compara las dos imágenes: dice cómo está una cámara respecto a la otra, no cómo está el conjunto
+respecto al suelo, y deja siempre −8°. A 1× el soporte se inclina más. Entonces el horizonte se ladea al
+girar hacia los lados y el tope de arriba puede cortar la banda de lejos.
+
+- El principal mide la vertical y gira el soporte entero (`RigModel.leveled`, REF-74) al calibrar y al
+  empezar a emitir. El cosido no cambia: las dos cámaras giran juntas. El resultado va al otro móvil.
+- Al emitir solo se cambia si se movió medio grado o más, y solo si esa lente está calibrada.
+- La geometría nueva entra en vivo en todo: antes, al calibrar emitiendo, los topes del encuadre, la vista
+  general y el director seguían con la vieja. El director empieza de nuevo desde el plano abierto.
+- El fichero se cambia de una vez: EMITIR puede estar leyéndolo.
+- El mando y la guía decían que calibrar se aplica al volver a emitir. Es al momento.
+
+**Comprobado:** zerokit, app y dart en GitHub. Las cuentas, contra la referencia de Python. **Sin probar en
+un iPhone:** la vertical de verdad, el salto al nivelar y que el horizonte quede recto.
+
+**Siguiente paso:** `docs/PRUEBA-1X.md`, la prueba a 1× en una cancha, con los dos iPhone.
+
 ## 2026-12-24 · IOS-131 — el detector a 1×, y 1× de partida con dos móviles · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Jhonatan trabaja a 1×: a 0,5× cose bien, pero el resultado no gusta. La franja que mira el detector
