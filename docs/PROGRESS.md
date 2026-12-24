@@ -12,6 +12,21 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · D-01, primera parte — calibrar desde el iPhone · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+Hasta ahora hacía falta el Mac, o abrir el mando web en otro aparato.
+
+- **La tarjeta «Las dos cámaras»,** en el principal y antes de emitir: qué hay que hacer, un botón, cómo va y el
+  resultado. Dice de cuándo es la calibración que se está usando.
+- Se puede hacer con el trípode bajo: lo que se mide es cómo está un iPhone respecto al otro. La inclinación se vuelve a
+  medir al emitir.
+- Lo que dice si falla ya no habla del VPS ni manda escanear un QR a quien entró con su cuenta.
+- El cálculo es el de siempre (NUBE-09, en el servidor del partido). Orden nativa nueva: `RigHostApi.calibration`.
+
+**Comprobado:** `dart` (856 pruebas), `zerokit` y `app` en verde en GitHub, y la tarjeta mirada en imágenes: sin calibrar, calibrando, lista y con un fallo. **Sin probar** en un iPhone.
+
+**Siguiente paso:** emparejar los dos iPhone en la misma pantalla. En la cancha, el punto 2 de `docs/PRUEBA-1X.md`.
+
 ## 2026-12-24 · C-04 — Facebook con un botón · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 - **Por el mismo camino que YouTube.** La persona marca en Facebook qué páginas puede usar Zero, y cada una queda como un

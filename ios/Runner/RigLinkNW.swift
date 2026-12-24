@@ -3377,6 +3377,21 @@ enum RigFile {
         try RigModel.load(from: documents().appendingPathComponent(lens.rigFileName))
     }
 
+    /// De cuándo es el cosido de la lente abierta; nil si nunca se calibró con ella. La fecha del
+    /// fichero no vale sola: nivelar al emitir también lo reescribe.
+    static func calibratedAt(lens: RigLens = OpenLens.lens) -> Date? {
+        guard let ruta = try? documents().appendingPathComponent(lens.rigFileName).path,
+              let datos = try? FileManager.default.attributesOfItem(atPath: ruta)
+        else { return nil }
+        return UserDefaults.standard.object(forKey: dateKey(lens)) as? Date ?? datos[.modificationDate] as? Date
+    }
+
+    static func markCalibrated(lens: RigLens = OpenLens.lens) {
+        UserDefaults.standard.set(Date(), forKey: dateKey(lens))
+    }
+
+    private static func dateKey(_ lens: RigLens) -> String { "calibrated \(lens.rigFileName)" }
+
     static func install(text: String, name nombre: String) throws {
         guard isRigFileName(nombre) else { throw RigCalibrationError.server(0, "nombre de geometría raro: \(nombre)") }
         let docs = try documents()
@@ -3460,6 +3475,16 @@ final class RigCalibrator: @unchecked Sendable {
         return statusText
     }
 
+    /// Lo mismo, con la fecha del cosido de la lente abierta: para la pantalla de este iPhone (D-01).
+    var summary: String {
+        var cuerpo = (try? JSONSerialization.jsonObject(with: Data(status.utf8))) as? [String: Any] ?? [:]
+        if let fecha = RigFile.calibratedAt() {
+            cuerpo["saved_ms"] = Int64(fecha.timeIntervalSince1970 * 1000)
+        }
+        let datos = (try? JSONSerialization.data(withJSONObject: cuerpo, options: [.sortedKeys])) ?? Data("{}".utf8)
+        return String(decoding: datos, as: UTF8.self)
+    }
+
     private func set(_ estado: String, _ detalle: String, running: Bool) {
         let cuerpo: [String: String] = ["state": estado, "detail": detalle]
         let datos = (try? JSONSerialization.data(withJSONObject: cuerpo, options: [.sortedKeys])) ?? Data()
@@ -3516,7 +3541,7 @@ final class RigCalibrator: @unchecked Sendable {
         lock.lock(); peerProblemText = nil; lock.unlock()
         guard let pares = ProgramHub.capture?.calibrationPairs else { return "sin enlace entre los dos móviles" }
         guard (try? VpsPairingKeychain.load()) != nil else {
-            return "falta el QR Soporte: calibrar necesita el VPS"
+            return "falta el servidor. Prepara la transmisión, o escanea el QR Soporte"
         }
         set("photos", "haciendo las fotos en los dos móviles", running: true)
         pares.start { [weak self] resumen in
@@ -3571,7 +3596,7 @@ final class RigCalibrator: @unchecked Sendable {
         else { throw RigCalibrationError.qrExpired }
         let cliente = RigCalibrationClient(baseUrl: base, rigKey: credenciales.rigKey)
         let elegidas = stride(from: 0, to: stills.count, by: RigCalibrationConstants.uploadEvery).map { stills[$0] }
-        if isMaster { set("uploading", "subiendo las fotos al VPS", running: true) }
+        if isMaster { set("uploading", "subiendo las fotos", running: true) }
         for foto in elegidas {
             let meta = (try? JSONSerialization.jsonObject(with: Data(contentsOf: foto.json))) as? [String: Any]
             try await cliente.upload(CalibrationUpload(
@@ -3585,7 +3610,7 @@ final class RigCalibrator: @unchecked Sendable {
             NSLog("[calib] esclavo: %d fotos subidas", elegidas.count)
             return
         }
-        set("solving", "calculando el cosido en el VPS", running: true)
+        set("solving", "calculando el cosido", running: true)
         let hecho = try await cliente.solve(pairIds: elegidas.map {
             CalibrationUpload.pairId(calibrationId: id, targetRigMs: $0.targetRigMs)
         }, peerProblem: { [self] in
@@ -3599,6 +3624,7 @@ final class RigCalibrator: @unchecked Sendable {
             try RigFile.install(text: texto)
             nivel = String(format: ", inclinado %.0f°", abs(nivelado.camera(side).pose.pitchRad) * 180 / .pi)
         }
+        RigFile.markCalibrated()
         pairs.distribute(rigFile: texto)
         FramingHub.shared.applyLive(try RigFile.model())
         let error = String(format: "%.2f", hecho.residualDeg)

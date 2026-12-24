@@ -40,11 +40,12 @@ Más cerca se puede transmitir igual, pero esas dos esquinas no se ven. Es lo qu
 
 - **2.1** En los dos: Fútbol, su lado, lente **1×** y «Enlace y emisión» → **Aware**. En el principal,
   «Escanear QR Soporte». → La nota de la lente dice «ponlos a unos 55° entre ellos».
-- **2.2** «Abrir cámara» en los dos → Llegan a **LISTA**. Puede tardar 3 minutos. Sale un «Aviso del
-  soporte»: sin calibrar con la lente 1×, o que hay un hueco en el centro. **Es normal hasta calibrar.**
-- **2.3** Abre el mando con el QR «Mando» del principal → pestaña **Cámara** → **Calibrar cosido**. Que no
-  haya nadie a menos de 20 m delante, y que en el centro se vea algo con detalle: gradas, vallas,
-  árboles. → En un minuto dice «cosido nuevo aplicado (… puntos, error …°, inclinado …°)».
+- **2.2** «Abrir cámara» en los dos → Llegan a **LISTA**. Puede tardar 3 minutos. En el principal, la
+  tarjeta **Las dos cámaras** dice **SIN CALIBRAR**. **Es normal hasta calibrar.**
+- **2.3** En el principal, tarjeta **Las dos cámaras** → **Calibrar**. Que no haya nadie a menos de 20 m
+  delante, y que en el centro se vea algo con detalle: gradas, vallas, árboles. → En un minuto dice
+  **LISTAS** y, debajo, «cosido nuevo aplicado (… puntos, error …°, inclinado …°)». También se puede desde
+  el mando: pestaña **Cámara** → **Calibrar cosido**.
 - **2.4** Mira el número de «inclinado» → Se parece a lo que inclinaste, unos 15°. Si dice 8° clavado o no
   sale, apúntalo.
 - **2.5** Si dice que no pudo, trae el motivo y cuánto juntar los iPhone. Corrige y repite 2.3.

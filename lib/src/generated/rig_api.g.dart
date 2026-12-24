@@ -867,6 +867,28 @@ class RigHostApi {
     ;
     return pigeonVar_replyValue! as String;
   }
+
+  /// Cómo están calibradas las dos cámaras (D-01), sin montar el encuadre: `{"state", "detail"}`
+  /// como en `CameraFraming.calibration`, más `saved_ms`, de cuándo es la que se usa con la lente
+  /// abierta. Sin `saved_ms`, nunca se calibró con ella.
+  Future<String> calibration() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.RigHostApi.calibration$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as String;
+  }
 }
 
 abstract class RigFlutterApi {

@@ -80,6 +80,40 @@ class FakeRigApi extends RigHostApi {
   @override
   Future<void> stopProgram() async => stopCalls++;
 
+  /// Lo que contesta `calibration`, en el JSON del nativo, y cuántas veces se preguntó.
+  String calibrationState = '{}';
+  int calibrationCalls = 0;
+
+  /// Las órdenes del encuadre, por su tipo, y lo que contestan: `orderError` vacío si valen.
+  final List<String> orders = <String>[];
+  String orderError = '';
+
+  /// `null` si no hay encuadre que mover.
+  CameraFraming? framing = CameraFraming(
+    centerU: 0.5,
+    centerV: 0.5,
+    zoom: 1,
+    outline: const <double>[],
+    moving: false,
+    soft: false,
+    error: '',
+    panorama: true,
+    auto: true,
+    calibration: '',
+  );
+
+  @override
+  Future<String> calibration() async {
+    calibrationCalls++;
+    return calibrationState;
+  }
+
+  @override
+  Future<CameraFraming?> cameraOrder(CameraOrder order) async {
+    orders.add(order.kind);
+    return framing?..error = orderError;
+  }
+
   @override
   Future<ProgramStatus> programStatus() async {
     statusCalls++;

@@ -603,6 +603,10 @@ protocol RigHostApi {
   /// Lo que guarda el anillo del programa, en JSON: `{"oldest_rig_ms", "newest_rig_ms"}`, o
   /// `{}` sin programa.
   func replayBuffer() throws -> String
+  /// Cómo están calibradas las dos cámaras (D-01), sin montar el encuadre: `{"state", "detail"}`
+  /// como en `CameraFraming.calibration`, más `saved_ms`, de cuándo es la que se usa con la lente
+  /// abierta. Sin `saved_ms`, nunca se calibró con ella.
+  func calibration() throws -> String
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -935,6 +939,22 @@ class RigHostApiSetup {
       }
     } else {
       replayBufferChannel.setMessageHandler(nil)
+    }
+    /// Cómo están calibradas las dos cámaras (D-01), sin montar el encuadre: `{"state", "detail"}`
+    /// como en `CameraFraming.calibration`, más `saved_ms`, de cuándo es la que se usa con la lente
+    /// abierta. Sin `saved_ms`, nunca se calibró con ella.
+    let calibrationChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.RigHostApi.calibration\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      calibrationChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.calibration()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      calibrationChannel.setMessageHandler(nil)
     }
   }
 }
