@@ -15,12 +15,12 @@ import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 const Map<ChannelPlatform, String> channelGuide = <ChannelPlatform, String>{
   ChannelPlatform.youtube:
       '1. En una computadora, entra en studio.youtube.com con la cuenta de tu canal.\n'
-      '2. Arriba a la derecha: Crear → Transmitir en vivo.\n'
+      '2. Arriba a la derecha, en Crear, elige Transmitir en vivo.\n'
       '3. En Transmisión, copia la clave y pégala aquí.\n\n'
       'La primera vez, YouTube puede tardar hasta 24 horas en activar los directos.',
   ChannelPlatform.facebook:
       '1. En una computadora, entra en facebook.com/live/create y elige tu página.\n'
-      '2. Transmitir en vivo → Software de transmisión.\n'
+      '2. En Transmitir en vivo, elige Software de transmisión.\n'
       '3. En la configuración avanzada activa la clave persistente, cópiala y pégala aquí.\n\n'
       'El día del partido, cuando Zero ya esté emitiendo, pulsa «Transmitir en vivo» en esa misma página.',
   ChannelPlatform.tiktok:
