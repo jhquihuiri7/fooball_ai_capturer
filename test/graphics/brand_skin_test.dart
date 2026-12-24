@@ -1,5 +1,5 @@
-/// Los colores de cada organización (A-05): la misma cuenta que en Python, y que en el gráfico no
-/// quede ninguno de los de Gala Sports cuando transmite otra.
+/// La marca de cada organización (A-05): la cuenta de los colores es la de Python, el logo va donde
+/// iba el de Gala Sports, y de Gala Sports no queda nada cuando transmite otra.
 library;
 
 import 'dart:convert';
@@ -57,6 +57,19 @@ const ScoreboardState partido = ScoreboardState(
   lowerThirdSubtitle: 'Texto',
 );
 
+/// RENDER_STATES['directo'] con la franja de CLIENT_STRIP: el estado de `marca_directo.png`.
+const ScoreboardState directo = ScoreboardState(
+  competition: copa,
+  home: 'BELLAVISTA',
+  away: 'PROGRESO',
+  homeGoals: 1,
+  awayGoals: 0,
+  clockS: 4044,
+  live: true,
+  cameraMode: 'AUTO',
+  stripTitle: 'CLUB DEPORTIVO MUESTRA',
+);
+
 Future<Uint8List> _rgba(ui.Image imagen) async =>
     (await imagen.toByteData(format: ui.ImageByteFormat.rawStraightRgba))!.buffer.asUint8List();
 
@@ -81,20 +94,20 @@ Future<Map<String, int>> _piezas() async {
   final ui.Image logo = await _imagen(const Size(50, 50), (Canvas c) => c.drawColor(const Color(0xFFFFFFFF), BlendMode.src));
   final int w = medio.width.round(), h = medio.height.round();
   final Map<String, void Function(Canvas)> pintores = <String, void Function(Canvas)>{
-    'marcador': (Canvas c) => ScoreboardPainter(partido, isotipo: logo).paint(c, medio),
-    'entretiempo': (Canvas c) => HalftimeCardPainter(partido, isotipo: logo).paint(c, medio),
+    'marcador': (Canvas c) => ScoreboardPainter(partido, house: logo).paint(c, medio),
+    'entretiempo': (Canvas c) => HalftimeCardPainter(partido, house: logo).paint(c, medio),
     'próximo': (Canvas c) => HalftimeCardPainter(partido,
-            isotipo: logo, next: const NextMatchCard(home: 'A', away: 'B', when: 'SÁB 16:00'))
+            house: logo, next: const NextMatchCard(home: 'A', away: 'B', when: 'SÁB 16:00'))
         .paint(c, medio),
     'entrevista': (Canvas c) =>
-        HalftimeCardPainter(partido, isotipo: logo, interview: const InterviewCard(name: 'Ana', role: 'Capitana'))
+        HalftimeCardPainter(partido, house: logo, interview: const InterviewCard(name: 'Ana', role: 'Capitana'))
             .paint(c, medio),
     'jornada': (Canvas c) => FixturesCardPainter(copa, resultados).paint(c, medio),
     'resultados': (Canvas c) => FixturesCardPainter(copa, resultados, results: true).paint(c, medio),
     'gol': (Canvas c) => paintGoalBanner(c, w, gol),
     'cortinilla': (Canvas c) =>
-        paintReplay(c, w, h, ReplayGraphic(stinger: stingerAt(400), title: true), isotipo: logo),
-    'rótulo': (Canvas c) => paintReplay(c, w, h, const ReplayGraphic(bug: true), isotipo: logo),
+        paintReplay(c, w, h, ReplayGraphic(stinger: stingerAt(400), title: true), house: logo),
+    'rótulo': (Canvas c) => paintReplay(c, w, h, const ReplayGraphic(bug: true), house: logo),
     for (final bool local in <bool>[true, false])
       'alineación ${local ? 'local' : 'visitante'}': (Canvas c) =>
           LineupCardPainter(bellavista, lineupColour(local)).paint(c, medio),
@@ -105,11 +118,15 @@ Future<Map<String, int>> _piezas() async {
   };
 }
 
+Future<ui.Image> _png(String nombre) async => (await (await ui.instantiateImageCodec(
+      File('test/graphics/reference/$nombre').readAsBytesSync(),
+    ))
+        .getNextFrame())
+    .image;
+
 /// La fracción de píxeles que difieren en más de 64 en algún canal del render de Python.
 Future<double> _distintos(ui.Image imagen, String png) async {
-  final Uint8List a = await _rgba(imagen);
-  final ui.Codec codec = await ui.instantiateImageCodec(File('test/graphics/reference/$png').readAsBytesSync());
-  final Uint8List b = await _rgba((await codec.getNextFrame()).image);
+  final Uint8List a = await _rgba(imagen), b = await _rgba(await _png(png));
   int distintos = 0;
   for (int i = 0; i < a.length; i += 4) {
     if (<int>[0, 1, 2, 3].any((int k) => (a[i + k] - b[i + k]).abs() > 64)) distintos++;
@@ -119,7 +136,7 @@ Future<double> _distintos(ui.Image imagen, String png) async {
 
 void main() {
   setUpAll(loadZeroFonts);
-  tearDown(() => GalaBrand.skin = BrandSkin.gala);
+  tearDown(() => GalaBrand.use(BrandSkin.gala));
 
   test('la cuenta es la de Python, color a color (brand.json)', () {
     final Map<String, Object?> doc =
@@ -153,24 +170,69 @@ void main() {
     }
   });
 
+  testWidgets('el logo del cliente en la esquina y en la repetición, y la marca de Zero debajo (boxes.json)',
+      (WidgetTester t) async {
+    await t.runAsync(() async {
+      Map<String, Rect> medir([ScoreboardState estado = directo]) =>
+          ScoreboardLayout.measure(OverlaySpec.programWidth, OverlaySpec.programHeight, estado).boxes;
+      const ScoreboardState sinCasa = ScoreboardState(
+        competition: copa,
+        home: 'A',
+        away: 'B',
+        homeGoals: 0,
+        awayGoals: 0,
+        clockS: 0,
+        live: true,
+        cameraMode: 'AUTO',
+        hidden: <String>{'broadcaster'},
+      );
+      expect(medir().containsKey('zero'), isFalse, reason: 'en Gala Sports no va');
+
+      GalaBrand.use(muestra, logo: await _png('marca_logo.png'));
+      expect(medir()['corner'], const Rect.fromLTRB(1688, 44, 1872, 132));
+      expect(medir()['broadcaster'], const Rect.fromLTRB(1700, 56, 1860, 120));
+      expect(medir()['zero'], const Rect.fromLTRB(1784, 142, 1872, 164));
+      expect(medir(sinCasa)['zero']!.top, 44, reason: 'sin esquina, en su sitio');
+      final ReplayLayout r = ReplayLayout(1920, 1080, icon: true, title: true);
+      expect(r.boxes['broadcaster'], const Rect.fromLTRB(852, 359, 1332, 551));
+
+      // Sin logo propio la esquina ya enseña el de Zero: la marca no se repite.
+      GalaBrand.use(BrandSkin.zero);
+      expect(medir()['corner'], const Rect.fromLTRB(1739, 44, 1872, 132));
+      expect(medir().containsKey('zero'), isFalse);
+      expect(medir(sinCasa)['zero'], isNotNull);
+    });
+  });
+
   testWidgets('en Gala Sports todo lleva sus colores, y en otra marca no queda ni un píxel', (WidgetTester t) async {
     await t.runAsync(() async {
       final Map<String, int> gala = await _piezas();
       expect(gala.values, everyElement(greaterThan(0)), reason: '$gala');
-      GalaBrand.skin = BrandSkin.derive(rojo);
+      GalaBrand.use(BrandSkin.derive(rojo));
       expect((await _piezas())..removeWhere((String _, int n) => n == 0), isEmpty);
     });
   });
 
   testWidgets('≤3 % de píxeles distintos de los dibujos de Python con otra marca', (WidgetTester t) async {
     await t.runAsync(() async {
-      GalaBrand.skin = muestra;
+      GalaBrand.use(muestra, logo: await _png('marca_logo.png'));
       const int w = OverlaySpec.programWidth, h = OverlaySpec.programHeight;
+      final ui.Image copaIcono = await GalaBrand.isotipo();
       final Map<String, ui.Image> pintados = <String, ui.Image>{
+        'marca_directo.png': await paintScoreboard(directo, w, h),
+        'marca_entretiempo.png': await paintHalftimeCard(directo, w, h),
+        'marca_repeticion.png': await paintReplayImage(
+          const ReplayGraphic(stinger: stingerCovered, title: true, iconRev: 1),
+          w,
+          h,
+          icon: copaIcono,
+        ),
         'marca_alineacion.png': await paintLineupCard(bellavista, lineupColour(true), w, h),
         'marca_gol.png': await paintGoalImage(gol, w, h),
         'marca_resultados.png': await paintFixturesCard(copa, resultados, w, h, results: true),
       };
+      GalaBrand.use(BrandSkin.zero);
+      pintados['marca_sin_logo.png'] = await paintScoreboard(directo, w, h);
       for (final MapEntry<String, ui.Image> p in pintados.entries) {
         final double fraccion = await _distintos(p.value, p.key);
         // ignore: avoid_print

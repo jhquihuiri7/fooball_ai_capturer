@@ -1,6 +1,6 @@
 /// La marca Gala Sports del gráfico (ADR 0026), portada de tools/brand.py del repo
 /// football-ai: los tokens de color, las dos familias, el corte a -30°, el escudo
-/// genérico, la sombra-grafismo y el isotipo.
+/// genérico, la sombra-grafismo y el logo de quien transmite.
 ///
 /// Todo lo que tiene número sale de OverlaySpec: aquí no se teclea ninguna medida ni
 /// ningún color que exista allí.
@@ -14,14 +14,27 @@ import 'package:flutter/services.dart';
 
 import '../generated/overlay_spec.g.dart';
 import 'brand_skin.dart';
+import 'py_round.dart';
 
 /// Los colores de un equipo: el relleno, el mismo para escribir sobre oscuro, y la tinta de lo
 /// que va encima.
 typedef SideColours = ({Color fill, Color text, Color ink});
 
 abstract final class GalaBrand {
-  /// Los colores de quien transmite (A-05). Un programa, una marca: se pone antes de salir.
-  static BrandSkin skin = BrandSkin.gala;
+  static BrandSkin _skin = BrandSkin.gala;
+  static ui.Image? _logo;
+
+  /// Los colores de quien transmite (A-05).
+  static BrandSkin get skin => _skin;
+
+  /// Pinta desde ahora con la marca de otra organización. Un programa, una marca: se pone antes de
+  /// salir. Sin [logo] va el de Zero, y el isotipo en Gala Sports.
+  static void use(BrandSkin skin, {ui.Image? logo}) {
+    _skin = skin;
+    _logo = logo;
+  }
+
+  static bool get _gala => identical(_skin, BrandSkin.gala);
 
   /// El local lleva el principal de la organización; el visitante, blanco.
   static SideColours side(bool home) => home
@@ -40,6 +53,11 @@ abstract final class GalaBrand {
   static const double interOpticalSize = 14;
 
   static const String isotipoAsset = 'assets/brand/gala-sports-isotipo.png';
+
+  /// Los dos anillos, el logo de quien no ha puesto el suyo, y los anillos con la palabra, la marca
+  /// pequeña del video de un cliente. Son los de `tools/assets` de football-ai.
+  static const String zeroLogoAsset = 'assets/brand/zero-simbolo.png';
+  static const String zeroMarkAsset = 'assets/brand/zero-marca.png';
 
   /// El estilo de la marca: `display` es Barlow Condensed y `sans`, Inter variable,
   /// que necesita el eje de peso explícito (Flutter no lo deduce de `fontWeight`).
@@ -136,14 +154,20 @@ abstract final class GalaBrand {
       paintCrest(c, box, edge);
       return true;
     }
-    final double e = math.min(box.width / logo.width, box.height / logo.height);
-    c.drawImageRect(
-      logo,
-      Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble()),
-      Rect.fromCenter(center: box.center, width: logo.width * e, height: logo.height * e),
-      Paint()..filterQuality = FilterQuality.high,
-    );
+    contain(c, logo, box);
     return false;
+  }
+
+  /// [img] entera dentro de [box], centrada y sin deformar.
+  static void contain(Canvas c, ui.Image img, Rect box, {Paint? paint}) {
+    final double e = math.min(box.width / img.width, box.height / img.height);
+    c.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Rect.fromCenter(center: box.center, width: img.width * e, height: img.height * e),
+      // Muy reducida va con mipmaps: `high` a secas deja los bordes a dientes.
+      (paint ?? Paint())..filterQuality = e < 0.5 ? FilterQuality.medium : FilterQuality.high,
+    );
   }
 
   /// Dónde van centradas las siglas del escudo dentro de `box`.
@@ -166,18 +190,60 @@ abstract final class GalaBrand {
     return iniciales.length <= 3 ? iniciales : iniciales.substring(0, 3);
   }
 
-  // ---------------- el isotipo ----------------
+  // ---------------- los logos ----------------
 
-  static ui.Image? _isotipo;
+  static final Map<String, ui.Image> _assets = <String, ui.Image>{};
 
-  /// El isotipo decodificado, una vez por proceso: el marcador se repinta cada segundo.
-  static Future<ui.Image> isotipo() async {
-    final ui.Image? hecho = _isotipo;
+  /// Decodificados una vez por proceso: el marcador se repinta cada segundo.
+  static Future<ui.Image> _asset(String ruta) async {
+    final ui.Image? hecho = _assets[ruta];
     if (hecho != null) return hecho;
-    final ByteData datos = await rootBundle.load(isotipoAsset);
+    final ByteData datos = await rootBundle.load(ruta);
     final ui.Codec codec = await ui.instantiateImageCodec(datos.buffer.asUint8List());
     final ui.Image imagen = (await codec.getNextFrame()).image;
     codec.dispose();
-    return _isotipo = imagen;
+    return _assets[ruta] = imagen;
+  }
+
+  static Future<ui.Image> isotipo() => _asset(isotipoAsset);
+
+  /// La marca pequeña de Zero.
+  static Future<ui.Image> zeroMark() => _asset(zeroMarkAsset);
+
+  /// El logo de quien transmite: el de la organización o, si no ha puesto ninguno, el de Zero.
+  static Future<ui.Image> house() async => _logo ?? await _asset(_gala ? isotipoAsset : zeroLogoAsset);
+
+  static int _width(int w, int h, int alto) => math.max(1, pyRound(w * alto / h));
+
+  /// Su ancho a [alto] px, como `brand.house_logo` de Python.
+  static int houseWidth(int alto) {
+    final ui.Image? l = _logo;
+    if (l != null) return _width(l.width, l.height, alto);
+    if (_gala) return _width(OverlaySpec.strip['logo_src_w']!, OverlaySpec.strip['logo_src_h']!, alto);
+    final Map<String, int> sb = OverlaySpec.scoreboard;
+    return _width(sb['zero_logo_src_w']!, sb['zero_logo_src_h']!, alto);
+  }
+
+  static int zeroMarkWidth(int alto) =>
+      _width(OverlaySpec.scoreboard['zero_mark_src_w']!, OverlaySpec.scoreboard['zero_mark_src_h']!, alto);
+
+  /// Si va la marca pequeña de Zero: en el video de un cliente, salvo que la esquina ya enseñe el logo
+  /// de Zero porque él no ha puesto el suyo.
+  static bool needsZeroMark({required bool houseShown}) => !_gala && (_logo != null || !houseShown);
+
+  /// La marca con la sombra-grafismo debajo, para que se lea sobre la cancha.
+  static void paintZeroMark(Canvas c, ui.Image mark, Rect box, double escala) {
+    final Map<String, int> sb = OverlaySpec.scoreboard;
+    final double sigma = sb['shadow_blur']! / 2 * escala;
+    contain(
+      c,
+      mark,
+      box.translate(0, (sb['shadow_dy']! * escala).roundToDouble()),
+      paint: Paint()
+        ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal)
+        ..colorFilter = ui.ColorFilter.mode(
+            Color.fromRGBO(0, 0, 0, sb['shadow_alpha_pct']! / 100), BlendMode.srcIn),
+    );
+    contain(c, mark, box);
   }
 }
