@@ -27,8 +27,8 @@ Con una organización, el inicio lleva a preparar la transmisión: título, cana
   0038).
 - La privacidad no se pregunta todavía: con una clave, la pone cada plataforma. Llega con C-03 y C-04.
 
-**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone ni con un servidor de verdad: la nube de ensayo todavía no
-enciende ninguno (N-04).
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone ni con un servidor de verdad: la nube de ensayo todavía no enciende ninguno (N-04).
 
 **Siguiente paso:** A-04, la lista previa y el estado de cada canal.
 
@@ -44,10 +44,15 @@ En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
 - El dueño conecta y quita. El operador prueba y cambia la clave, que es lo que hace falta el día del partido.
 - La clave no se guarda en el iPhone.
 
-**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad.
-Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad. Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
 
+<<<<<<< HEAD
 ## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 @ESTADOA01@; falta en los iPhone
+=======
+**Siguiente paso:** A-03, crear la transmisión y recibir el acceso sin QR.
+
+>>>>>>> feat/a-03-inicio
 ## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Es de la versión comercial. La app habla por primera vez con Zero Nube, la de ensayo.
@@ -61,7 +66,8 @@ Es de la versión comercial. La app habla por primera vez con Zero Nube, la de e
   borra nada.
 - El QR Soporte sigue valiendo sin cuenta: es el respaldo.
 
-**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone ni contra la nube de ensayo.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone ni contra la nube de ensayo.
 
 **Queda fuera:** que el dueño invite a su gente desde la app. Hoy solo se puede por la API.
 
