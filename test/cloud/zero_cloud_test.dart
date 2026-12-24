@@ -87,6 +87,37 @@ void main() {
     });
   }
 
+  test('los canales: verlos, probarlos y quitarlos', () async {
+    const Map<String, Object?> tiktok = <String, Object?>{
+      'id': 'c1',
+      'platform': 'tiktok',
+      'name': 'TikTok de la liga',
+      'host': 'push.ejemplo',
+      'changed_at': '2026-12-24T04:00:00.123456Z',
+    };
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+      (200, <Object?>[tiktok, <String, Object?>{...tiktok, 'platform': 'una-nueva'}]),
+      (200, <String, Object?>{'result': 'accepted', 'detail': 'Bien.'}),
+      (200, <String, Object?>{'result': 'rejected', 'detail': 'Mal.'}),
+      (204, ''),
+      (200, <Object?>[<String, Object?>{...tiktok, 'changed_at': 'ayer'}]),
+    ]);
+    final ZeroCloud cliente = nube.client();
+    final List<Channel> canales = await cliente.channels('a1');
+    expect(canales.map((Channel c) => c.platform), <ChannelPlatform>[ChannelPlatform.tiktok, ChannelPlatform.other]);
+    expect(canales.first.keySince.toUtc(), DateTime.utc(2026, 12, 24, 4, 0, 0, 123, 456));
+    expect((await cliente.tryChannel('a1', 'c1')).ok, isTrue);
+    expect((await cliente.tryChannel('a1', 'c1')).ok, isFalse);
+    await cliente.disconnectChannel('a1', 'c1');
+    await expectLater(cliente.channels('a1'), falla('unexpected'));
+    expect(nube.asked.take(4), <String>[
+      'GET /v1/orgs/a1/channels Bearer permiso',
+      'POST /v1/orgs/a1/channels/c1/probe Bearer permiso',
+      'POST /v1/orgs/a1/channels/c1/probe Bearer permiso',
+      'DELETE /v1/orgs/a1/channels/c1 Bearer permiso',
+    ]);
+  });
+
   test('un error trae el código y la frase de la nube, y no se repite', () async {
     final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[(403, problema('pilot_only'))]);
     await expectLater(nube.client().createOrg('Liga'), falla('pilot_only', 'La frase de la nube.'));

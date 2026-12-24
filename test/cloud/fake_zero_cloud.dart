@@ -33,4 +33,15 @@ class FakeZeroCloud implements ZeroCloud {
   Future<Org> createOrg(String name) => _do('crear $name', () => Org(id: 'c3', name: name, isOwner: true));
   @override
   Future<void> forgetMe() => _do('olvidar', () {});
+
+  List<Channel> connected = <Channel>[];
+  ProbeResult probe = const ProbeResult(ok: true, detail: 'La plataforma aceptó la clave.');
+
+  @override
+  Future<List<Channel>> channels(String org) => _do('canales $org', () => List<Channel>.of(connected));
+  @override
+  Future<ProbeResult> tryChannel(String org, String channel) => _do('probar $org/$channel', () => probe);
+  @override
+  Future<void> disconnectChannel(String org, String channel) =>
+      _do('quitar $org/$channel', () => connected.removeWhere((Channel c) => c.id == channel));
 }
