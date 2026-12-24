@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · D-01, primera parte — calibrar desde el iPhone · 🚧 @ESTADOCAL@; falta en los iPhone
+## 2026-12-24 · D-01, primera parte — calibrar desde el iPhone · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Hasta ahora hacía falta el Mac, o abrir el mando web en otro aparato.
 
@@ -23,7 +23,7 @@ Hasta ahora hacía falta el Mac, o abrir el mando web en otro aparato.
 - Lo que dice si falla ya no habla del VPS ni manda escanear un QR a quien entró con su cuenta.
 - El cálculo es el de siempre (NUBE-09, en el servidor del partido). Orden nativa nueva: `RigHostApi.calibration`.
 
-**Comprobado:** @COMPROBADOCAL@
+**Comprobado:** `dart` (856 pruebas), `zerokit` y `app` en verde en GitHub, y la tarjeta mirada en imágenes: sin calibrar, calibrando, lista y con un fallo. **Sin probar** en un iPhone.
 
 **Siguiente paso:** emparejar los dos iPhone en la misma pantalla. En la cancha, el punto 2 de `docs/PRUEBA-1X.md`.
 
