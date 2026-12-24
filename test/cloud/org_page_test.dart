@@ -93,7 +93,11 @@ void main() {
     await abrirApp(tester, conAna(), FakeZeroCloud(<Org>[FakeZeroCloud.liga, FakeZeroCloud.club]));
     await tester.tap(find.text('Liga Barrial'));
     await tester.pumpAndSettle();
+    expect(find.text('Marca'), findsOneWidget);
+    await tester.ensureVisible(find.text('Club Norte · Operador'));
     await tester.tap(find.text('Club Norte · Operador'));
+    await tester.pumpAndSettle();
+    expect(find.text('Marca'), findsNothing, reason: 'la cambia el dueño');
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Club Norte'), findsOneWidget);
