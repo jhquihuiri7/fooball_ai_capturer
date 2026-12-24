@@ -199,6 +199,37 @@ void main() {
     ]);
   });
 
+  test('la gente y las invitaciones, con el papel en el idioma de la nube', () async {
+    const Map<String, Object?> invitacion = <String, Object?>{'id': 'i1', 'email': 'eva@ejemplo.com', 'role': 'owner'};
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+      (200, <Object?>[
+        <String, Object?>{'uid': 'u1', 'name': null, 'email': 'luis@ejemplo.com', 'role': 'operator'},
+        <String, Object?>{'uid': 'u2', 'name': 'Ana', 'email': null, 'role': 'owner'},
+      ]),
+      (200, <String, Object?>{}),
+      (204, ''),
+      (201, <String, Object?>{...invitacion, 'link': 'https://zero/x'}),
+      (200, <Object?>[invitacion]),
+      (204, ''),
+    ]);
+    final ZeroCloud cliente = nube.client();
+    final List<Person> gente = await cliente.people('a1');
+    expect(gente.map((Person p) => (p.label, p.isOwner)), <(String, bool)>[('luis@ejemplo.com', false), ('Ana', true)]);
+    await cliente.changeRole('a1', 'u1', owner: true);
+    await cliente.removePerson('a1', 'u1');
+    expect((await cliente.invite('a1', ' eva@ejemplo.com ', owner: true)).link, 'https://zero/x');
+    expect((await cliente.invitations('a1')).single.link, isEmpty);
+    await cliente.cancelInvitation('a1', 'i1');
+    expect(nube.asked, <String>[
+      'GET /v1/orgs/a1/members Bearer permiso',
+      'PATCH /v1/orgs/a1/members/u1 Bearer permiso {"role":"owner"}',
+      'DELETE /v1/orgs/a1/members/u1 Bearer permiso',
+      'POST /v1/orgs/a1/invitations Bearer permiso {"email":"eva@ejemplo.com","role":"owner"}',
+      'GET /v1/orgs/a1/invitations Bearer permiso',
+      'DELETE /v1/orgs/a1/invitations/i1 Bearer permiso',
+    ]);
+  });
+
   test('la clave se cuenta en días del calendario, y la de TikTok es de un día', () {
     Channel canal(ChannelPlatform platform) =>
         Channel(id: 'c1', platform: platform, name: 'x', host: 'x', keySince: DateTime(2026, 12, 23, 23, 50));

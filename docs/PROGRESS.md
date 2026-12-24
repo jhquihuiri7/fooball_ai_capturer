@@ -12,6 +12,20 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · N-02 en la app — invitar a la gente · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+En *Tu organización → Gente*, lo que hasta ahora solo se podía por la API:
+
+- **El dueño invita** escribiendo un correo. La app copia el enlace para mandarlo por WhatsApp: vale siete días y solo
+  para ese correo. También cambia el papel, saca a alguien y borra una invitación.
+- **El operador** ve quién está y puede salirse. Siempre queda un dueño.
+
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y la pantalla mirada en una imagen. **Sin probar** en un iPhone.
+
+**Queda fuera:** que el enlace abra la app solo. Hoy se pega; llega con la página publicada (P-03).
+
+**Siguiente paso:** A-06, volver a la transmisión si la app se cierra.
+
 ## 2026-12-24 · N-06 en la app — bajar la grabación · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Partidos* salen los que ya se transmitieron, con su grabación durante siete días.
@@ -121,7 +135,7 @@ Es de la versión comercial. La app habla por primera vez con Zero Nube, la de e
 **Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
 **Sin probar** en un iPhone ni contra la nube de ensayo.
 
-**Queda fuera:** que el dueño invite a su gente desde la app. Hoy solo se puede por la API.
+**Queda fuera:** que el dueño invite a su gente desde la app. Llegó después (N-02 en la app).
 
 **Siguiente paso:** A-02, la pantalla de canales.
 

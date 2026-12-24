@@ -25,14 +25,7 @@ void main() {
   }) async {
     lienzo(tester, size);
     abiertos = <String>[];
-    copiados = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-      if (call.method == 'Clipboard.setData') copiados.add((call.arguments as Map<Object?, Object?>)['text']! as String);
-      return null;
-    });
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
+    copiados = portapapeles(tester);
     final FakeZeroCloud cloud = nubeConCanales(matches ?? partidosHechos());
     await tester.pumpWidget(
       MaterialApp(
