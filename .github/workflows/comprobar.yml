@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   dart:
-    runs-on: xcode-27
+    # Lo único que no necesita un Mac: con el repo privado, su minuto cuesta diez veces menos.
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
