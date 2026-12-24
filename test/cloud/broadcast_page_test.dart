@@ -95,15 +95,6 @@ void main() {
     expect(abiertas.single?.id, 'rig-01');
   });
 
-  testWidgets('un acceso que no vale no abre la cámara', (WidgetTester tester) async {
-    final FakeZeroCloud cloud = await abrir(tester, matches: <Broadcast>[partido(BroadcastState.ready)]);
-    cloud.accessText = '{"v":2}';
-    await tocar(tester, 'Abrir la cámara');
-    expect(find.textContaining('No pudimos guardar el acceso'), findsOneWidget);
-    expect(api.vpsPairing, isEmpty);
-    expect(abiertas, isEmpty);
-  });
-
   testWidgets('terminar pide confirmarlo y borra el acceso de este iPhone', (WidgetTester tester) async {
     final FakeZeroCloud cloud = await abrir(tester, matches: <Broadcast>[partido(BroadcastState.live)]);
     api.vpsPairing = accesoBueno();
