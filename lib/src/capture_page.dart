@@ -44,6 +44,7 @@ import 'package:football_ai_capture/src/theme/zero_colors.dart';
 import 'package:football_ai_capture/src/theme/zero_mark.dart';
 import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/theme/zero_type.dart';
+import 'package:football_ai_capture/src/tunnel/relay_channel.dart';
 import 'package:football_ai_capture/src/tunnel/rig_tunnel.dart';
 import 'package:football_ai_capture/src/vps_pairing.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
@@ -427,6 +428,11 @@ class _CapturePageState extends State<CapturePage> {
                     _Preview(readout: r),
                   const SizedBox(height: 16),
                   _RecordButton(session: _session),
+                  // Pegados al botón: es lo que se mira nada más pulsarlo.
+                  if (_tunnel?.channels case final List<RelayChannel> channels when channels.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: ZeroMetrics.cardGap),
+                    _ReadingCard(title: 'Canales', readings: channels.map(channelReading).toList()),
+                  ],
                   const SizedBox(height: 10),
                   _SaveVideoRow(session: _session),
                   _RecordingBanner(readout: r),
