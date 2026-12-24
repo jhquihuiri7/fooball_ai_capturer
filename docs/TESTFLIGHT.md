@@ -39,8 +39,9 @@ tu PC, en la carpeta `zero-firma` de tu usuario, y en GitHub. No las mandes por 
      `testflight-*`.
    - *Environment secrets*: crea `ZERO_FIRMA` y pega todo el contenido de `ZERO_FIRMA.txt`. Después
      borra ese fichero.
-7. **En App Store Connect → Zero → TestFlight → Internal Testing.** Crea un grupo con distribución
-   automática y añádete. En el iPhone, instala la app TestFlight.
+7. **En App Store Connect → Zero → TestFlight.** El grupo ya existe: `Zero-Internal`, con distribución
+   automática. Para sumar a alguien, tiene que ser antes usuario de App Store Connect. En su iPhone,
+   instala la app TestFlight.
 
 ## Cada versión
 
@@ -58,6 +59,10 @@ mayor que el último.
 - **El detector de jugadores todavía no va dentro de la app.** Se copia a cada iPhone por cable, y los
   que ya lo tienen lo conservan al actualizar. En un iPhone nuevo Zero transmite, pero la cámara no
   sigue el juego.
+- **Cada versión le llega sola a todo el grupo** y sustituye a la que tenga. Si un iPhone se usa para
+  transmitir partidos de verdad, apaga en él las actualizaciones automáticas de Zero, dentro de TestFlight.
+- **Desde abril de 2027 Apple solo acepta apps hechas con el SDK de iOS 27**, que viene en Xcode 27. Hoy se
+  compila con Xcode 26.6: hay que cambiarlo antes, y coincide con el piloto.
 - El certificado y el perfil caducan al año. Para renovarlos, borra de `zero-firma` la clave, el
   certificado y el perfil, y repite los pasos 1, 2, 5 y 6. La clave de App Store Connect vale mientras
   no se revoque.
