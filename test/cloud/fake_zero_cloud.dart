@@ -106,6 +106,9 @@ class FakeZeroCloud implements ZeroCloud {
   Future<Broadcast> finish(String org, String broadcast) =>
       _do('terminar $broadcast', () => move(broadcast, BroadcastState.ending));
   @override
+  Future<String> recordingLink(String org, String broadcast) =>
+      _do('bajar $broadcast', () => 'https://bucket.ejemplo/$broadcast.mp4');
+  @override
   Future<void> deleteBroadcast(String org, String broadcast) =>
       _do('borrar $broadcast', () => matches.removeWhere((Broadcast b) => b.id == broadcast));
   @override

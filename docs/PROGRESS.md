@@ -12,6 +12,18 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · N-06 en la app — bajar la grabación · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
+
+En *Tu organización → Partidos* salen los que ya se transmitieron, con su grabación durante siete días.
+
+- **«Bajar»** abre la descarga en Safari: son varios GB, y así sigue aunque se cierre la app.
+- **«Copiar el enlace»** es para bajarlo en una computadora. Vale una hora y no pide iniciar sesión.
+- Si la transmisión se cerró sola, dice por qué: no llegaba video, o llegó a su límite de horas.
+
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y la pantalla mirada en una imagen. **Sin probar** en un iPhone.
+
+**Siguiente paso:** con un partido de verdad, comprobar que Safari lo guarda en Archivos y que de ahí pasa a Fotos.
+
 ## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Cuando el servidor lleva dos minutos sin contestar, sale el aviso con el botón «Encender otro servidor»: en la cámara,

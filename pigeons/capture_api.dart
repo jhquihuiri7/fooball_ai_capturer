@@ -422,6 +422,10 @@ abstract class CaptureHostApi {
 
   void clearVpsPairing();
 
+  /// Abre una dirección en Safari (N-06). La descarga de un partido, de varios GB, sigue ahí aunque
+  /// se cierre la app. Falla (`browser`) si no se puede.
+  void openInBrowser(String url);
+
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   bool hasRigSecret();
 

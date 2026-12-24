@@ -845,6 +845,9 @@ protocol CaptureHostApi {
   func loadVpsPairing() throws -> String
   func saveVpsPairing(pairing: String) throws
   func clearVpsPairing() throws
+  /// Abre una dirección en Safari (N-06). La descarga de un partido, de varios GB, sigue ahí aunque
+  /// se cierre la app. Falla (`browser`) si no se puede.
+  func openInBrowser(url: String) throws
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   func hasRigSecret() throws -> Bool
   /// Enseña el QR de alta con un secreto nuevo (IOS-97). `true` si el operador confirmó que
@@ -1311,6 +1314,23 @@ class CaptureHostApiSetup {
       }
     } else {
       clearVpsPairingChannel.setMessageHandler(nil)
+    }
+    /// Abre una dirección en Safari (N-06). La descarga de un partido, de varios GB, sigue ahí aunque
+    /// se cierre la app. Falla (`browser`) si no se puede.
+    let openInBrowserChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.openInBrowser\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openInBrowserChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let urlArg = args[0] as! String
+        do {
+          try api.openInBrowser(url: urlArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      openInBrowserChannel.setMessageHandler(nil)
     }
     /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
     let hasRigSecretChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.hasRigSecret\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

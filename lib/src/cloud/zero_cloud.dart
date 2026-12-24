@@ -87,6 +87,9 @@ abstract interface class ZeroCloud {
   /// Termina el partido, o cancela lo que se estaba preparando.
   Future<Broadcast> finish(String org, String broadcast);
 
+  /// Una dirección que baja el partido entero, durante una hora y sin iniciar sesión.
+  Future<String> recordingLink(String org, String broadcast);
+
   /// Solo un borrador.
   Future<void> deleteBroadcast(String org, String broadcast);
 
@@ -173,6 +176,13 @@ class HttpZeroCloud implements ZeroCloud {
   @override
   Future<Broadcast> finish(String org, String broadcast) async =>
       Broadcast.fromJson(await _ask('POST', '${_of(org, broadcast)}/finish'));
+
+  @override
+  Future<String> recordingLink(String org, String broadcast) async =>
+      switch (await _ask('GET', '${_of(org, broadcast)}/recording')) {
+        {'url': final String url} => url,
+        _ => throw const CloudFailure.unexpected(),
+      };
 
   @override
   Future<void> deleteBroadcast(String org, String broadcast) => _ask('DELETE', _of(org, broadcast));
