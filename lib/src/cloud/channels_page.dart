@@ -65,22 +65,13 @@ class _ChannelsPageState extends State<ChannelsPage> with CloudAction<ChannelsPa
   }
 
   Future<void> _disconnect(Channel channel) async {
-    final bool? sure = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialog) => AlertDialog(
-        title: Text('¿Quitar «${channel.name}»?'),
-        content: const Text('Zero olvida su clave. En la plataforma no cambia nada.'),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            style: TextButton.styleFrom(foregroundColor: ZeroColors.alarm),
-            child: const Text('Quitar'),
-          ),
-        ],
-      ),
+    final bool sure = await confirmCloud(
+      context,
+      title: '¿Quitar «${channel.name}»?',
+      text: 'Zero olvida su clave. En la plataforma no cambia nada.',
+      yes: 'Quitar',
     );
-    if (sure != true || !mounted) return;
+    if (!sure || !mounted) return;
     await ask(() => widget.cloud.disconnectChannel(widget.org.id, channel.id));
     if (mounted && failure == null) await _load();
   }
