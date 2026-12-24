@@ -44,6 +44,8 @@ class Org {
   /// Con qué se pinta el gráfico de sus partidos.
   final OrgBrand brand;
 
+  Org withBrand(OrgBrand brand) => Org(id: id, name: name, isOwner: isOwner, brand: brand);
+
   String get role => roleName(isOwner: isOwner);
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -70,6 +72,12 @@ abstract interface class ZeroCloud {
 
   /// El logo de la organización [org], un PNG.
   Future<List<int>> logo(String org);
+
+  /// Cambia sus colores, en ARGB; sin el primero, vuelven los de Zero. Solo el dueño.
+  Future<OrgBrand> setColours(String org, int? primary, int? accent);
+
+  /// Cambia su logo por un PNG ya preparado (`prepareLogo`), o lo quita. Solo el dueño.
+  Future<OrgBrand> setLogo(String org, List<int>? png);
 
   /// Quién está en la organización [org].
   Future<List<Person>> people(String org);
@@ -159,6 +167,18 @@ class HttpZeroCloud implements ZeroCloud {
 
   @override
   Future<List<int>> logo(String org) => _bytes('GET', '/v1/orgs/$org/brand/logo');
+
+  @override
+  Future<OrgBrand> setColours(String org, int? primary, int? accent) async => OrgBrand.fromJson(
+    await _ask('PUT', '/v1/orgs/$org/brand', <String, Object?>{
+      'primary': OrgBrand.hex(primary),
+      'accent': OrgBrand.hex(accent),
+    }),
+  );
+
+  @override
+  Future<OrgBrand> setLogo(String org, List<int>? png) async =>
+      OrgBrand.fromJson(await _ask(png == null ? 'DELETE' : 'PUT', '/v1/orgs/$org/brand/logo', png));
 
   @override
   Future<List<Person>> people(String org) => _list('/v1/orgs/$org/members', Person.fromJson);
@@ -254,7 +274,8 @@ class HttpZeroCloud implements ZeroCloud {
     _ => throw const CloudFailure.unexpected(),
   };
 
-  Future<Object?> _ask(String method, String path, [Map<String, Object?>? body]) async =>
+  /// [body] es un objeto para mandar en JSON, o los bytes de un PNG.
+  Future<Object?> _ask(String method, String path, [Object? body]) async =>
       _json(await _bytes(method, path, body));
 
   static Object? _json(List<int> bytes) {
@@ -265,7 +286,7 @@ class HttpZeroCloud implements ZeroCloud {
     }
   }
 
-  Future<List<int>> _bytes(String method, String path, [Map<String, Object?>? body]) async {
+  Future<List<int>> _bytes(String method, String path, [Object? body]) async {
     try {
       return await _send(method, path, body, await _token(fresh: false));
     } on CloudFailure catch (e) {
@@ -274,7 +295,7 @@ class HttpZeroCloud implements ZeroCloud {
     return _send(method, path, body, await _token(fresh: true));
   }
 
-  Future<List<int>> _send(String method, String path, Map<String, Object?>? body, String token) async {
+  Future<List<int>> _send(String method, String path, Object? body, String token) async {
     HttpClientRequest? open;
     Future<(int, List<int>)> exchange() async {
       final HttpClientRequest request = open = await _client.openUrl(method, _base.resolve(path));
@@ -282,7 +303,10 @@ class HttpZeroCloud implements ZeroCloud {
         // El permiso no viaja a ninguna otra dirección.
         ..followRedirects = false
         ..headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      if (body != null) {
+      if (body is List<int>) {
+        request.headers.contentType = ContentType('image', 'png');
+        request.add(body);
+      } else if (body != null) {
         request.headers.contentType = ContentType.json;
         request.add(utf8.encode(jsonEncode(body)));
       }

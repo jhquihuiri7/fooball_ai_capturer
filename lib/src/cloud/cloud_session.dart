@@ -105,6 +105,20 @@ class CloudSession extends ChangeNotifier {
 
   void choose(Org org) => _use(org);
 
+  /// Los colores y el logo de [org] (A-05). Los cambia el dueño, y los demás iPhone los ven la próxima
+  /// vez que hablen con la nube.
+  Future<void> setColours(Org org, int? primary, int? accent) async =>
+      _branded(org, await cloud.setColours(org.id, primary, accent));
+
+  Future<void> setLogo(Org org, List<int>? png) async => _branded(org, await cloud.setLogo(org.id, png));
+
+  void _branded(Org org, OrgBrand brand) {
+    final Org painted = org.withBrand(brand);
+    _orgs = <Org>[for (final Org o in orgs) o.id == org.id ? painted : o];
+    // Mientras se guardaba pudo elegir otra.
+    if (_org?.id == org.id) _use(painted);
+  }
+
   /// Otro correo para confirmar la dirección: la nube no acepta invitaciones sin eso.
   Future<void> sendEmailAgain() async {
     try {

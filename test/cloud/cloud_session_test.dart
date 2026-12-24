@@ -79,6 +79,19 @@ void main() {
     expect(session.shelf!.logoOf(club), isNotNull);
   });
 
+  test('al cambiar la marca la usa ya, y la recuerda', () async {
+    final FakeAccountService account = FakeAccountService(signedIn: ana);
+    final CloudSession session = await abrir(account, FakeZeroCloud(<Org>[FakeZeroCloud.liga, FakeZeroCloud.club]));
+    await session.setColours(session.org!, 0xFFE3141F, null);
+    await session.setLogo(session.org!, <int>[1, 2]);
+    const OrgBrand puesta = OrgBrand(primary: 0xFFE3141F, logo: 'aabbccdd');
+    expect(session.org!.brand, puesta);
+    expect(session.orgs.map((Org o) => o.brand), <OrgBrand>[puesta, const OrgBrand()]);
+    await reposo();
+    final CloudSession otra = await abrir(account, FakeZeroCloud()..fail = const CloudFailure.offline());
+    expect(otra.org!.brand, puesta);
+  });
+
   test('sin internet abre con la última que se eligió', () async {
     final FakeAccountService account = FakeAccountService(signedIn: ana);
     final CloudSession antes = await abrir(account, FakeZeroCloud(<Org>[FakeZeroCloud.liga, FakeZeroCloud.club]));

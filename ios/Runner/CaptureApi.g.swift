@@ -848,6 +848,9 @@ protocol CaptureHostApi {
   /// Abre una dirección en Safari (N-06). La descarga de un partido, de varios GB, sigue ahí aunque
   /// se cierre la app. Falla (`browser`) si no se puede.
   func openInBrowser(url: String) throws
+  /// El selector de fotos del sistema, para el logo de la organización (A-05). Un PNG de hasta 1024 px
+  /// de lado, o vacío si no se eligió ninguna. No pide permiso: la app solo recibe la elegida.
+  func pickImage() async throws -> FlutterStandardTypedData
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   func hasRigSecret() throws -> Bool
   /// Enseña el QR de alta con un secreto nuevo (IOS-97). `true` si el operador confirmó que
@@ -1331,6 +1334,23 @@ class CaptureHostApiSetup {
       }
     } else {
       openInBrowserChannel.setMessageHandler(nil)
+    }
+    /// El selector de fotos del sistema, para el logo de la organización (A-05). Un PNG de hasta 1024 px
+    /// de lado, o vacío si no se eligió ninguna. No pide permiso: la app solo recibe la elegida.
+    let pickImageChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.pickImage\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      pickImageChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.pickImage()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      pickImageChannel.setMessageHandler(nil)
     }
     /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
     let hasRigSecretChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.football_ai_capture.CaptureHostApi.hasRigSecret\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

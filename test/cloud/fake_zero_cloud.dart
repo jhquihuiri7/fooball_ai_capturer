@@ -45,6 +45,19 @@ class FakeZeroCloud implements ZeroCloud {
   @override
   Future<List<int>> logo(String org) => _do('logo $org', () => png);
 
+  /// Lo que contesta al cambiar los colores o el logo.
+  OrgBrand brand = const OrgBrand();
+  @override
+  Future<OrgBrand> setColours(String org, int? primary, int? accent) => _do(
+    'colores ${OrgBrand.hex(primary)} ${OrgBrand.hex(accent)}',
+    () => brand = OrgBrand(primary: primary, accent: accent, logo: brand.logo),
+  );
+  @override
+  Future<OrgBrand> setLogo(String org, List<int>? png) => _do('poner-logo ${png?.length}', () {
+    if (png != null) this.png = png;
+    return brand = OrgBrand(primary: brand.primary, accent: brand.accent, logo: png == null ? null : 'aabbccdd');
+  });
+
   /// Ana es la dueña; ver `FakeAccountService.ana`.
   List<Person> team = <Person>[
     const Person(uid: '1', label: 'Ana', isOwner: true),

@@ -426,6 +426,11 @@ abstract class CaptureHostApi {
   /// se cierre la app. Falla (`browser`) si no se puede.
   void openInBrowser(String url);
 
+  /// El selector de fotos del sistema, para el logo de la organización (A-05). Un PNG de hasta 1024 px
+  /// de lado, o vacío si no se eligió ninguna. No pide permiso: la app solo recibe la elegida.
+  @async
+  Uint8List pickImage();
+
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   bool hasRigSecret();
 
