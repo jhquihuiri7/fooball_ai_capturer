@@ -499,6 +499,27 @@ const int programCopyTargetFreeBytes = 12 * 1000 * 1000 * 1000;
 const int programCopyBytesPerHour = 2 * 1000 * 1000 * 1000;
 
 // --------------------------------------------------------------------------- //
+// La lista previa (A-04)
+// --------------------------------------------------------------------------- //
+
+/// Bits por segundo que pide el programa: el techo del video de `ProgramOutput` más el 15 % que añaden
+/// el audio, TS y SRT (`UplinkCheck.overhead`, en RigCore).
+const int uplinkFor1080pBps = 6900000;
+const int uplinkFor720pBps = 3450000;
+
+/// Los tramos de la prueba de subida: copia de `UplinkCheck.steps`.
+const int uplinkSteps = 3;
+
+/// La parte de los paquetes que se puede repetir sin que peligre la emisión. Con el 15 % de Starlink
+/// se cortó 40 veces en 80 minutos (2026-10-25).
+const double uplinkResentMax = 0.08;
+
+/// La batería que gasta un partido con su descanso: 33 % por hora sin cargador, en el 16 Pro
+/// (2026-10-14), dos horas largas.
+const double batteryForMatch = 0.7;
+const double batteryLow = 0.3;
+
+// --------------------------------------------------------------------------- //
 // Anuncios de la franja (IOS-49, ADR 0008 y ADR 0022 §6)
 // --------------------------------------------------------------------------- //
 

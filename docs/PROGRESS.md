@@ -12,6 +12,36 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · A-04 y C-06 — la lista previa y cada canal en palabras claras · 🚧 @ESTADOA04@; falta en los iPhone
+
+Debajo de EMITIR, según el momento:
+
+- **Antes de emitir,** la lista: internet, batería, espacio, servidor y canales. Avisa en rojo y no impide emitir.
+- **Emitiendo,** una fila por canal: «Al aire», «Conectando…» o qué falla y qué hacer («La plataforma no acepta la
+  clave: cámbiala en Canales. Se vuelve a intentar solo.»). Las frases salen de lo que dijo FFmpeg 6.1.1, el del
+  servidor, al provocarle cada fallo.
+
+**La subida se mide de verdad:** el mismo SRT del programa, contra el mismo servidor. Unos ocho segundos y hasta 5 MB,
+una vez al conectar y otra con «Medir». Dice también si la red no deja pasar el SRT, que es lo que falla en algunos
+Wi-Fi. EMITIR la corta. No le quita el sitio a quien esté emitiendo.
+
+| Red de mentira, 100 ms de ida y vuelta | Dijo |
+|---|---|
+| Tope de 6 Mbit/s | 5,9 |
+| Tope de 3,5 Mbit/s | 3,5 |
+| Tope de 1 Mbit/s | 1,2 |
+| Sin tope, 15 % de pérdida | 6,4 y 14,8 % reenviado |
+
+Eso se midió en Linux con libsrt 1.5.3 y MediaMTX 1.21.1, con la misma cuenta escrita en C. La de Swift tiene sus
+pruebas en GitHub, contra una red simulada y contra un servidor SRT dentro de la prueba.
+
+**Comprobado:** @COMPROBADOA04@ **Sin probar** en un iPhone ni con el servidor de verdad.
+
+**Queda fuera:** saber si está cargando. La lista solo se pone en rojo por la batería cuando queda menos del 30 %.
+
+**Siguiente paso:** en el iPhone, con el VPS de hoy y su QR Soporte: que la subida salga parecida a la de un test de
+velocidad, y que en un Wi-Fi que bloquee el SRT lo diga.
+
 ## 2026-12-24 · A-03 — nueva transmisión, y el acceso sin QR · 🚧 @ESTADOA03@; falta en los iPhone
 
 Con una organización, el inicio lleva a preparar la transmisión: título, canales y uno o dos iPhone.

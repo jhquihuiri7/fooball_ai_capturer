@@ -224,7 +224,7 @@ void main() {
     await host.becomeMaster('m_1');
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(hub.connections, 0);
-    expect(t.reading?.$1, contains('sin QR Soporte'));
+    expect(t.reading?.$1, contains('solo se graba en este iPhone'));
   });
 
   group('el esclavo', () {

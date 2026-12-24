@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
+import 'package:football_ai_capture/src/capture_labels.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/channel_form.dart';
@@ -16,8 +17,12 @@ import 'package:football_ai_capture/src/cloud/org_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/event_page.dart';
+import 'package:football_ai_capture/src/preflight.dart';
 import 'package:football_ai_capture/src/role_page.dart';
+import 'package:football_ai_capture/src/theme/zero_metrics.dart';
 import 'package:football_ai_capture/src/theme/zero_theme.dart';
+import 'package:football_ai_capture/src/tunnel/relay_channel.dart';
+import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/account/fake_account_service.dart';
@@ -60,6 +65,42 @@ Widget transmision(List<Broadcast> matches) {
   );
 }
 
+/// Lo que va debajo de EMITIR en la cámara: la cámara de verdad no se puede dibujar aquí.
+Widget camara(String boton, String titulo, List<CaptureReading> filas) => Scaffold(
+  body: SafeArea(
+    child: ListView(
+      padding: const EdgeInsets.all(ZeroMetrics.gutter),
+      children: <Widget>[
+        ZeroButton.primary(label: boton, onPressed: () {}, height: ZeroMetrics.recordHeight),
+        const SizedBox(height: ZeroMetrics.cardGap),
+        ZeroCard(
+          padding: ZeroMetrics.dataCardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ZeroSectionHeader(titulo, bottomGap: 8),
+              for (final CaptureReading r in filas) ZeroDataRow(r.label, r.value, tone: r.tone),
+            ],
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+
+List<RelayChannel> rele(List<(String, String)> canales) => RelayChannel.listFrom(<Object?>[
+  for (final (String nombre, String estado) in canales)
+    <String, Object?>{'name': nombre, 'label': '', 'on_air': true, 'status': estado},
+]);
+
+List<CaptureReading> previa(String subida, double bateria, List<(String, String)> canales) => <CaptureReading>[
+  preflightReading(UplinkReading.fromJson(subida)!.check(hd: true, canLower: true)),
+  preflightReading(batteryCheck(bateria)),
+  const CaptureReading('Espacio', '29.0 GB · copia del partido para ~13 h'),
+  const CaptureReading('Servidor', 'conectado', tone: ZeroTone.ok),
+  preflightReading(channelsCheck(rele(canales))!),
+];
+
 Widget inicio(CloudSession cloud) => AccountScope(open: () {}, cloud: cloud, child: const EventPage());
 
 void main() {
@@ -83,6 +124,29 @@ void main() {
     'lista': () => transmision(<Broadcast>[partido(BroadcastState.ready)]),
     'camara-uno': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready)),
     'camara-dos': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready, cameras: 2)),
+    'previa-bien': () => camara(
+      'EMITIR',
+      'Antes de emitir',
+      previa('{"confirmed_bps":6800000,"steps_passed":3,"resent":0.01}', 0.92, <(String, String)>[
+        ('youtube', 'en espera'),
+        ('tiktok', 'en espera'),
+      ]),
+    ),
+    'previa-mal': () => camara(
+      'EMITIR',
+      'Antes de emitir',
+      previa('{"confirmed_bps":5100000,"steps_passed":2,"resent":0.02}', 0.55, <(String, String)>[
+        ('youtube', 'en espera'),
+        ('facebook', 'no responde'),
+      ]),
+    ),
+    'al-aire': () => camara('PARAR', 'Canales', <CaptureReading>[
+      ...rele(<(String, String)>[
+        ('youtube', 'emitiendo'),
+        ('facebook', 'caido (Error opening output files: Operation not permitted)'),
+        ('tiktok', 'conectando'),
+      ]).map(channelReading),
+    ]),
   };
   for (final MapEntry<String, Widget Function()> p in pantallas.entries) {
     testWidgets(p.key, (WidgetTester tester) async {
