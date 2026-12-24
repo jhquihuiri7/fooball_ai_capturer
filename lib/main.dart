@@ -21,7 +21,7 @@ import 'package:football_ai_capture/src/account/firebase_account_service.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart';
 import 'package:football_ai_capture/src/auto_emitir.dart';
 import 'package:football_ai_capture/src/bench_page.dart';
-import 'package:football_ai_capture/src/cloud/cloud_session.dart' show openZeroCloud;
+import 'package:football_ai_capture/src/cloud/open_cloud.dart';
 import 'package:football_ai_capture/src/event_page.dart';
 import 'package:football_ai_capture/src/theme/zero_theme.dart';
 import 'package:football_ai_capture/src/zero_shell.dart';
