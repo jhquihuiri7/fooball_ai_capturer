@@ -7,17 +7,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/account/account_page.dart';
 import 'package:football_ai_capture/src/account/login_page.dart';
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
+import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
+import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/channel_form.dart';
 import 'package:football_ai_capture/src/cloud/channels_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
 import 'package:football_ai_capture/src/cloud/org_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
+import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/event_page.dart';
+import 'package:football_ai_capture/src/role_page.dart';
 import 'package:football_ai_capture/src/theme/zero_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/account/fake_account_service.dart';
 import '../test/cloud/fake_zero_cloud.dart';
+import '../test/cloud/match_fixture.dart';
+import '../test/fake_capture_api.dart';
 import '../test/zero_fonts.dart';
 
 FakeAccountService ana() => FakeAccountService(signedIn: FakeAccountService.ana);
@@ -38,6 +44,20 @@ FakeZeroCloud canales() => FakeZeroCloud()
         keySince: DateTime.now().subtract(Duration(days: days)),
       ),
   ];
+Widget transmision(List<Broadcast> matches) {
+  final FakeZeroCloud cloud = nubeConCanales(matches);
+  final BroadcastDesk desk = BroadcastDesk(cloud, FakeZeroCloud.liga);
+  addTearDown(desk.dispose);
+  return BroadcastPage(
+    cloud: cloud,
+    org: FakeZeroCloud.liga,
+    desk: desk,
+    kind: EventKind.football,
+    api: FakeCaptureApi(),
+    openCamera: (_, _) {},
+  );
+}
+
 Widget inicio(CloudSession cloud) => AccountScope(open: () {}, cloud: cloud, child: const EventPage());
 
 void main() {
@@ -56,6 +76,11 @@ void main() {
     'canales': () => ChannelsPage(cloud: canales(), org: FakeZeroCloud.liga),
     'conectar': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga),
     'tiktok': () => ChannelForm(cloud: canales(), org: FakeZeroCloud.liga, channel: canales().connected.last),
+    'transmision': () => transmision(<Broadcast>[]),
+    'preparando': () => transmision(<Broadcast>[partido(BroadcastState.preparing)]),
+    'lista': () => transmision(<Broadcast>[partido(BroadcastState.ready)]),
+    'camara-uno': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready)),
+    'camara-dos': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready, cameras: 2)),
   };
   for (final MapEntry<String, Widget Function()> p in pantallas.entries) {
     testWidgets(p.key, (WidgetTester tester) async {
@@ -66,7 +91,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(theme: zeroTheme(), debugShowCheckedModeBanner: false, home: p.value()),
       );
-      await tester.pumpAndSettle();
+      // Sin `pumpAndSettle`: mientras se prepara hay una barra que no para.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('capturas/${p.key}.png'));
     });
   }
