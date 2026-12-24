@@ -100,9 +100,14 @@ class _ChannelsPageState extends State<ChannelsPage> with CloudAction<ChannelsPa
     final bool sure = await confirmCloud(
       context,
       title: '¿Quitar «${channel.name}»?',
-      text: channel.byAccount
-          ? 'Zero borra el permiso y lo retira en ${channel.platform.label}. Tus videos siguen allí.'
-          : 'Zero olvida su clave. En la plataforma no cambia nada.',
+      text: switch (channel) {
+        Channel(byAccount: false) => 'Zero olvida su clave. En la plataforma no cambia nada.',
+        // El permiso de Facebook es de la persona, y vale para todas sus páginas.
+        Channel(platform: ChannelPlatform.facebook) =>
+          'Zero borra el permiso de esta página. Para quitarlo del todo, en Facebook abre Configuración → Integraciones '
+              'comerciales. Tus videos siguen allí.',
+        _ => 'Zero borra el permiso y lo retira en ${channel.platform.label}. Tus videos siguen allí.',
+      },
       yes: 'Quitar',
     );
     if (!sure || !mounted) return;

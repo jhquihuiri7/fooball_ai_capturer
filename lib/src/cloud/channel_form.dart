@@ -35,8 +35,8 @@ const Map<ChannelPlatform, String> channelGuide = <ChannelPlatform, String>{
       'Copia de tu plataforma la dirección del servidor, que empieza por rtmp:// o rtmps://, y la clave.',
 };
 
-/// Qué pasa al conectarlo con su cuenta, y qué permiso se da. Lo segundo lo pide YouTube, y el nombre del
-/// permiso es el que enseña Google.
+/// Qué pasa al conectarlo con su cuenta, y qué permiso se da. Lo segundo lo piden YouTube y Meta, y el nombre
+/// del permiso de YouTube es el que enseña Google.
 const Map<ChannelPlatform, (String, String)> accountGuide = <ChannelPlatform, (String, String)>{
   ChannelPlatform.youtube: (
     'Se abre la página de Google: elige la cuenta de tu canal y acepta. No hay claves que copiar, y en cada partido '
@@ -44,6 +44,14 @@ const Map<ChannelPlatform, (String, String)> accountGuide = <ChannelPlatform, (S
     'Google lo llama «Administrar tu cuenta de YouTube»: no tiene un permiso más pequeño para los directos. Zero solo '
         'crea, mira y borra los directos de tus partidos, y el permiso no llega a este iPhone.\n\n'
         'Al conectarlo aceptas los Términos del Servicio de YouTube: youtube.com/t/terms',
+  ),
+  ChannelPlatform.facebook: (
+    'Se abre la página de Facebook: elige qué páginas puede usar Zero y acepta. Cada una queda como un canal. No hay '
+        'claves que copiar, y en cada partido Zero crea el directo con su título.',
+    'Facebook pide permiso para ver qué páginas tienes, leer lo que publican y publicar en ellas. Zero solo crea y '
+        'termina los directos de tus partidos: no publica nada más ni toca tu perfil, y el permiso no llega a este '
+        'iPhone.\n\n'
+        'Facebook deja transmitir si tu cuenta tiene 60 días y tu página, 100 seguidores.',
   ),
 };
 

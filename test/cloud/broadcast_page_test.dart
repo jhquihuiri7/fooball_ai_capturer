@@ -172,9 +172,9 @@ void main() {
   });
 
   group('con un canal conectado con su cuenta', () {
-    Channel cuenta(String id, {bool lost = false}) => Channel(
+    Channel cuenta(String id, {bool lost = false, ChannelPlatform platform = ChannelPlatform.youtube}) => Channel(
       id: id,
-      platform: ChannelPlatform.youtube,
+      platform: platform,
       name: 'Liga $id',
       host: '',
       keySince: DateTime.now(),
@@ -218,6 +218,14 @@ void main() {
         expect(find.text('Copiar el de Liga a'), findsOneWidget, reason: 'también cuando ya está listo');
       });
     }
+
+    testWidgets('una página de Facebook solo transmite para todos', (WidgetTester tester) async {
+      await abrirCon(tester, <Channel>[cuenta('f', platform: ChannelPlatform.facebook)]);
+      await tocar(tester, 'Liga f');
+      expect(find.textContaining('solo transmite para todos'), findsNothing);
+      await tocar(tester, 'Solo tú');
+      expect(find.textContaining('solo transmite para todos'), findsOneWidget);
+    });
 
     testWidgets('sin elegirlo no pide nada, y el que perdió el permiso lo dice', (WidgetTester tester) async {
       final FakeZeroCloud cloud = await abrirCon(tester, <Channel>[cuenta('a'), cuenta('b', lost: true)]);

@@ -12,6 +12,19 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-24 · C-04 — Facebook con un botón · 🚧 @ESTADOFAC@; falta en los iPhone
+
+- **Por el mismo camino que YouTube.** La persona marca en Facebook qué páginas puede usar Zero, y cada una queda como un
+  canal.
+- Se dice qué permisos pide y que hacen falta 60 días de cuenta y 100 seguidores.
+- **Una página solo transmite para todos:** con otra opción se avisa antes de preparar.
+- Al quitar una página se dice dónde retirar el permiso del todo: en Facebook es de la persona, no de la página.
+
+**Comprobado:** @COMPROBADOFAC@
+
+**Siguiente paso:** en un iPhone, conectar una página de verdad. Antes hace falta la app de Meta (`docs/DESPLIEGUE.md` de
+`zero_nube`).
+
 ## 2026-12-24 · C-03, tercera parte — quién lo ve y el enlace de cada partido · 🚧 @ESTADOENL@; falta en los iPhone
 
 - **Antes de preparar se dice qué va a hacer Zero** en los canales conectados con su cuenta: crear el directo, con ese

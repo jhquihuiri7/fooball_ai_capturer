@@ -249,6 +249,11 @@ class _BroadcastPageState extends State<BroadcastPage> with CloudAction<Broadcas
           ),
       ],
     ),
+    if (_privacy != BroadcastPrivacy.public &&
+        channels.any((Channel c) => c.platform == ChannelPlatform.facebook)) ...<Widget>[
+      const SizedBox(height: 10),
+      const CloudText('Una página de Facebook solo transmite para todos. Elígelo, o quita ese canal.'),
+    ],
     const SizedBox(height: 14),
   ];
 
