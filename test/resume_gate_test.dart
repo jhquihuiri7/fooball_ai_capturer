@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/capture_page.dart';
 import 'package:football_ai_capture/src/capture_session.dart';
@@ -70,7 +71,8 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Ahora no'));
     await tester.pumpAndSettle();
-    expect((vueltas, await guardada()), (isEmpty, isFalse));
+    expect(vueltas, isEmpty);
+    expect(await guardada(), isFalse);
   });
 
   testWidgets('si ahora hay otro partido preparado, no se ofrece el de antes', (WidgetTester tester) async {
@@ -97,6 +99,14 @@ void main() {
 
   testWidgets('la cámara lo apunta al emitir y lo borra al parar', (WidgetTester tester) async {
     lienzo(tester, const Size(402, 874));
+    // La página lee el acceso por el canal de verdad, y sin nadie al otro lado la respuesta no llega.
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<Object?>(
+      const BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.loadVpsPairing',
+        CaptureHostApi.pigeonChannelCodec,
+      ),
+      (_) async => <Object?>[accesoBueno()],
+    );
     final CaptureSession session = CaptureSession(
       role: CameraRole.right,
       api: FakeCaptureApi(),
@@ -114,6 +124,7 @@ void main() {
     final OnAirMemory apuntado = (await OnAirMemory.load(DateTime.now()))!;
     expect((apuntado.role, apuntado.linkMode), (CameraRole.right, LinkMode.single));
     expect((apuntado.resolution, apuntado.directs), (ProgramResolution.p720, true));
+    expect(apuntado.rigId, 'rig-01');
     await session.toggleRecording();
     await tester.pump();
     expect(await guardada(), isFalse);
