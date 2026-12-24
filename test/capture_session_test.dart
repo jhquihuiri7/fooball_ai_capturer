@@ -1013,6 +1013,18 @@ void main() {
       expect(session.program, isNull);
     });
 
+    test('PARAR lo quita del aire con el programa todavía en marcha', () async {
+      final FakeRigApi rig = FakeRigApi();
+      final CaptureSession session = maestro(FakeCaptureApi(), rig);
+      final List<bool> enMarcha = <bool>[];
+      session.beforeStop = () async => enMarcha.add(rig.running);
+      await session.toggleRecording();
+      expect(enMarcha, isEmpty);
+      await session.toggleRecording();
+      expect(enMarcha, <bool>[true]);
+      expect(rig.running, isFalse);
+    });
+
     test('«Guardar vídeo» antes de EMITIR solo cambia el ajuste: EMITIR lo lleva al esclavo', () async {
       final FakeCaptureApi api = FakeCaptureApi();
       final CaptureSession session = maestro(api, FakeRigApi());

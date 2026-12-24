@@ -576,6 +576,13 @@ const int tunnelRetryMaxUnits = 30;
 /// Cada cuánto manda el maestro su telemetría: el VPS lo da por caído a los 3 s de silencio.
 const Duration tunnelTelemetryInterval = Duration(seconds: 1);
 
+/// Lo más que se espera al pulsar PARAR a que el servidor quite el directo del aire.
+const Duration offAirWait = Duration(milliseconds: 1500);
+
+/// Lo que se sigue emitiendo después: el relé mira cada medio segundo si está al aire
+/// (`POLL_S` de tools/stream_relay.py), y tarda un poco en cerrar.
+const Duration offAirSettle = Duration(seconds: 1);
+
 /// La clave de SharedPreferences con el nombre de este móvil para el VPS (`device_id`).
 const String tunnelDeviceIdKey = 'zero.tunnel_device_id';
 
