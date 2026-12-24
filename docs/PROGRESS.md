@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · A-02 y C-05 — los canales · 🚧 @ESTADOA02@; falta en los iPhone
+## 2026-12-24 · A-02 y C-05 — los canales · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
 
@@ -23,7 +23,7 @@ En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
 - El dueño conecta y quita. El operador prueba y cambia la clave, que es lo que hace falta el día del partido.
 - La clave no se guarda en el iPhone.
 
-**Comprobado:** @COMPROBADOA02@ **Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad.
 Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
 
 **Siguiente paso:** A-03, crear la transmisión y recibir el acceso sin QR.
