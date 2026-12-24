@@ -45,11 +45,15 @@ class ZeroShell extends StatefulWidget {
     this.zoom = singleDefaultZoom,
     this.autoEmitir,
     this.eventKind = EventKind.football,
+    this.replaceServer,
     super.key,
   });
 
   /// EMITIR sin tocar la pantalla (ver `CapturePage.autoEmitir`).
   final AutoEmitirConfig? autoEmitir;
+
+  /// Con una transmisión de la nube, pide otro servidor (ver `ServerLostCard`).
+  final Future<void> Function()? replaceServer;
 
   /// Lo que se transmite (ADR 0031). Sin fútbol no hay pestaña Partido.
   final EventKind eventKind;
@@ -175,6 +179,7 @@ class _ZeroShellState extends State<ZeroShell> {
         zoom: widget.zoom,
       autoEmitir: widget.autoEmitir,
       eventKind: widget.eventKind,
+      replaceServer: widget.replaceServer,
     );
     if (!widget.eventKind.isFootball) {
       return Scaffold(body: captura);

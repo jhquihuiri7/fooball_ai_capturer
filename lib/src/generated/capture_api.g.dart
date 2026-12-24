@@ -1175,6 +1175,26 @@ class CaptureHostApi {
     ;
   }
 
+  /// Abre una dirección en Safari (N-06). La descarga de un partido, de varios GB, sigue ahí aunque
+  /// se cierre la app. Falla (`browser`) si no se puede.
+  Future<void> openInBrowser(String url) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.openInBrowser$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[url]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Si este móvil ya tiene el secreto del soporte S (IOS-97). Solo dice si lo hay.
   Future<bool> hasRigSecret() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.football_ai_capture.CaptureHostApi.hasRigSecret$pigeonVar_messageChannelSuffix';

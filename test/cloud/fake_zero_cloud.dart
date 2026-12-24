@@ -40,6 +40,41 @@ class FakeZeroCloud implements ZeroCloud {
   @override
   Future<void> forgetMe() => _do('olvidar', () {});
 
+  /// Ana es la dueña; ver `FakeAccountService.ana`.
+  List<Person> team = <Person>[
+    const Person(uid: '1', label: 'Ana', isOwner: true),
+    const Person(uid: 'u-luis', label: 'luis@ejemplo.com', isOwner: false),
+  ];
+  List<Invitation> pending = <Invitation>[];
+
+  @override
+  Future<List<Person>> people(String org) => _look(() => List<Person>.of(team));
+  @override
+  Future<void> changeRole(String org, String uid, {required bool owner}) => _do('papel $uid $owner', () {
+    team = <Person>[
+      for (final Person p in team) p.uid == uid ? Person(uid: uid, label: p.label, isOwner: owner) : p,
+    ];
+  });
+  @override
+  Future<void> removePerson(String org, String uid) =>
+      _do('sacar $uid', () => team.removeWhere((Person p) => p.uid == uid));
+  @override
+  Future<List<Invitation>> invitations(String org) => _look(() => List<Invitation>.of(pending));
+  @override
+  Future<Invitation> invite(String org, String email, {required bool owner}) => _do('invitar $email $owner', () {
+    final Invitation made = Invitation(
+      id: 'i${pending.length + 1}',
+      email: email,
+      isOwner: owner,
+      link: 'https://zero.ejemplo/invitacion#$email',
+    );
+    pending = <Invitation>[...pending, made];
+    return made;
+  });
+  @override
+  Future<void> cancelInvitation(String org, String invitation) =>
+      _do('borrar $invitation', () => pending.removeWhere((Invitation i) => i.id == invitation));
+
   List<Channel> connected = <Channel>[];
   ProbeResult probe = const ProbeResult(ok: true, detail: 'La plataforma aceptó la clave.');
 
@@ -76,10 +111,10 @@ class FakeZeroCloud implements ZeroCloud {
   }
 
   /// Pone la transmisión [id] en otro estado, como hace la nube.
-  Broadcast move(String id, BroadcastState state) {
+  Broadcast move(String id, BroadcastState state, [BroadcastServer server = BroadcastServer.ok]) {
     final int i = matches.indexWhere((Broadcast b) => b.id == id);
     if (i < 0) throw const CloudFailure('not_found', 'No existe, o no tienes acceso.');
-    return matches[i] = Broadcast(id: id, plan: matches[i].plan, state: state);
+    return matches[i] = Broadcast(id: id, plan: matches[i].plan, state: state, server: server);
   }
 
   @override
@@ -100,8 +135,14 @@ class FakeZeroCloud implements ZeroCloud {
   Future<String> access(String org, String broadcast) => _do('acceso $broadcast', () => accessText);
   String accessText = '{}';
   @override
+  Future<Broadcast> replaceServer(String org, String broadcast) =>
+      _do('repuesto $broadcast', () => move(broadcast, BroadcastState.live, BroadcastServer.replacing));
+  @override
   Future<Broadcast> finish(String org, String broadcast) =>
       _do('terminar $broadcast', () => move(broadcast, BroadcastState.ending));
+  @override
+  Future<String> recordingLink(String org, String broadcast) =>
+      _do('bajar $broadcast', () => 'https://bucket.ejemplo/$broadcast.mp4');
   @override
   Future<void> deleteBroadcast(String org, String broadcast) =>
       _do('borrar $broadcast', () => matches.removeWhere((Broadcast b) => b.id == broadcast));

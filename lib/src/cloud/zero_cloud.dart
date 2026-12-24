@@ -11,11 +11,13 @@ import 'dart:io';
 import 'package:football_ai_capture/src/cloud/broadcast.dart';
 import 'package:football_ai_capture/src/cloud/channel.dart';
 import 'package:football_ai_capture/src/cloud/cloud_failure.dart';
+import 'package:football_ai_capture/src/cloud/people.dart';
 import 'package:football_ai_capture/src/constants.dart';
 
 export 'package:football_ai_capture/src/cloud/broadcast.dart';
 export 'package:football_ai_capture/src/cloud/channel.dart';
 export 'package:football_ai_capture/src/cloud/cloud_failure.dart';
+export 'package:football_ai_capture/src/cloud/people.dart';
 
 /// Un cliente de Zero: un club, una liga.
 class Org {
@@ -36,7 +38,7 @@ class Org {
   /// El dueño conecta los canales e invita a gente. El operador transmite.
   final bool isOwner;
 
-  String get role => isOwner ? 'Dueño' : 'Operador';
+  String get role => roleName(isOwner: isOwner);
 
   Map<String, Object?> toJson() => <String, Object?>{'id': id, 'name': name, 'role': isOwner ? 'owner' : 'operator'};
 }
@@ -54,6 +56,22 @@ abstract interface class ZeroCloud {
 
   /// Borra lo que la nube guarda de quien llama. Va antes de borrar la cuenta.
   Future<void> forgetMe();
+
+  /// Quién está en la organización [org].
+  Future<List<Person>> people(String org);
+
+  Future<void> changeRole(String org, String uid, {required bool owner});
+
+  /// Un dueño saca a cualquiera; un operador, solo a sí mismo. Siempre queda un dueño.
+  Future<void> removePerson(String org, String uid);
+
+  /// Las que nadie aceptó todavía. Las ve y las hace el dueño.
+  Future<List<Invitation>> invitations(String org);
+
+  /// Vale siete días y solo para ese correo. La nube no lo manda: el enlace lo comparte quien invita.
+  Future<Invitation> invite(String org, String email, {required bool owner});
+
+  Future<void> cancelInvitation(String org, String invitation);
 
   /// Los canales de la organización [org]. Los conecta y los quita el dueño.
   Future<List<Channel>> channels(String org);
@@ -81,8 +99,14 @@ abstract interface class ZeroCloud {
   /// El acceso a su servidor: el mismo JSON que lleva el QR Soporte, para guardarlo tal cual.
   Future<String> access(String org, String broadcast);
 
+  /// Otro servidor en lugar del que dejó de contestar. El acceso que ya tienen los iPhone sigue valiendo.
+  Future<Broadcast> replaceServer(String org, String broadcast);
+
   /// Termina el partido, o cancela lo que se estaba preparando.
   Future<Broadcast> finish(String org, String broadcast);
+
+  /// Una dirección que baja el partido entero, durante una hora y sin iniciar sesión.
+  Future<String> recordingLink(String org, String broadcast);
 
   /// Solo un borrador.
   Future<void> deleteBroadcast(String org, String broadcast);
@@ -116,6 +140,30 @@ class HttpZeroCloud implements ZeroCloud {
 
   @override
   Future<void> forgetMe() => _ask('DELETE', '/v1/me');
+
+  static String _role(bool owner) => owner ? 'owner' : 'operator';
+
+  @override
+  Future<List<Person>> people(String org) => _list('/v1/orgs/$org/members', Person.fromJson);
+
+  @override
+  Future<void> changeRole(String org, String uid, {required bool owner}) =>
+      _ask('PATCH', '/v1/orgs/$org/members/$uid', <String, Object?>{'role': _role(owner)});
+
+  @override
+  Future<void> removePerson(String org, String uid) => _ask('DELETE', '/v1/orgs/$org/members/$uid');
+
+  @override
+  Future<List<Invitation>> invitations(String org) => _list('/v1/orgs/$org/invitations', Invitation.fromJson);
+
+  @override
+  Future<Invitation> invite(String org, String email, {required bool owner}) async => Invitation.fromJson(
+    await _ask('POST', '/v1/orgs/$org/invitations', <String, Object?>{'email': email.trim(), 'role': _role(owner)}),
+  );
+
+  @override
+  Future<void> cancelInvitation(String org, String invitation) =>
+      _ask('DELETE', '/v1/orgs/$org/invitations/$invitation');
 
   @override
   Future<List<Channel>> channels(String org) => _list('/v1/orgs/$org/channels', Channel.fromJson);
@@ -164,8 +212,19 @@ class HttpZeroCloud implements ZeroCloud {
       jsonEncode(await _ask('GET', '${_of(org, broadcast)}/access'));
 
   @override
+  Future<Broadcast> replaceServer(String org, String broadcast) async =>
+      Broadcast.fromJson(await _ask('POST', '${_of(org, broadcast)}/replace'));
+
+  @override
   Future<Broadcast> finish(String org, String broadcast) async =>
       Broadcast.fromJson(await _ask('POST', '${_of(org, broadcast)}/finish'));
+
+  @override
+  Future<String> recordingLink(String org, String broadcast) async =>
+      switch (await _ask('GET', '${_of(org, broadcast)}/recording')) {
+        {'url': final String url} => url,
+        _ => throw const CloudFailure.unexpected(),
+      };
 
   @override
   Future<void> deleteBroadcast(String org, String broadcast) => _ask('DELETE', _of(org, broadcast));

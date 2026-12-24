@@ -12,7 +12,62 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · A-04 y C-06 — la lista previa y cada canal en palabras claras · 🚧 @ESTADOA04@; falta en los iPhone
+## 2026-12-24 · A-06 — volver al aire si la app se cierra · 🚧 @ESTADOVOL@; falta en los iPhone
+
+Si Zero falla, se apaga el iPhone o alguien lo cierra a mitad de una emisión, al abrirlo otra vez pregunta «Volver al
+aire». Con un toque abre la cámara como estaba y sale al aire sola en cuanto está lista.
+
+- **El marcador, el reloj y las alineaciones** ya se guardaban: siguen como estaban. Los canales tampoco hay que volver a
+  ponerlos: para el servidor es el mismo partido.
+- **El segundo iPhone** vuelve a la cámara, y el que dirige lo pone en marcha.
+- Vale también con el VPS de hoy y su QR Soporte. No necesita que la nube conteste.
+- No se ofrece si se pulsó PARAR, si pasaron más de cuatro horas o si en el iPhone ya está el acceso de otro partido.
+
+**Comprobado:** @COMPROBADOVOL@
+
+**Siguiente paso:** en los iPhone, cerrar la app emitiendo, con uno y con dos, y medir cuánto tarda en volver a salir.
+
+## 2026-12-24 · N-02 en la app — invitar a la gente · 🚧 @ESTADOGEN@; falta en los iPhone
+
+En *Tu organización → Gente*, lo que hasta ahora solo se podía por la API:
+
+- **El dueño invita** escribiendo un correo. La app copia el enlace para mandarlo por WhatsApp: vale siete días y solo
+  para ese correo. También cambia el papel, saca a alguien y borra una invitación.
+- **El operador** ve quién está y puede salirse. Siempre queda un dueño.
+
+**Comprobado:** @COMPROBADOGEN@
+
+**Queda fuera:** que el enlace abra la app solo. Hoy se pega; llega con la página publicada (P-03).
+
+**Siguiente paso:** A-06, volver a la transmisión si la app se cierra.
+
+## 2026-12-24 · N-06 en la app — bajar la grabación · 🚧 @ESTADOBAJ@; falta en los iPhone
+
+En *Tu organización → Partidos* salen los que ya se transmitieron, con su grabación durante siete días.
+
+- **«Bajar»** abre la descarga en Safari: son varios GB, y así sigue aunque se cierre la app.
+- **«Copiar el enlace»** es para bajarlo en una computadora. Vale una hora y no pide iniciar sesión.
+- Si la transmisión se cerró sola, dice por qué: no llegaba video, o llegó a su límite de horas.
+
+**Comprobado:** @COMPROBADOBAJ@
+
+**Siguiente paso:** con un partido de verdad, comprobar que Safari lo guarda en Archivos y que de ahí pasa a Fotos.
+
+## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 @ESTADOREP@; falta en los iPhone
+
+Cuando el servidor lleva dos minutos sin contestar, sale el aviso con el botón «Encender otro servidor»: en la cámara,
+debajo de EMITIR, y en la pantalla de la transmisión.
+
+- **No hay que tocar nada más.** El nuevo lleva el mismo nombre y las mismas claves: los iPhone reconectan solos y sale
+  por los canales que ya estaban al aire (`zero_nube` y ADR 0038).
+- **Si el que falla es el internet del iPhone,** la nube dice que el servidor sí contesta y no enciende otro.
+- Solo lo ve quien dirige. Tras pedirlo, el botón vuelve a los cinco minutos si el nuevo tampoco contesta.
+
+**Comprobado:** @COMPROBADOREP@
+
+**Siguiente paso:** un simulacro con un servidor de verdad: apagarlo a mitad de una prueba y medir cuánto dura el corte.
+
+## 2026-12-24 · A-04 y C-06 — la lista previa y cada canal en palabras claras · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Debajo de EMITIR, según el momento:
 
@@ -35,14 +90,15 @@ Wi-Fi. EMITIR la corta. No le quita el sitio a quien esté emitiendo.
 Eso se midió en Linux con libsrt 1.5.3 y MediaMTX 1.21.1, con la misma cuenta escrita en C. La de Swift tiene sus
 pruebas en GitHub, contra una red simulada y contra un servidor SRT dentro de la prueba.
 
-**Comprobado:** @COMPROBADOA04@ **Sin probar** en un iPhone ni con el servidor de verdad.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone ni con el servidor de verdad.
 
 **Queda fuera:** saber si está cargando. La lista solo se pone en rojo por la batería cuando queda menos del 30 %.
 
 **Siguiente paso:** en el iPhone, con el VPS de hoy y su QR Soporte: que la subida salga parecida a la de un test de
 velocidad, y que en un Wi-Fi que bloquee el SRT lo diga.
 
-## 2026-12-24 · A-03 — nueva transmisión, y el acceso sin QR · 🚧 @ESTADOA03@; falta en los iPhone
+## 2026-12-24 · A-03 — nueva transmisión, y el acceso sin QR · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Con una organización, el inicio lleva a preparar la transmisión: título, canales y uno o dos iPhone.
 
@@ -57,12 +113,12 @@ Con una organización, el inicio lleva a preparar la transmisión: título, cana
   0038).
 - La privacidad no se pregunta todavía: con una clave, la pone cada plataforma. Llega con C-03 y C-04.
 
-**Comprobado:** @COMPROBADOA03@ **Sin probar** en un iPhone ni con un servidor de verdad: la nube de ensayo todavía no
-enciende ninguno (N-04).
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone ni con un servidor de verdad: la nube de ensayo todavía no enciende ninguno (N-04).
 
 **Siguiente paso:** A-04, la lista previa y el estado de cada canal.
 
-## 2026-12-24 · A-02 y C-05 — los canales · 🚧 @ESTADOA02@; falta en los iPhone
+## 2026-12-24 · A-02 y C-05 — los canales · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
 
@@ -73,10 +129,12 @@ En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
 - El dueño conecta y quita. El operador prueba y cambia la clave, que es lo que hace falta el día del partido.
 - La clave no se guarda en el iPhone.
 
-**Comprobado:** @COMPROBADOA02@ **Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad.
-Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone, contra la nube de ensayo ni con una plataforma de verdad. Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
 
-## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 @ESTADOA01@; falta en los iPhone
+**Siguiente paso:** A-03, crear la transmisión y recibir el acceso sin QR.
+
+## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Es de la versión comercial. La app habla por primera vez con Zero Nube, la de ensayo.
 
@@ -89,9 +147,10 @@ Es de la versión comercial. La app habla por primera vez con Zero Nube, la de e
   borra nada.
 - El QR Soporte sigue valiendo sin cuenta: es el respaldo.
 
-**Comprobado:** @COMPROBADOA01@ **Sin probar** en un iPhone ni contra la nube de ensayo.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes.
+**Sin probar** en un iPhone ni contra la nube de ensayo.
 
-**Queda fuera:** que el dueño invite a su gente desde la app. Hoy solo se puede por la API.
+**Queda fuera:** que el dueño invite a su gente desde la app. Llegó después (N-02 en la app).
 
 **Siguiente paso:** A-02, la pantalla de canales.
 

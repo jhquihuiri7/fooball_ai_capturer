@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_desk.dart';
 import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
+import 'package:football_ai_capture/src/cloud/server_lost_card.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
@@ -96,6 +97,45 @@ void main() {
     await tocar(tester, 'Abrir la cámara');
     expect(cloud.calls, isEmpty);
     expect(abiertas.single?.id, 'rig-01');
+  });
+
+  testWidgets('si el servidor calla se puede encender otro, y se espera a que conteste', (WidgetTester tester) async {
+    const BroadcastState alAire = BroadcastState.live;
+    final FakeZeroCloud cloud = await abrir(
+      tester,
+      matches: <Broadcast>[partido(alAire, server: BroadcastServer.silent)],
+    );
+    expect(find.text('El servidor no contesta'.toUpperCase()), findsOneWidget);
+    cloud.failOn['repuesto'] = const CloudFailure('server_alive', 'El servidor está contestando.');
+    await tocar(tester, 'Encender otro servidor');
+    expect(find.text('El servidor está contestando.'), findsOneWidget);
+    cloud.failOn.clear();
+    await tocar(tester, 'Encender otro servidor');
+    expect(cloud.calls, <String>['repuesto rig-01', 'repuesto rig-01']);
+    expect(find.textContaining('Encendiendo otro servidor'), findsOneWidget);
+    // La cámara se puede abrir mientras tanto: el acceso es el mismo.
+    expect(find.text('Abrir la cámara'), findsOneWidget);
+    cloud.move('rig-01', alAire);
+    await tester.pump(cloudPollInterval);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tu servidor está listo'), findsOneWidget);
+  });
+
+  testWidgets('el aviso de la cámara espera un rato antes de dejar pedir otro', (WidgetTester tester) async {
+    int pedidos = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: zeroTheme(),
+        home: Scaffold(body: ServerLostCard(replace: () async => pedidos++)),
+      ),
+    );
+    await tocar(tester, 'Encender otro servidor');
+    expect(find.text('Encender otro servidor'), findsNothing);
+    expect(find.textContaining('No toques nada'), findsOneWidget);
+    await tester.pump(serverReplaceWait);
+    await tocar(tester, 'Encender otro servidor');
+    expect(pedidos, 2);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('terminar pide confirmarlo y borra el acceso de este iPhone', (WidgetTester tester) async {

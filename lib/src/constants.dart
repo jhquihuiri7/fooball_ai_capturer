@@ -569,6 +569,10 @@ const String tunnelDeviceIdKey = 'zero.tunnel_device_id';
 const Duration masterLostLinkDown = Duration(seconds: 2);
 const Duration masterLostHubSays = Duration(seconds: 5);
 
+/// Sin túnel tanto tiempo, se ofrece encender otro servidor. Los mismos dos minutos con los que la nube
+/// lo da por callado (`SILENT` de `zero_nube`): antes diría que no.
+const Duration serverLostAfter = Duration(minutes: 2);
+
 /// La ruta de MediaMTX del programa (`PROGRAM_SRT_PATH`; `ProgramSrt.path` en RigCore).
 const String programSrtPath = 'programa';
 
@@ -596,6 +600,13 @@ const Duration cloudRequestTimeout = Duration(seconds: 15);
 
 /// Cada cuánto se pregunta si el servidor del partido ya está listo. Tarda unos dos minutos.
 const Duration cloudPollInterval = Duration(seconds: 3);
+
+/// Lo que se espera a un servidor de repuesto antes de poder pedir otro (`REPLACING` de `zero_nube`).
+const Duration serverReplaceWait = Duration(minutes: 5);
+
+/// Desde que se pulsó EMITIR, hasta cuándo se ofrece volver al abrir la app: un partido entero, con su
+/// gracia.
+const Duration onAirMemoryLife = Duration(hours: 4);
 
 /// Caracteres mínimos de una contraseña nueva. Firebase acepta 6; se pide algo más.
 const int accountPasswordMinChars = 8;

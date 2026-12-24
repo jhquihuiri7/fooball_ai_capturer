@@ -153,7 +153,14 @@ void main() {
       (200, partido('preparing')),
       (200, partido('ready')),
       (200, <String, Object?>{'v': 1, 'rig_id': 't1'}),
-      (200, partido('ending')),
+      (200, <String, Object?>{...partido('live'), 'server': 'replacing'}),
+      (200, <String, Object?>{
+        ...partido('ended'),
+        'live_at': '2026-12-24T20:00:00Z',
+        'closed_by': 'idle',
+        'recording': <String, Object?>{'size': 4200000000, 'until': '2026-12-31T23:30:00.123456Z'},
+      }),
+      (200, <String, Object?>{'url': 'https://bucket.ejemplo/p.mp4'}),
       (204, ''),
       (200, <Object?>[partido('algo-nuevo'), partido('live')..remove('kind')]),
       (200, <String, Object?>{'running': 0, 'at_once': 1, 'matches': 2, 'matches_per_month': 4, 'hours_per_match': 3}),
@@ -165,7 +172,13 @@ void main() {
     expect((await cliente.prepare('a1', 't1')).isRunning, isTrue);
     expect((await cliente.broadcast('a1', 't1')).isReady, isTrue);
     expect(await cliente.access('a1', 't1'), '{"v":1,"rig_id":"t1"}');
-    expect((await cliente.finish('a1', 't1')).isRunning, isFalse);
+    final Broadcast otro = await cliente.replaceServer('a1', 't1');
+    expect((otro.isReady, otro.server, otro.isWaiting), (true, BroadcastServer.replacing, true));
+    final Broadcast hecho = await cliente.finish('a1', 't1');
+    expect((hecho.isRunning, hecho.closedBy, hecho.recording?.bytes), (false, 'idle', 4200000000));
+    expect(hecho.liveAt, DateTime.utc(2026, 12, 24, 20).toLocal());
+    expect(hecho.recording?.until.toUtc().day, 31);
+    expect(await cliente.recordingLink('a1', 't1'), 'https://bucket.ejemplo/p.mp4');
     await cliente.deleteBroadcast('a1', 't1');
     final List<Broadcast> todas = await cliente.broadcasts('a1');
     expect(todas.map((Broadcast b) => b.isRunning), <bool>[false, true]);
@@ -177,10 +190,43 @@ void main() {
       'POST /v1/orgs/a1/broadcasts/t1/prepare Bearer permiso',
       'GET /v1/orgs/a1/broadcasts/t1 Bearer permiso',
       'GET /v1/orgs/a1/broadcasts/t1/access Bearer permiso',
+      'POST /v1/orgs/a1/broadcasts/t1/replace Bearer permiso',
       'POST /v1/orgs/a1/broadcasts/t1/finish Bearer permiso',
+      'GET /v1/orgs/a1/broadcasts/t1/recording Bearer permiso',
       'DELETE /v1/orgs/a1/broadcasts/t1 Bearer permiso',
       'GET /v1/orgs/a1/broadcasts Bearer permiso',
       'GET /v1/orgs/a1/usage Bearer permiso',
+    ]);
+  });
+
+  test('la gente y las invitaciones, con el papel en el idioma de la nube', () async {
+    const Map<String, Object?> invitacion = <String, Object?>{'id': 'i1', 'email': 'eva@ejemplo.com', 'role': 'owner'};
+    final FakeCloudServer nube = await FakeCloudServer.start(<Answer>[
+      (200, <Object?>[
+        <String, Object?>{'uid': 'u1', 'name': null, 'email': 'luis@ejemplo.com', 'role': 'operator'},
+        <String, Object?>{'uid': 'u2', 'name': 'Ana', 'email': null, 'role': 'owner'},
+      ]),
+      (200, <String, Object?>{}),
+      (204, ''),
+      (201, <String, Object?>{...invitacion, 'link': 'https://zero/x'}),
+      (200, <Object?>[invitacion]),
+      (204, ''),
+    ]);
+    final ZeroCloud cliente = nube.client();
+    final List<Person> gente = await cliente.people('a1');
+    expect(gente.map((Person p) => (p.label, p.isOwner)), <(String, bool)>[('luis@ejemplo.com', false), ('Ana', true)]);
+    await cliente.changeRole('a1', 'u1', owner: true);
+    await cliente.removePerson('a1', 'u1');
+    expect((await cliente.invite('a1', ' eva@ejemplo.com ', owner: true)).link, 'https://zero/x');
+    expect((await cliente.invitations('a1')).single.link, isEmpty);
+    await cliente.cancelInvitation('a1', 'i1');
+    expect(nube.asked, <String>[
+      'GET /v1/orgs/a1/members Bearer permiso',
+      'PATCH /v1/orgs/a1/members/u1 Bearer permiso {"role":"owner"}',
+      'DELETE /v1/orgs/a1/members/u1 Bearer permiso',
+      'POST /v1/orgs/a1/invitations Bearer permiso {"email":"eva@ejemplo.com","role":"owner"}',
+      'GET /v1/orgs/a1/invitations Bearer permiso',
+      'DELETE /v1/orgs/a1/invitations/i1 Bearer permiso',
     ]);
   });
 
