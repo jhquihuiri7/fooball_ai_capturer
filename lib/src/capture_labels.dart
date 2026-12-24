@@ -20,6 +20,7 @@ import 'package:football_ai_capture/src/constants.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/generated/rig_api.g.dart';
 import 'package:football_ai_capture/src/stream_url.dart';
+import 'package:football_ai_capture/src/tunnel/relay_channel.dart';
 import 'package:football_ai_capture/src/widgets/zero_widgets.dart';
 
 /// Bits por segundo a los que el nativo escribe el fichero local.
@@ -46,6 +47,17 @@ class CaptureReading {
   final String value;
   final ZeroTone tone;
 }
+
+/// La fila de un canal del servidor (C-06).
+CaptureReading channelReading(RelayChannel channel) => CaptureReading(
+  channel.title,
+  channel.text,
+  tone: switch (channel.health) {
+    RelayHealth.live => ZeroTone.ok,
+    RelayHealth.failing => ZeroTone.bad,
+    RelayHealth.waiting || RelayHealth.connecting => ZeroTone.neutral,
+  },
+);
 
 /// `04:12`. Sin horas: un partido no llega, y `00:04:12` ocupa el doble a la misma
 /// distancia de lectura. Nunca negativo: un reloj que se corrige hacia atrás no puede

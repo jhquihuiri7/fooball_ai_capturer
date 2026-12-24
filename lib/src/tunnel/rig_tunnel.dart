@@ -23,6 +23,7 @@ import 'package:football_ai_capture/src/server/master_host.dart';
 import 'package:football_ai_capture/src/server/match_engine.dart';
 import 'package:football_ai_capture/src/server/replica.dart';
 
+import 'package:football_ai_capture/src/tunnel/relay_channel.dart';
 import 'package:football_ai_capture/src/tunnel/tunnel_v1.dart';
 import 'package:football_ai_capture/src/tunnel/vps_tunnel.dart';
 import 'package:football_ai_capture/src/vps_pairing.dart';
@@ -117,6 +118,10 @@ class RigTunnel extends ChangeNotifier {
   int _sinceRefresh = 0;
 
   VpsTunnel? get tunnel => _tunnel;
+
+  /// Los canales del servidor y cómo va cada uno. Vacía sin túnel, o con un servidor sin relé.
+  List<RelayChannel> get channels => _channels;
+  List<RelayChannel> _channels = const <RelayChannel>[];
 
   /// El maestro no contesta ni por el enlace ni por el VPS (ADR 0023 §8). Sin túnel nunca
   /// lo dice: puede que el aislado sea este.
@@ -286,6 +291,8 @@ class RigTunnel extends ChangeNotifier {
     final bool arriba = _tunnel?.isUp ?? false;
     if (!arriba) {
       _masterLostSinceMs = null;
+      // Sin oír al servidor no se sabe cómo van: no se enseña un «Al aire» viejo.
+      _channels = const <RelayChannel>[];
       if (host.engine case final MatchEngine e) {
         // El relé sigue en el VPS aunque no le oigamos; lo que no se puede es mandarle.
         e.setRelay(streaming: e.streaming, canStream: false);
@@ -309,7 +316,9 @@ class RigTunnel extends ChangeNotifier {
     switch (type) {
       case 'relay_state':
         host.engine?.setRelay(streaming: data['streaming']! as bool, canStream: data['can_stream']! as bool);
+        _channels = RelayChannel.listFrom(data['destinations']! as List<Object?>);
         _followEmitting();
+        notifyListeners();
       case 'ads_changed':
         unawaited(_ads(data));
       case 'master_status':

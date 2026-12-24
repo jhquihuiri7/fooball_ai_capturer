@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -138,6 +139,37 @@ void main() {
       emite = false;
       t.update();
       expect((await p.next('relay_command')).data['action'], 'stop');
+    });
+
+    test('dice cómo va cada canal, y sin el VPS no enseña un «Al aire» viejo', () async {
+      final RigTunnel t = abre();
+      Future<void> hasta(bool Function() listo) async {
+        final Completer<void> hecho = Completer<void>();
+        void mira() => listo() && !hecho.isCompleted ? hecho.complete() : null;
+        t.addListener(mira);
+        await hecho.future.timeout(FakeHub.patience);
+        t.removeListener(mira);
+      }
+
+      await host.becomeMaster('m_1');
+      final HubPeer p = await hub.welcome();
+      final Future<void> llega = hasta(() => t.channels.isNotEmpty);
+      p.send('relay_state', <String, Object?>{
+        ...rele(alAire: true),
+        'destinations': <Object?>[
+          <String, Object?>{
+            'name': 'youtube',
+            'label': 'rtmps://a.rtmps.youtube.com/live2/****',
+            'on_air': true,
+            'status': 'emitiendo',
+          },
+        ],
+      });
+      await llega;
+      expect((t.channels.single.title, t.channels.single.text), ('YouTube', 'Al aire'));
+      final Future<void> seVa = hasta(() => t.channels.isEmpty);
+      await p.close();
+      await seVa;
     });
 
     test('un esclavo que toma el relevo no vuelve a poner al aire lo que se quitó', () async {
