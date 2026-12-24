@@ -47,6 +47,7 @@ En *Tu organización → Canales*: conectar, probar, cambiar la clave y quitar.
 Los pasos salen de las ayudas de cada plataforma: hay que seguirlos una vez con cuentas reales.
 
 ## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 @ESTADOA01@; falta en los iPhone
+## 2026-12-24 · A-01 — la cuenta y la organización, para usar la nube · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Es de la versión comercial. La app habla por primera vez con Zero Nube, la de ensayo.
 
@@ -59,7 +60,7 @@ Es de la versión comercial. La app habla por primera vez con Zero Nube, la de e
   borra nada.
 - El QR Soporte sigue valiendo sin cuenta: es el respaldo.
 
-**Comprobado:** @COMPROBADOA01@ **Sin probar** en un iPhone ni contra la nube de ensayo.
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone ni contra la nube de ensayo.
 
 **Queda fuera:** que el dueño invite a su gente desde la app. Hoy solo se puede por la API.
 
