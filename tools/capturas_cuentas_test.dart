@@ -13,6 +13,7 @@ import 'package:football_ai_capture/src/cloud/broadcast_page.dart';
 import 'package:football_ai_capture/src/cloud/channel_form.dart';
 import 'package:football_ai_capture/src/cloud/channels_page.dart';
 import 'package:football_ai_capture/src/cloud/cloud_session.dart';
+import 'package:football_ai_capture/src/cloud/matches_page.dart';
 import 'package:football_ai_capture/src/cloud/org_page.dart';
 import 'package:football_ai_capture/src/cloud/zero_cloud.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
@@ -122,6 +123,7 @@ void main() {
     'transmision': () => transmision(<Broadcast>[]),
     'preparando': () => transmision(<Broadcast>[partido(BroadcastState.preparing)]),
     'lista': () => transmision(<Broadcast>[partido(BroadcastState.ready)]),
+    'partidos': () => MatchesPage(cloud: nubeConCanales(partidosHechos()), org: FakeZeroCloud.liga),
     'callado': () => transmision(<Broadcast>[partido(BroadcastState.live, server: BroadcastServer.silent)]),
     'repuesto': () => transmision(<Broadcast>[partido(BroadcastState.live, server: BroadcastServer.replacing)]),
     'camara-uno': () => RolePage(api: FakeCaptureApi(), broadcast: partido(BroadcastState.ready)),

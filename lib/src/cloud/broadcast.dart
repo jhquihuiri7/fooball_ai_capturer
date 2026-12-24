@@ -53,12 +53,33 @@ class BroadcastPlan {
   };
 }
 
+/// El partido entero, mientras se pueda bajar.
+class MatchRecording {
+  const MatchRecording({required this.bytes, required this.until});
+
+  static MatchRecording? fromJson(Object? json) => switch (json) {
+    {'size': final int size, 'until': final String until} => MatchRecording(
+      bytes: size,
+      until: DateTime.parse(until).toLocal(),
+    ),
+    _ => null,
+  };
+
+  final int bytes;
+
+  /// Cuándo se borra.
+  final DateTime until;
+}
+
 class Broadcast {
   const Broadcast({
     required this.id,
     required this.plan,
     required this.state,
     this.server = BroadcastServer.ok,
+    this.liveAt,
+    this.closedBy,
+    this.recording,
   });
 
   factory Broadcast.fromJson(Object? json) {
@@ -80,6 +101,9 @@ class Broadcast {
         // Con uno que esta versión no conoce no se puede hacer nada.
         state: BroadcastState.values.asNameMap()[state] ?? BroadcastState.ended,
         server: BroadcastServer.values.asNameMap()[json['server']] ?? BroadcastServer.ok,
+        liveAt: DateTime.tryParse('${json['live_at']}')?.toLocal(),
+        closedBy: json['closed_by'] as String?,
+        recording: MatchRecording.fromJson(json['recording']),
       );
     }
     throw const CloudFailure.unexpected();
@@ -89,6 +113,13 @@ class Broadcast {
   final BroadcastPlan plan;
   final BroadcastState state;
   final BroadcastServer server;
+
+  /// Cuándo salió al aire.
+  final DateTime? liveAt;
+
+  /// Si se cerró sola, por qué: `idle`, nadie transmitía; `hours`, se pasó de sus horas.
+  final String? closedBy;
+  final MatchRecording? recording;
 
   /// Ya tiene servidor: se puede abrir la cámara y emitir.
   bool get isReady => state == BroadcastState.ready || state == BroadcastState.live;

@@ -201,6 +201,13 @@ final class CaptureHostApiImpl: NSObject, CaptureHostApi {
         }
     }
 
+    func openInBrowser(url: String) throws {
+        guard let destino = URL(string: url), destino.scheme == "https" else {
+            throw PigeonError(code: "browser", message: "No es una dirección que se pueda abrir.", details: nil)
+        }
+        UIApplication.shared.open(destino)
+    }
+
     func clearVpsPairing() throws {
         try VpsPairingKeychain.access.clear()
     }
