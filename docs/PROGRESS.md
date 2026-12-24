@@ -12,7 +12,6 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-<<<<<<< HEAD
 ## 2026-12-24 · IOS-135 — EMITIR también pone al aire · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 El relé del VPS va a arrancar en espera (NUBE-21): el programa llega, y no sale a YouTube hasta que alguien lo
@@ -31,10 +30,7 @@ VPS**: solo cambiaba su texto. Desde un mando sí llegaba.
 
 **Orden para estrenarlo:** primero esta versión en los dos iPhone, y después redesplegar el VPS.
 
-## 2026-12-24 · IOS-134 — el detector va dentro de la app · 🚧 @ESTADO134@; falta en los iPhone
-=======
 ## 2026-12-24 · IOS-134 — el detector va dentro de la app · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
->>>>>>> feat/ios-134-detector-dentro
 
 Es de la versión comercial (D-02 del encargo de Jhonatan): un detector que se pueda vender, y que no haya que
 copiar por cable.
@@ -50,7 +46,8 @@ copiar por cable.
   cable de mentira podía entregar un mensaje antes de avisar de que estaba conectado. El de verdad no puede.
 
 **Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y el modelo está dentro de la app compilada.
-**Sin probar en un iPhone:** si sigue bien el juego, a cuántas veces por segundo corre y cuánto calienta. Los pesos no cambian la red que se midió en octubre.
+**Sin probar en un iPhone:** si sigue bien el juego, a cuántas veces por segundo corre y cuánto calienta. Los
+pesos no cambian la red que se midió en octubre.
 
 **Queda fuera:** la lista de autores de las fotos, que tiene que poder verse desde la app antes del piloto.
 
