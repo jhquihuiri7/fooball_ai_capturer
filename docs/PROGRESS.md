@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · N-02 en la app — invitar a la gente · 🚧 @ESTADOGEN@; falta en los iPhone
+## 2026-12-24 · N-02 en la app — invitar a la gente · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Gente*, lo que hasta ahora solo se podía por la API:
 
@@ -20,13 +20,13 @@ En *Tu organización → Gente*, lo que hasta ahora solo se podía por la API:
   para ese correo. También cambia el papel, saca a alguien y borra una invitación.
 - **El operador** ve quién está y puede salirse. Siempre queda un dueño.
 
-**Comprobado:** @COMPROBADOGEN@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y la pantalla mirada en una imagen. **Sin probar** en un iPhone.
 
 **Queda fuera:** que el enlace abra la app solo. Hoy se pega; llega con la página publicada (P-03).
 
 **Siguiente paso:** A-06, volver a la transmisión si la app se cierra.
 
-## 2026-12-24 · N-06 en la app — bajar la grabación · 🚧 @ESTADOBAJ@; falta en los iPhone
+## 2026-12-24 · N-06 en la app — bajar la grabación · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 En *Tu organización → Partidos* salen los que ya se transmitieron, con su grabación durante siete días.
 
@@ -34,11 +34,11 @@ En *Tu organización → Partidos* salen los que ya se transmitieron, con su gra
 - **«Copiar el enlace»** es para bajarlo en una computadora. Vale una hora y no pide iniciar sesión.
 - Si la transmisión se cerró sola, dice por qué: no llegaba video, o llegó a su límite de horas.
 
-**Comprobado:** @COMPROBADOBAJ@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y la pantalla mirada en una imagen. **Sin probar** en un iPhone.
 
 **Siguiente paso:** con un partido de verdad, comprobar que Safari lo guarda en Archivos y que de ahí pasa a Fotos.
 
-## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 @ESTADOREP@; falta en los iPhone
+## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Cuando el servidor lleva dos minutos sin contestar, sale el aviso con el botón «Encender otro servidor»: en la cámara,
 debajo de EMITIR, y en la pantalla de la transmisión.
@@ -48,7 +48,7 @@ debajo de EMITIR, y en la pantalla de la transmisión.
 - **Si el que falla es el internet del iPhone,** la nube dice que el servidor sí contesta y no enciende otro.
 - Solo lo ve quien dirige. Tras pedirlo, el botón vuelve a los cinco minutos si el nuevo tampoco contesta.
 
-**Comprobado:** @COMPROBADOREP@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone ni con un servidor de verdad.
 
 **Siguiente paso:** un simulacro con un servidor de verdad: apagarlo a mitad de una prueba y medir cuánto dura el corte.
 
