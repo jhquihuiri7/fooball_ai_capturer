@@ -12,7 +12,7 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
-## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 @ESTADOREP@; falta en los iPhone
+## 2026-12-24 · A-04 — encender otro servidor si el del partido muere · 🚧 compila y pasa los tests en GitHub; falta en los iPhone
 
 Cuando el servidor lleva dos minutos sin contestar, sale el aviso con el botón «Encender otro servidor»: en la cámara,
 debajo de EMITIR, y en la pantalla de la transmisión.
@@ -22,7 +22,7 @@ debajo de EMITIR, y en la pantalla de la transmisión.
 - **Si el que falla es el internet del iPhone,** la nube dice que el servidor sí contesta y no enciende otro.
 - Solo lo ve quien dirige. Tras pedirlo, el botón vuelve a los cinco minutos si el nuevo tampoco contesta.
 
-**Comprobado:** @COMPROBADOREP@
+**Comprobado:** `dart`, `zerokit` y `app` en verde en GitHub, y las pantallas miradas en imágenes. **Sin probar** en un iPhone ni con un servidor de verdad.
 
 **Siguiente paso:** un simulacro con un servidor de verdad: apagarlo a mitad de una prueba y medir cuánto dura el corte.
 
