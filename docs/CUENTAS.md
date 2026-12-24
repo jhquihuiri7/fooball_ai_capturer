@@ -22,10 +22,20 @@ compila y transmite igual, pero sin pantalla de inicio de sesión.
   with Apple y ponerla en Firebase → Authentication → Apple. Sin ella la cuenta se borra igual.
 - En App Store Connect, la ficha de privacidad debe declarar correo, nombre e identificador de usuario.
 
+## Zero Nube y la organización
+
+- Para emitir por la nube hacen falta la cuenta y una organización. Quien lo exige es Zero Nube; la app dice qué
+  falta en la tarjeta del inicio. Sin cuenta solo se graba en el iPhone.
+- A una organización se entra con el enlace de una invitación. Quien tiene permiso de Zero puede crear la suya.
+- La app abre sin internet con la última organización que se eligió en ese iPhone.
+- Borrar la cuenta borra antes lo que la nube guarda de esa persona. Si la nube no puede, no se borra nada.
+- La dirección de la nube está en `ios/Flutter/*.xcconfig`, en `ZERO_NUBE_HOST`. **Hoy es la de ensayo:** antes del
+  piloto hay que cambiarla. Vacía, la app va como antes de A-01.
+
 ## Lo que no cambia
 
-- La cuenta nunca impide transmitir: hay «Continuar sin cuenta», la sesión se conserva sin red, y si
-  Firebase no contesta en 4 s se entra a la app.
+- La cuenta nunca impide grabar: hay «Continuar sin cuenta», la sesión se conserva sin red, y si Firebase no
+  contesta en 4 s se entra a la app. El QR Soporte también vale sin cuenta: es el respaldo.
 - Los modos BENCH y AUTO_ROLE no pasan por aquí.
 - Android todavía no tiene inicio de sesión.
 - El logotipo de Google es el oficial (`GoogleSignIn-iOS` 9.0.0, licencia Apache 2.0): no se recolorea.

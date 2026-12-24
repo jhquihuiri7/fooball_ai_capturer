@@ -9,6 +9,8 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:football_ai_capture/src/account/start_gate.dart' show AccountScope;
+import 'package:football_ai_capture/src/cloud/cloud_card.dart';
+import 'package:football_ai_capture/src/cloud/cloud_session.dart';
 import 'package:football_ai_capture/src/event_kind.dart';
 import 'package:football_ai_capture/src/generated/capture_api.g.dart';
 import 'package:football_ai_capture/src/mando_page.dart' show PanelControlFactory;
@@ -81,6 +83,10 @@ class EventPage extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (AccountScope.maybeOf(context) case AccountScope(:final CloudSession cloud, :final open)) ...[
+                      CloudCard(session: cloud, onSignIn: open),
+                      const SizedBox(height: 26),
+                    ],
                     Text(
                       '¿Qué vas a transmitir?',
                       style: ZeroType.archivo(
