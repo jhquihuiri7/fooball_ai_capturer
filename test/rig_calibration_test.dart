@@ -31,6 +31,8 @@ void main() {
     final RigCalibration c = de('{$fallo,"saved_ms":$ms}');
     expect(c.text, 'No salió: sin internet. Sigue la del 24/12 a las 9:05.');
     expect(c.ready, isFalse);
+    const String pocos = '"state":"failed","detail":"no se pudo calibrar: 13 puntos en común"';
+    expect(de('{$pocos}').text, 'No salió: 13 puntos en común.');
   });
 
   test('al acabar bien queda lista', () {
