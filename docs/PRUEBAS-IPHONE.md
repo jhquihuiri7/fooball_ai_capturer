@@ -77,11 +77,25 @@ En los dos: Fútbol, su lado y «Enlace y emisión» → **Aware**.
 
 - **D1.** «Una cámara (sin pareja)», sin cuenta, EMITIR 5 minutos → Emite igual que antes.
 
+## E. Con un servidor propio · primero con un iPhone y luego con los dos
+
+Desde el 25 de diciembre, «Preparar» enciende un servidor solo para ese partido y lo borra al terminar. Aquí no se usa ni el
+VPS ni el QR Soporte. Hace falta una cuenta con organización: Jhonatan te invita desde la suya, en «Gente».
+
+- **E1.** Pon un título, marca YouTube y, en «Quién lo ve», «Solo tú». «Preparar» → Sale «Tu servidor está listo». Apunta
+  cuánto tardó: tiene que ser alrededor de un minuto.
+- **E2.** «Abrir la cámara» y EMITIR 10 minutos → En YouTube se ve y se oye bien.
+- **E3.** Emitiendo, modo avión 30 segundos → A los 10 segundos, YouTube enseña «Volvemos enseguida». Al quitarlo, la imagen
+  vuelve sola. Apunta cuánto tarda.
+- **E4.** PARAR, «Terminar el partido» y «Terminar» → En tu organización → «Partidos», el partido dice GUARDANDO y, a los
+  pocos minutos, sale «Bajar». Es un solo video y está entero.
+- **E5.** Lo mismo con «Dos iPhone». En el otro, entra con una cuenta de la misma organización y toca la transmisión, que sale
+  en el inicio. Los dos preguntan de qué lado van y se juntan → Los dos llegan a **LISTA** sin escanear ningún QR.
+
 ## Para cerrar
 
-Con A, B, C y D bien, y la cancha después, Jhonatan decide si se fusionan los PR. Mientras tanto, no uses esta versión en
+Con A, B, C, D y E bien, y la cancha después, Jhonatan decide si se fusionan los PR. Mientras tanto, no uses esta versión en
 un partido de verdad.
 
-**Lo que esta versión lleva y todavía no se puede probar,** porque falta encender la parte de internet: canales de YouTube
-y Facebook, transmitir sin QR, la marca de cada liga, juntar los dos iPhone con un solo botón e invitar a gente. Las
-pantallas están; al usarlas dirán qué falta.
+**Lo único que todavía no se puede probar es Facebook** con la cuenta de cualquiera: hasta que Meta apruebe la app, solo
+entran las cuentas que Jhonatan añade como probadoras, y hace falta una página propia.
