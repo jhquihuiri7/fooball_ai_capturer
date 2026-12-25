@@ -12,6 +12,17 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-25 · P-02 — la lista de pruebas incluye el servidor propio · 🚧 falta pasarla en los iPhone
+
+La nube de ensayo ya enciende servidores (`zero_nube`, N-04), así que lo que la lista daba por imposible se puede probar:
+preparar sin QR, YouTube con un botón, el corte de internet y bajar la grabación. Son las pruebas **E1 a E5** de
+`docs/PRUEBAS-IPHONE.md`, y sirven para la 201 tal como está.
+
+Jhonatan hizo un primer minuto con un iPhone: llegó a YouTube con imagen y sonido, y el servidor se borró solo. La pantalla se
+quedó casi seis minutos en «Encendiendo tu servidor» por un fallo de la nube, ya corregido. La app no tuvo que cambiar.
+
+**Sin probar:** E3, E4 y E5.
+
 ## 2026-12-24 · A-01 — crear la organización, sin invitación · 🚧 falta en los iPhone
 
 Jhonatan decidió que nadie tenga que pedir permiso para empezar, tampoco durante el piloto (PR #40 y #41 de `zero_nube`).
