@@ -3674,6 +3674,9 @@ final class ThumbHub {
     /// Tics entre planos de la vista general con dos cámaras: 5 por segundo (antes, unos 3).
     /// Cada móvil pinta el suyo y el esclavo lo manda por el enlace (ADR 0035).
     static let panoramaTicks = 2
+    /// Tics entre intentos del esclavo de montar su mitad del panorama sin programa: cada 2 s.
+    /// El mando solo le pregunta al maestro, así que al esclavo nadie se lo pide (IOS-137).
+    static let slavePanoramaTicks = 20
     /// Fotogramas del programa entre miniaturas en vivo (10 fps a 30) y en caliente (2 fps).
     static let liveProgramEvery = 3
     static let hotProgramEvery = 15
@@ -3709,6 +3712,17 @@ final class ThumbHub {
         return t == .serious || t == .critical
     }
 
+    /// Si toca que el esclavo monte su mitad del panorama: enlazado y sin encuadre. Al EMITIR lo
+    /// sustituye la pasada y, al PARAR, vuelve a tocar. El maestro lo monta cuando se lo pide el mando.
+    static func slaveShouldMount(tick: Int, isMaster: Bool, linked: Bool, mounted: Bool) -> Bool {
+        tick % slavePanoramaTicks == 0 && linked && !isMaster && !mounted
+    }
+
+    private static func isLinked(_ session: RigLinkSession) -> Bool {
+        if case .connected = session.state { return true }
+        return false
+    }
+
     /// Arranca la de la cámara propia; si hay enlace, la manda (esclavo) o recibe la del
     /// otro (maestro).
     func start(side: CameraSide, pipeline: @escaping () -> RigPipeline?, session: RigLinkSession?,
@@ -3723,6 +3737,12 @@ final class ThumbHub {
         t.setEventHandler { [weak self] in
             guard let self else { return }
             ticks += 1
+            if let session, Self.slaveShouldMount(
+                tick: ticks, isMaster: session.isMaster, linked: Self.isLinked(session),
+                mounted: FramingHub.shared.current != nil
+            ) {
+                DispatchQueue.main.async { FramingHub.shared.prepareIfNeeded() }
+            }
             // Con dos cámaras, `left` y `right` son los planos de la vista general (ADR 0035).
             if FramingHub.shared.isPanorama {
                 guard ticks % (Self.hot ? Self.hotIdleTicks : Self.panoramaTicks) == 0,
@@ -3822,6 +3842,12 @@ final class FramingHub {
     /// cosido salen desde que se abren las cámaras, con cualquier lente, y no solo con EMITIR
     /// (2026-11-08, IOS-130). Lo pone quien abre el enlace.
     var preparer: (() -> Void)?
+
+    /// Monta el encuadre sin programa si no hay ninguno. En el hilo principal, como las órdenes
+    /// del mando.
+    func prepareIfNeeded() {
+        if current == nil { preparer?() }
+    }
 
     /// Con dos cámaras: la vista general son dos planos, y cada móvil pinta el suyo.
     var isPanorama: Bool {
@@ -4021,7 +4047,7 @@ final class FramingHub {
     /// Una orden del mando (ADR 0033 y 0035) y cómo queda el encuadre; nil sin programa. Una
     /// orden que no se puede aplicar deja el encuadre como estaba y lo dice en `error`.
     func apply(kind: String, values: [Double], cut: Bool) -> CameraFraming? {
-        if current == nil { preparer?() }
+        prepareIfNeeded()
         guard let c = current else { return nil }
         var fallo = ""
         do {

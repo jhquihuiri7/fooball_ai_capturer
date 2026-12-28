@@ -12,6 +12,20 @@ Leyenda: ✅ hecha · 🚧 en curso · ⛔ bloqueada · ⬜ pendiente
 
 ---
 
+## 2026-12-27 · IOS-137 — el panorama del mando, bien cosido antes de EMITIR · 🚧 falta en los iPhone
+
+Con la 201 y los dos iPhone, sin EMITIR, el mando enseñaba la mitad derecha con «mucho zoom» y sin coser, aunque la
+calibración fuera buena. El maestro mandaba su plano (320×320) y el esclavo su foto cruda (640×360), que el panel estira.
+
+- **Causa:** el encuadre sin programa (IOS-130) se monta cuando lo pide el mando, y el mando solo habla con el maestro.
+- **Arreglo:** el esclavo, enlazado y sin encuadre, monta el suyo solo, y lo reintenta cada 2 s. Vale también tras PARAR. Una
+  calibración nueva se le aplica como antes (`applyLive`).
+- El programa que se emite no cambia: ahí el esclavo ya montaba lo suyo.
+
+**Sin probar** en un iPhone.
+
+**Siguiente paso:** con los dos enlazados y sin EMITIR, mirar el panorama en la pestaña Cámara; EMITIR, PARAR y mirarlo otra vez.
+
 ## 2026-12-24 · P-02 — una sola lista de pruebas, para la versión 201 · 🚧 falta pasarla en los iPhone
 
 `docs/PRUEBAS-PR-1-2.md` pasa a ser `docs/PRUEBAS-IPHONE.md` y habla de la **1.0.0 (201)**, que lleva todos los PR abiertos:

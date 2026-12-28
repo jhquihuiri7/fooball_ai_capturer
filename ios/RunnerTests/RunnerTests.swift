@@ -37,6 +37,17 @@ final class ThumbRateTests: XCTestCase {
         XCTAssertEqual(30 / ThumbHub.programEvery, 5)
         XCTAssertEqual(30 / ThumbHub.hotIdleProgramEvery, 1)
     }
+
+    /// Antes de EMITIR, el esclavo monta solo su mitad del panorama: si no, manda la foto cruda y
+    /// el mando la enseña estirada y sin coser (visto con la 201 el 2026-12-27; IOS-137).
+    func testTheSlaveMountsItsHalfOfThePanoramaWithoutAProgram() {
+        let toca = ThumbHub.slavePanoramaTicks
+        XCTAssertTrue(ThumbHub.slaveShouldMount(tick: toca, isMaster: false, linked: true, mounted: false))
+        XCTAssertFalse(ThumbHub.slaveShouldMount(tick: toca + 1, isMaster: false, linked: true, mounted: false))
+        XCTAssertFalse(ThumbHub.slaveShouldMount(tick: toca, isMaster: true, linked: true, mounted: false))
+        XCTAssertFalse(ThumbHub.slaveShouldMount(tick: toca, isMaster: false, linked: false, mounted: false))
+        XCTAssertFalse(ThumbHub.slaveShouldMount(tick: toca, isMaster: false, linked: true, mounted: true))
+    }
 }
 
 /// Lo que ata a RigLink con el enlace y con el contrato de pigeon.
