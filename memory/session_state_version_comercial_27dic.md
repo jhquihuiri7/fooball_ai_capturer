@@ -51,3 +51,16 @@ Las dos guías de la app están en `version/testflight-2`, no en `migracion/dos-
 **Los dos iPhone con la 201 ANTES de redesplegar el VPS.** El servidor nuevo ya no emite al llegar el
 programa: espera a que EMITIR lo ponga al aire (IOS-135), y con una app anterior ese botón no llega.
 Al terminar, además, solo la app nueva quita la tarjeta de espera del aire.
+
+## Prueba del 27-dic por la noche, con la 201 en los dos iPhone (sin EMITIR)
+
+- **Bien:** enlace por Aware, emparejado y calibración a 1× desde el servidor del partido. `rig-1x.json`
+  de las 19:07: 54,6° entre los móviles y 16,7° de solape.
+- **BUG ABIERTO, sin corregir: antes de EMITIR, el panorama del mando enseña la mitad del esclavo con
+  «mucho zoom» y sin coser.** El maestro manda su plano (320×320) y el esclavo su foto cruda (640×360),
+  que el panel estira en su mitad. Causa, por lectura del código: el encuadre sin programa
+  (`FramingHub.preparer`, IOS-130) solo se monta al preguntar el mando, y el mando solo pregunta al
+  maestro; el esclavo nunca monta `mountPanorama` hasta EMITIR. Es la vista previa, no la calibración.
+  Arreglo propuesto: que el esclavo lo monte al enlazar y al recibir `rig_file`.
+- **Por comprobar:** con la geometría de las 19:07, la baranda queda unos 3° más alta a la derecha en la
+  simulación. Puede ser que un móvil se moviera después de calibrar.
