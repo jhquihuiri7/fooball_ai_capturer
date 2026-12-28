@@ -1,6 +1,6 @@
 ---
 name: feedback-workflow-alexander
-description: "Cómo quiere trabajar Alexander en este repo (17 Sep 2026): un milestone cada vez, él prueba en el iPhone, commit solo cuando confirma, respuestas cortas."
+description: "Cómo quiere trabajar Alexander en este repo (17 Sep 2026): un milestone cada vez, él prueba en el iPhone, commit y push en migracion/dos-moviles, respuestas cortas."
 metadata:
   node_type: memory
   type: feedback
@@ -10,8 +10,8 @@ metadata:
 
 - **Un milestone cada vez, probable en el iPhone.** Se entrega instalado en su móvil con
   una lista corta de qué mirar. Él prueba y dice si vale.
-- **Commit solo cuando él confirma.** Si no vale, no se commitea; se corrige y se vuelve
-  a instalar. Cuando pide "un commit con lo que tenemos", se hace y se le da el hash.
+- **Commit y push sin pedir permiso, en `migracion/dos-moviles`** (desde el 3-oct). Sustituye a la
+  regla de septiembre de esperar a que él confirmara. `main` no recibe nada (29-sep).
 - **Menos texto.** Se quejó de una respuesta larga ("no entendí nada"). Ir al grano:
   qué pasa, qué mirar, una pregunta si hace falta. Sin listas largas de causas.
 - Pega los logs de `flutter run`. Los `FigCaptureSourceRemote err=-17281`,
@@ -38,3 +38,12 @@ pruebitas para ver si vale; dame a mí a probar cuando tengas algo conciso"*.
 - Si necesito sus logs, que sea una vez, con la app ya con registro suficiente.
 - Los permisos (cámara, red local) se piden al arrancar, no en mitad de la emisión.
 
+## Vigente desde octubre de 2026
+
+- **Trabajar de corrido, sin preguntar a cada paso.** Las decisiones que son suyas se apuntan en
+  PROGRESS y se sigue con otra tarea; no se termina el turno con una pregunta si queda trabajo.
+- **Lo que describe de un fallo es un dato.** No pedirle que lo repita: leer la memoria y los
+  informes de los móviles, y actuar.
+- **Separar siempre probado en el iPhone / hecho sin probar / falta.** Nada de «está listo» si no se
+  ha visto en los móviles, y para una prueba real, un plan B ya probado.
+- **Memoria sí, bitácora del día no.** Se actualiza al cerrar algo, sin que lo pida.
